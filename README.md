@@ -60,7 +60,7 @@ For practice without a gateway, use the [offline tutorial](docs/user/tutorials/f
 - **Local and traceable**: backups, history and a journal per job. No cloud, no account.
 
 <p align="center">
-  <img src="docs/user/images/jobs.png" alt="KNXplain job list: one parameter change shown as before and after, with the virtual review preselected" width="720">
+  <img src="docs/assets/images/jobs.png" alt="KNXplain job list: one parameter change shown as before and after, with the virtual review preselected" width="720">
 </p>
 
 ## Why KNXplain?
