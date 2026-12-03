@@ -1,0 +1,592 @@
+{
+  "format": "knxplain-open-question-evidence",
+  "version": 1,
+  "written": false,
+  "schneider": {
+    "application": "M-0064_A-1841-10-47E1",
+    "allocation_size": 207,
+    "first_four_byte_sum": 207,
+    "standard_mcb_width": 8,
+    "records": [
+      {
+        "start_element": 1,
+        "count": 1,
+        "attributes": {
+          "ObjIdx": "4",
+          "PropId": "27",
+          "Verify": "false",
+          "InlineData": "00000014003200000000"
+        },
+        "data_hex": "00000014003200000000",
+        "byte_count": 10,
+        "offsets": [
+          {
+            "offset": 0,
+            "hex": "00"
+          },
+          {
+            "offset": 1,
+            "hex": "00"
+          },
+          {
+            "offset": 2,
+            "hex": "00"
+          },
+          {
+            "offset": 3,
+            "hex": "14"
+          },
+          {
+            "offset": 4,
+            "hex": "00"
+          },
+          {
+            "offset": 5,
+            "hex": "32"
+          },
+          {
+            "offset": 6,
+            "hex": "00"
+          },
+          {
+            "offset": 7,
+            "hex": "00"
+          },
+          {
+            "offset": 8,
+            "hex": "00"
+          },
+          {
+            "offset": 9,
+            "hex": "00"
+          }
+        ],
+        "first_four_bytes_as_unsigned_integer": 20,
+        "bytes_8_9_hex": "0000",
+        "interpretation_status": "Observed byte grouping only; no authorized conversion or trimming rule"
+      },
+      {
+        "start_element": 2,
+        "count": 1,
+        "attributes": {
+          "ObjIdx": "4",
+          "PropId": "27",
+          "StartElement": "2",
+          "Verify": "false",
+          "InlineData": "00000011003200000000"
+        },
+        "data_hex": "00000011003200000000",
+        "byte_count": 10,
+        "offsets": [
+          {
+            "offset": 0,
+            "hex": "00"
+          },
+          {
+            "offset": 1,
+            "hex": "00"
+          },
+          {
+            "offset": 2,
+            "hex": "00"
+          },
+          {
+            "offset": 3,
+            "hex": "11"
+          },
+          {
+            "offset": 4,
+            "hex": "00"
+          },
+          {
+            "offset": 5,
+            "hex": "32"
+          },
+          {
+            "offset": 6,
+            "hex": "00"
+          },
+          {
+            "offset": 7,
+            "hex": "00"
+          },
+          {
+            "offset": 8,
+            "hex": "00"
+          },
+          {
+            "offset": 9,
+            "hex": "00"
+          }
+        ],
+        "first_four_bytes_as_unsigned_integer": 17,
+        "bytes_8_9_hex": "0000",
+        "interpretation_status": "Observed byte grouping only; no authorized conversion or trimming rule"
+      },
+      {
+        "start_element": 3,
+        "count": 1,
+        "attributes": {
+          "ObjIdx": "4",
+          "PropId": "27",
+          "StartElement": "3",
+          "Verify": "false",
+          "InlineData": "00000004003200000000"
+        },
+        "data_hex": "00000004003200000000",
+        "byte_count": 10,
+        "offsets": [
+          {
+            "offset": 0,
+            "hex": "00"
+          },
+          {
+            "offset": 1,
+            "hex": "00"
+          },
+          {
+            "offset": 2,
+            "hex": "00"
+          },
+          {
+            "offset": 3,
+            "hex": "04"
+          },
+          {
+            "offset": 4,
+            "hex": "00"
+          },
+          {
+            "offset": 5,
+            "hex": "32"
+          },
+          {
+            "offset": 6,
+            "hex": "00"
+          },
+          {
+            "offset": 7,
+            "hex": "00"
+          },
+          {
+            "offset": 8,
+            "hex": "00"
+          },
+          {
+            "offset": 9,
+            "hex": "00"
+          }
+        ],
+        "first_four_bytes_as_unsigned_integer": 4,
+        "bytes_8_9_hex": "0000",
+        "interpretation_status": "Observed byte grouping only; no authorized conversion or trimming rule"
+      },
+      {
+        "start_element": 4,
+        "count": 1,
+        "attributes": {
+          "ObjIdx": "4",
+          "PropId": "27",
+          "StartElement": "4",
+          "Verify": "false",
+          "InlineData": "00000068003200000000"
+        },
+        "data_hex": "00000068003200000000",
+        "byte_count": 10,
+        "offsets": [
+          {
+            "offset": 0,
+            "hex": "00"
+          },
+          {
+            "offset": 1,
+            "hex": "00"
+          },
+          {
+            "offset": 2,
+            "hex": "00"
+          },
+          {
+            "offset": 3,
+            "hex": "68"
+          },
+          {
+            "offset": 4,
+            "hex": "00"
+          },
+          {
+            "offset": 5,
+            "hex": "32"
+          },
+          {
+            "offset": 6,
+            "hex": "00"
+          },
+          {
+            "offset": 7,
+            "hex": "00"
+          },
+          {
+            "offset": 8,
+            "hex": "00"
+          },
+          {
+            "offset": 9,
+            "hex": "00"
+          }
+        ],
+        "first_four_bytes_as_unsigned_integer": 104,
+        "bytes_8_9_hex": "0000",
+        "interpretation_status": "Observed byte grouping only; no authorized conversion or trimming rule"
+      },
+      {
+        "start_element": 5,
+        "count": 1,
+        "attributes": {
+          "ObjIdx": "4",
+          "PropId": "27",
+          "StartElement": "5",
+          "Verify": "false",
+          "InlineData": "0000000B003200000000"
+        },
+        "data_hex": "0000000b003200000000",
+        "byte_count": 10,
+        "offsets": [
+          {
+            "offset": 0,
+            "hex": "00"
+          },
+          {
+            "offset": 1,
+            "hex": "00"
+          },
+          {
+            "offset": 2,
+            "hex": "00"
+          },
+          {
+            "offset": 3,
+            "hex": "0b"
+          },
+          {
+            "offset": 4,
+            "hex": "00"
+          },
+          {
+            "offset": 5,
+            "hex": "32"
+          },
+          {
+            "offset": 6,
+            "hex": "00"
+          },
+          {
+            "offset": 7,
+            "hex": "00"
+          },
+          {
+            "offset": 8,
+            "hex": "00"
+          },
+          {
+            "offset": 9,
+            "hex": "00"
+          }
+        ],
+        "first_four_bytes_as_unsigned_integer": 11,
+        "bytes_8_9_hex": "0000",
+        "interpretation_status": "Observed byte grouping only; no authorized conversion or trimming rule"
+      },
+      {
+        "start_element": 6,
+        "count": 1,
+        "attributes": {
+          "ObjIdx": "4",
+          "PropId": "27",
+          "StartElement": "6",
+          "Verify": "false",
+          "InlineData": "00000008003200000000"
+        },
+        "data_hex": "00000008003200000000",
+        "byte_count": 10,
+        "offsets": [
+          {
+            "offset": 0,
+            "hex": "00"
+          },
+          {
+            "offset": 1,
+            "hex": "00"
+          },
+          {
+            "offset": 2,
+            "hex": "00"
+          },
+          {
+            "offset": 3,
+            "hex": "08"
+          },
+          {
+            "offset": 4,
+            "hex": "00"
+          },
+          {
+            "offset": 5,
+            "hex": "32"
+          },
+          {
+            "offset": 6,
+            "hex": "00"
+          },
+          {
+            "offset": 7,
+            "hex": "00"
+          },
+          {
+            "offset": 8,
+            "hex": "00"
+          },
+          {
+            "offset": 9,
+            "hex": "00"
+          }
+        ],
+        "first_four_bytes_as_unsigned_integer": 8,
+        "bytes_8_9_hex": "0000",
+        "interpretation_status": "Observed byte grouping only; no authorized conversion or trimming rule"
+      },
+      {
+        "start_element": 7,
+        "count": 1,
+        "attributes": {
+          "ObjIdx": "4",
+          "PropId": "27",
+          "StartElement": "7",
+          "Verify": "false",
+          "InlineData": "00000001003200000000"
+        },
+        "data_hex": "00000001003200000000",
+        "byte_count": 10,
+        "offsets": [
+          {
+            "offset": 0,
+            "hex": "00"
+          },
+          {
+            "offset": 1,
+            "hex": "00"
+          },
+          {
+            "offset": 2,
+            "hex": "00"
+          },
+          {
+            "offset": 3,
+            "hex": "01"
+          },
+          {
+            "offset": 4,
+            "hex": "00"
+          },
+          {
+            "offset": 5,
+            "hex": "32"
+          },
+          {
+            "offset": 6,
+            "hex": "00"
+          },
+          {
+            "offset": 7,
+            "hex": "00"
+          },
+          {
+            "offset": 8,
+            "hex": "00"
+          },
+          {
+            "offset": 9,
+            "hex": "00"
+          }
+        ],
+        "first_four_bytes_as_unsigned_integer": 1,
+        "bytes_8_9_hex": "0000",
+        "interpretation_status": "Observed byte grouping only; no authorized conversion or trimming rule"
+      },
+      {
+        "start_element": 8,
+        "count": 1,
+        "attributes": {
+          "ObjIdx": "4",
+          "PropId": "27",
+          "StartElement": "8",
+          "Verify": "false",
+          "InlineData": "0000002A003200000000"
+        },
+        "data_hex": "0000002a003200000000",
+        "byte_count": 10,
+        "offsets": [
+          {
+            "offset": 0,
+            "hex": "00"
+          },
+          {
+            "offset": 1,
+            "hex": "00"
+          },
+          {
+            "offset": 2,
+            "hex": "00"
+          },
+          {
+            "offset": 3,
+            "hex": "2a"
+          },
+          {
+            "offset": 4,
+            "hex": "00"
+          },
+          {
+            "offset": 5,
+            "hex": "32"
+          },
+          {
+            "offset": 6,
+            "hex": "00"
+          },
+          {
+            "offset": 7,
+            "hex": "00"
+          },
+          {
+            "offset": 8,
+            "hex": "00"
+          },
+          {
+            "offset": 9,
+            "hex": "00"
+          }
+        ],
+        "first_four_bytes_as_unsigned_integer": 42,
+        "bytes_8_9_hex": "0000",
+        "interpretation_status": "Observed byte grouping only; no authorized conversion or trimming rule"
+      }
+    ],
+    "conversion_rule_known": false
+  },
+  "manufacturer_choice": {
+    "manufacturer_from_application_id": "0008",
+    "original_manufacturer": "M-000A",
+    "options": {
+      "PreferPartialDownloadIfApplicationLoaded": "true"
+    },
+    "legacy_patch_attribute_present": false,
+    "selection_rule_known": false,
+    "note": "Absence of the option is not promoted to a guessed ETS default."
+  },
+  "legacy_0705": {
+    "requested_sections": [
+      "3.2",
+      "3.3"
+    ],
+    "available_configuration": "sources/03_05_03 Configuration Procedures v02.01.01 AS.pdf",
+    "older_configuration_found_in_local_standard_archive": false,
+    "archive_members": [
+      "The KNX Standard v3.0.0/03 Volume 3 System Specifications/03_05_03 Configuration Procedures v02.01.01 AS.pdf"
+    ]
+  },
+  "gira": {
+    "application": "M-0008_A-20CD-11-777D-O000A",
+    "address": 19373,
+    "background_hex": "0101",
+    "mask_hex": "ffff",
+    "capture": {
+      "id": "M-0008_A-20CD-11-777D-O000A_AS-4BAD",
+      "address": 19373,
+      "size": 2,
+      "left_anchor": "M-0008_A-20CD-11-777D-O000A_AS-476A",
+      "right_anchor": "M-0008_A-20CD-11-777D-O000A_AS-4BAF",
+      "data_hex": "0001",
+      "sha256": "b413f47d13ee2fe6c845b2ee141af81de858df4ec549a58b7970bb96645bc8d2",
+      "mapping_verified": false,
+      "repeat_hex": "0001"
+    },
+    "fields": [
+      {
+        "name": "ETS_Download_I",
+        "offset": 0,
+        "address": 19373,
+        "background_hex": "01",
+        "captured_hex": "00",
+        "default": "1",
+        "access": "None",
+        "target_value_known": false
+      },
+      {
+        "name": "ETS_Download_II",
+        "offset": 1,
+        "address": 19374,
+        "background_hex": "01",
+        "captured_hex": "01",
+        "default": "1",
+        "access": "None",
+        "target_value_known": false
+      }
+    ],
+    "data_origin": "Existing archived capture only; no new device read",
+    "source_image_sha256": "9b04b95c5f1b6b753d68cda66dca1d4bb361b12af5dff8204118ff1ee858b16a",
+    "background_is_confirmed_download_target": false
+  },
+  "external_references": [
+    {
+      "url": "https://support.knx.org/hc/en-us/articles/360001062880-ETS-v5-6-6",
+      "verified_claim": "Release22Oct2018/build1190 lists legacy patch option under bug fixes; no selection/default algorithm stated."
+    },
+    {
+      "url": "https://www.ti.com/lit/an/swra497/swra497.pdf",
+      "document": "SWRA497 December2015",
+      "page": 30,
+      "section": "4.3.3.1, Figure40/41",
+      "download_sha256": "2e4faf69af3cd448f04a0ddb19f22187629b6ecd3583100e7ccdb4d2aabece3f",
+      "verified_claim": "0705 example shows252 group addresses,254 associations,254 group objects and application-sized static reservations; not a normative runtime redistribution algorithm."
+    }
+  ],
+  "sources": [
+    {
+      "path": "sources/schneider-application.xml",
+      "sha256": "8c9de7416782e68f7b1af8ef0d85bf030b4800ab0618bc1a5c2a19e8ebfd8682",
+      "size": 6170871,
+      "origin": "projects/haus/products/MTN6185-xxxx_10_ETS5_2021_12_ALL9.knxprod",
+      "origin_sha256": "3858366345fe67e5b67fa0926de7cf29fe9a2591250510a0d83a9ee526ed3668",
+      "archive_member": "M-0064/M-0064_A-1841-10-47E1.xml",
+      "extraction": "exact unmodified archive member"
+    },
+    {
+      "path": "sources/gira-application.xml",
+      "sha256": "e7ce3795b7c27e962075c5c0f29e8b8aa3e9f2532d7f424d5ed935022cb060f2",
+      "size": 579715,
+      "origin": "projects/haus/products/Gira_ETS6_product_data.knxprod",
+      "origin_sha256": "951e3ba8c1a065d10b07fc5e92ff97180a6f8a940f49d91b491a0e2f4ffe91e4",
+      "archive_member": "M-0008/M-0008_A-20CD-11-777D-O000A.xml",
+      "extraction": "exact unmodified archive member"
+    },
+    {
+      "path": "sources/sdk-legacy-manufacturer-option.xml",
+      "sha256": "97eb4df42bf2f02f78a301a7e68e53b51abcef2b4ec9c8c4bbc6c1fdfaa60138",
+      "size": 405,
+      "origin": "sources/ets6-sdk-6.4.0/Knx.Ets.Sdk.xml",
+      "origin_sha256": "7c2a970d768aa168460fcd859de2e5fc786da83c91a50fad4493c66606cec239",
+      "member": "P:Knx.Ets.Sdk.Product.ApplicationOptions.LegacyPatchManufacturerIdInTaskSegment",
+      "extraction": "exact member text, no SDK execution"
+    },
+    {
+      "path": "sources/sdk-write-property-constructor.xml",
+      "sha256": "7bacd4a69f4438cb035bc742c348eef47f18309c4c88781a1d870fa98f552284",
+      "size": 1055,
+      "origin": "sources/ets6-sdk-6.4.0/Knx.Ets.Sdk.xml",
+      "origin_sha256": "7c2a970d768aa168460fcd859de2e5fc786da83c91a50fad4493c66606cec239",
+      "member": "M:Knx.Ets.Sdk.LoadControls.WriteProp.#ctor(System.Byte,System.Byte,System.UInt16,System.UInt16,System.Boolean,System.Byte[])",
+      "extraction": "exact member text, no SDK execution"
+    }
+  ]
+}

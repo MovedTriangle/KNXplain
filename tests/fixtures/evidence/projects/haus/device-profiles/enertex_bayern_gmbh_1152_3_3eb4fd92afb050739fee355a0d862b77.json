@@ -1,0 +1,533 @@
+{
+  "format": "knxplain-device-profile",
+  "version": 2,
+  "device_id": "3eb4fd92afb050739fee355a0d862b77",
+  "profile_name": "enertex_bayern_gmbh_1152_3_3eb4fd92afb050739fee355a0d862b77",
+  "device": {
+    "manufacturer_name": "Enertex Bayern GmbH",
+    "hardware_name": "Enertex KNX PowerSupply 960³",
+    "order_number": "1152-3",
+    "application": "M-00A6_A-0026-10-39D6",
+    "table_capacity": {
+      "address_max": 900,
+      "association_max": 1024
+    }
+  },
+  "objects": {
+    "O-41_R-110": {
+      "number": 41,
+      "text": "Working day (Mon - Fri)",
+      "function_text": "Status - calendar",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 2
+        }
+      ],
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-150_R-1081": {
+      "number": 150,
+      "text": "Day/night (0=day, 1=night)",
+      "function_text": "Status",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 24
+        }
+      ],
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-34_R-562": {
+      "number": 34,
+      "text": "Clock",
+      "function_text": "Set/query time",
+      "dpts": [
+        {
+          "main": 10,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": true,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-35_R-634": {
+      "number": 35,
+      "text": "Date",
+      "function_text": "Set/query time",
+      "dpts": [
+        {
+          "main": 11,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": true,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-10_R-578": {
+      "number": 10,
+      "text": "Number of bus restarts",
+      "function_text": "Status",
+      "dpts": [
+        {
+          "main": 7,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-11_R-579": {
+      "number": 11,
+      "text": "Last bus restart - clock",
+      "function_text": "Status",
+      "dpts": [
+        {
+          "main": 10,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-12_R-580": {
+      "number": 12,
+      "text": "Last bus restart - date",
+      "function_text": "Status",
+      "dpts": [
+        {
+          "main": 11,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-13_R-8": {
+      "number": 13,
+      "text": "Analysis reset",
+      "function_text": "Trigger",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": null
+        },
+        {
+          "main": 1,
+          "sub": 17
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-14_R-44": {
+      "number": 14,
+      "text": "Output status information",
+      "function_text": "Text message",
+      "dpts": [
+        {
+          "main": 16,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-15_R-7": {
+      "number": 15,
+      "text": "Operating hours lifetime",
+      "function_text": "Status",
+      "dpts": [
+        {
+          "main": 7,
+          "sub": null
+        },
+        {
+          "main": 7,
+          "sub": 7
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-16_R-34": {
+      "number": 16,
+      "text": "Operating seconds lifetime",
+      "function_text": "Status",
+      "dpts": [
+        {
+          "main": 13,
+          "sub": null
+        },
+        {
+          "main": 13,
+          "sub": 100
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-17_R-581": {
+      "number": 17,
+      "text": "Remote Bus Reset",
+      "function_text": "Trigger",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 17
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-18_R-582": {
+      "number": 18,
+      "text": "Remote voltage reset - Aux A",
+      "function_text": "Trigger",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 17
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-1_R-583": {
+      "number": 1,
+      "text": "Number of power failures",
+      "function_text": "Status",
+      "dpts": [
+        {
+          "main": 7,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-2_R-570": {
+      "number": 2,
+      "text": "Last power failure - clock",
+      "function_text": "Status",
+      "dpts": [
+        {
+          "main": 10,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-36_R-3": {
+      "number": 36,
+      "text": "Send clock request",
+      "function_text": "Trigger",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": null
+        },
+        {
+          "main": 1,
+          "sub": 17
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-37_R-4": {
+      "number": 37,
+      "text": "Send date request",
+      "function_text": "Trigger",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": null
+        },
+        {
+          "main": 1,
+          "sub": 17
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-38_R-496": {
+      "number": 38,
+      "text": "Clock valid",
+      "function_text": "Status",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 2
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-39_R-497": {
+      "number": 39,
+      "text": "Date valid",
+      "function_text": "Status",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 2
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-3_R-571": {
+      "number": 3,
+      "text": "Last power failure - date",
+      "function_text": "Status",
+      "dpts": [
+        {
+          "main": 11,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-4_R-572": {
+      "number": 4,
+      "text": "Number of bus resets",
+      "function_text": "Status",
+      "dpts": [
+        {
+          "main": 7,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-5_R-573": {
+      "number": 5,
+      "text": "Last Bus Reset - clock",
+      "function_text": "Status",
+      "dpts": [
+        {
+          "main": 10,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-6_R-574": {
+      "number": 6,
+      "text": "Last Bus Reset - date",
+      "function_text": "Status",
+      "dpts": [
+        {
+          "main": 11,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-7_R-575": {
+      "number": 7,
+      "text": "Number of voltage reset - Aux A",
+      "function_text": "Status",
+      "dpts": [
+        {
+          "main": 7,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-8_R-576": {
+      "number": 8,
+      "text": "Last voltage reset - Aux A - clock",
+      "function_text": "Status",
+      "dpts": [
+        {
+          "main": 10,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-9_R-577": {
+      "number": 9,
+      "text": "Last voltage reset - Aux A - date",
+      "function_text": "Status",
+      "dpts": [
+        {
+          "main": 11,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    }
+  },
+  "checksum": "ad2748c5612d8627eb35f0ff1f66cb68fa0763f857a9e2eaf076efa7fad12c3a"
+}

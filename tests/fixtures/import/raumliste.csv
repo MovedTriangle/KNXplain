@@ -1,0 +1,8 @@
+Etage;Raum;Funktion;Bezeichnung;Gewerk;Bemerkung
+EG;Küche;switch;Deckenlicht;;erste Zeile
+EG;Küche;Licht schalten;Arbeitslicht;;
+EG;Bad;switch;Spiegellicht;;
+OG;Büro;switch;Schreibtischlicht;;
+
+OG;Flur;;;;nur ein Raum
+OG;Büro;switch;"Licht; Tür";1;Semikolon im Feld

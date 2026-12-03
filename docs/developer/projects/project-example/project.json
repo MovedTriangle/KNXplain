@@ -1,0 +1,66 @@
+{
+  "format": "knxplain-project",
+  "schema_version": 6,
+  "metadata": {
+    "name": "Beispielhaus",
+    "created": "2026-11-06T12:00:00+00:00",
+    "modified": "2026-11-06T12:00:00+00:00",
+    "sources": [],
+    "history": [],
+    "settings": {}
+  },
+  "info": {
+    "name": "Beispielhaus",
+    "group_address_style": "ThreeLevel"
+  },
+  "devices": {
+    "2917dbd20f7b5633ba519ca8077600e1": {
+      "id": "2917dbd20f7b5633ba519ca8077600e1",
+      "address": "1.1.1",
+      "profile_name": "beispiel_a1_2917dbd20f7b5633ba519ca8077600e1",
+      "name": "Lichtaktor",
+      "links": {
+        "switch": [
+          "1/1/1"
+        ]
+      }
+    }
+  },
+  "group_addresses": {
+    "1/1/1": {
+      "name": "Küche-Licht",
+      "dpt": {
+        "main": 1,
+        "sub": 1
+      }
+    }
+  },
+  "spaces": [
+    {
+      "name": "Küche",
+      "id": "room-kitchen",
+      "type": "Room",
+      "devices": [
+        "2917dbd20f7b5633ba519ca8077600e1"
+      ],
+      "children": []
+    }
+  ],
+  "ranges": {
+    "1": {
+      "name": "Licht",
+      "children": {
+        "1/1": {
+          "name": "Erdgeschoss",
+          "children": {}
+        }
+      }
+    }
+  },
+  "addressing": {
+    "scheme": "trade-area-function",
+    "version": 1,
+    "areas": {}
+  },
+  "function_units": {}
+}

@@ -1,0 +1,352 @@
+{
+  "format": "knxplain-device-profile",
+  "version": 2,
+  "device_id": "2917dbd20f7b5633ba519ca8077600e1",
+  "profile_name": "acme_a4_2917dbd20f7b5633ba519ca8077600e1",
+  "device": {
+    "manufacturer_name": "Acme",
+    "hardware_name": "ACT-4 Switch Actuator",
+    "order_number": "A4"
+  },
+  "objects": {
+    "O-1": {
+      "name": "Channel {{ChNo}}: ",
+      "number": 1,
+      "text": "Channel {{ChNo}}: ",
+      "function_text": "Switch",
+      "description": "",
+      "device_application": "M-0001_A-0001",
+      "module_def": null,
+      "channel": null,
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "object_size": "1 Bit",
+      "dpas": null,
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-2": {
+      "name": "Channel {{ChNo}}: ",
+      "number": 2,
+      "text": "Channel {{ChNo}}: ",
+      "function_text": "Switch",
+      "description": "",
+      "device_application": "M-0001_A-0001",
+      "module_def": null,
+      "channel": null,
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "object_size": "1 Bit",
+      "dpas": null,
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-3": {
+      "name": "Channel {{ChNo}}: ",
+      "number": 3,
+      "text": "Channel {{ChNo}}: ",
+      "function_text": "Dimming",
+      "description": "",
+      "device_application": "M-0001_A-0001",
+      "module_def": null,
+      "channel": null,
+      "dpts": [
+        {
+          "main": 3,
+          "sub": 7
+        }
+      ],
+      "object_size": "1 Bit",
+      "dpas": null,
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-4": {
+      "name": "Channel {{ChNo}}: ",
+      "number": 4,
+      "text": "Channel {{ChNo}}: ",
+      "function_text": "Switch",
+      "description": "",
+      "device_application": "M-0001_A-0001",
+      "module_def": null,
+      "channel": null,
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "object_size": "1 Bit",
+      "dpas": null,
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-5": {
+      "name": "Dimmer Schalten",
+      "number": 5,
+      "text": "Dimmer Schalten",
+      "function_text": "Dimmer Schalten",
+      "description": "",
+      "device_application": "M-0001_A-0001",
+      "module_def": null,
+      "channel": null,
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "object_size": "1 Bit",
+      "dpas": null,
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-6": {
+      "name": "Dimmer Status",
+      "number": 6,
+      "text": "Dimmer Status",
+      "function_text": "Dimmer Status",
+      "description": "",
+      "device_application": "M-0001_A-0001",
+      "module_def": null,
+      "channel": null,
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "object_size": "1 Bit",
+      "dpas": null,
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-7": {
+      "name": "Helligkeit",
+      "number": 7,
+      "text": "Helligkeit",
+      "function_text": "Helligkeit",
+      "description": "",
+      "device_application": "M-0001_A-0001",
+      "module_def": null,
+      "channel": null,
+      "dpts": [
+        {
+          "main": 5,
+          "sub": 1
+        }
+      ],
+      "object_size": "1 Bit",
+      "dpas": null,
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-8": {
+      "name": "Helligkeitsstatus",
+      "number": 8,
+      "text": "Helligkeitsstatus",
+      "function_text": "Helligkeitsstatus",
+      "description": "",
+      "device_application": "M-0001_A-0001",
+      "module_def": null,
+      "channel": null,
+      "dpts": [
+        {
+          "main": 5,
+          "sub": 1
+        }
+      ],
+      "object_size": "1 Bit",
+      "dpas": null,
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-9": {
+      "name": "Jalousie Fahrt",
+      "number": 9,
+      "text": "Jalousie Fahrt",
+      "function_text": "Jalousie Fahrt",
+      "description": "",
+      "device_application": "M-0001_A-0001",
+      "module_def": null,
+      "channel": null,
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 8
+        }
+      ],
+      "object_size": "1 Bit",
+      "dpas": null,
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-10": {
+      "name": "Jalousie Position",
+      "number": 10,
+      "text": "Jalousie Position",
+      "function_text": "Jalousie Position",
+      "description": "",
+      "device_application": "M-0001_A-0001",
+      "module_def": null,
+      "channel": null,
+      "dpts": [
+        {
+          "main": 5,
+          "sub": 1
+        }
+      ],
+      "object_size": "1 Bit",
+      "dpas": null,
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-11": {
+      "name": "Jalousie Status",
+      "number": 11,
+      "text": "Jalousie Status",
+      "function_text": "Jalousie Status",
+      "description": "",
+      "device_application": "M-0001_A-0001",
+      "module_def": null,
+      "channel": null,
+      "dpts": [
+        {
+          "main": 5,
+          "sub": 1
+        }
+      ],
+      "object_size": "1 Bit",
+      "dpas": null,
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-12": {
+      "name": "Heizkreis Sollwert",
+      "number": 12,
+      "text": "Heizkreis Sollwert",
+      "function_text": "Heizkreis Sollwert",
+      "description": "",
+      "device_application": "M-0001_A-0001",
+      "module_def": null,
+      "channel": null,
+      "dpts": [
+        {
+          "main": 9,
+          "sub": 1
+        }
+      ],
+      "object_size": "1 Bit",
+      "dpas": null,
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-13": {
+      "name": "Raumtemperatur",
+      "number": 13,
+      "text": "Raumtemperatur",
+      "function_text": "Raumtemperatur",
+      "description": "",
+      "device_application": "M-0001_A-0001",
+      "module_def": null,
+      "channel": null,
+      "dpts": [
+        {
+          "main": 9,
+          "sub": 1
+        }
+      ],
+      "object_size": "1 Bit",
+      "dpas": null,
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    }
+  },
+  "checksum": "b3606082444f89a014505f3e1f128f0ae0ab97243fdb6de24176b025c8b37169"
+}

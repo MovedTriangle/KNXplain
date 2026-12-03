@@ -1,0 +1,9 @@
+<ApplicationProgram Id="M-0001_A-0102-03-0000" Name="Synthetic family parameter" ApplicationNumber="258" ApplicationVersion="3" MaskVersion="MV-0010">
+  <Static>
+    <Code><AbsoluteSegment Id="S1" Address="4096" Size="1"/></Code>
+    <ParameterTypes><ParameterType Id="U8"><TypeNumber Type="unsignedInt" SizeInBit="8" minInclusive="0" maxInclusive="255"/></ParameterType></ParameterTypes>
+    <Parameters><Parameter Id="P1" Name="Test value" Text="Test value" ParameterType="U8" Value="0"><Memory CodeSegment="S1" Offset="0" BitOffset="0"/></Parameter></Parameters>
+    <ParameterRefs><ParameterRef Id="M-0001_A-0102-03-0000_P-1_R-1" RefId="P1"/></ParameterRefs>
+  </Static>
+  <Dynamic><Channel Text="Test"><ParameterRefRef RefId="M-0001_A-0102-03-0000_P-1_R-1"/></Channel></Dynamic>
+</ApplicationProgram>

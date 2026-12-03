@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KNXplain</title>
+  <link rel="icon" href="/logo.svg?v=20261130-i18n-14" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css?v=20261130-i18n-14">
+  <link rel="stylesheet" href="/print.css?v=20261130-i18n-14" media="print">
+</head>
+<body data-app="knxplain">
+  <a class="skip-link" href="#main" data-i18n>Skip to content</a>
+  <header class="app-header">
+    <div class="header-row">
+      <a class="brand" href="#rooms"><img class="brand-logo" src="/logo.svg?v=20261130-i18n-14" alt="KNXplain" width="105" height="29"></a>
+      <form class="header-search" role="search" id="global-search">
+        <label for="search-input" class="visually-hidden" data-i18n>Search</label>
+        <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search-input" type="search" autocomplete="off" placeholder="Room, function, device or address" data-i18n-placeholder>
+        <kbd class="search-key" aria-hidden="true" data-i18n>Ctrl K</kbd>
+      </form>
+      <nav id="main-nav" aria-label="Main navigation" data-i18n-aria-label><ul class="category-tabs"></ul></nav>
+      <p class="header-project"><span class="header-label" data-i18n>Project:</span> <strong id="project-name" data-i18n>loading …</strong> <a class="header-link" href="/projects" data-i18n>All projects</a></p>
+    </div>
+    <nav id="sub-nav" class="sub-nav" aria-label="Views" data-i18n-aria-label hidden><ul></ul></nav>
+  </header>
+  <div id="setup-bar-host"></div>
+  <main id="main" tabindex="-1">
+    <p class="state" data-i18n>The interface is loading …</p>
+  </main>
+  <div id="change-bar-host"></div>
+  <div id="toast-region" class="toast-region" role="region" aria-label="Messages" data-i18n-aria-label aria-live="polite"></div>
+  <div id="live-region" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+  <noscript><p class="state state-error">Please enable JavaScript to use KNXplain.</p></noscript>
+  <script src="/i18n.js"></script>
+  <script src="/translate.js?v=20261130-i18n-14"></script>
+  <script src="/api.js?v=20261130-i18n-14"></script>
+  <script src="/kit.js?v=20261130-i18n-14"></script>
+  <script src="/nav.js?v=20261130-i18n-14"></script>
+  <script src="/palette.js?v=20261130-i18n-14"></script>
+  <script src="/app.js?v=20261130-i18n-14"></script>
+  <script src="/matrix.js?v=20261130-i18n-14"></script>
+  <script src="/templates.js?v=20261130-i18n-14"></script>
+  <script src="/panel-view.js?v=20261130-i18n-14"></script>
+  <script src="/bus-test.js?v=20261130-i18n-14"></script>
+  <script src="/bus-test-view.js?v=20261130-i18n-14"></script>
+  <script src="/matrix-view.js?v=20261130-i18n-14"></script>
+  <script src="/function-new.js?v=20261130-i18n-14"></script>
+  <script src="/function-new-view.js?v=20261130-i18n-14"></script>
+  <script src="/function-edit-view.js?v=20261130-i18n-14"></script>
+  <script src="/focus.js?v=20261130-i18n-14"></script>
+  <script src="/focus-view.js?v=20261130-i18n-14"></script>
+  <script src="/templates-view.js?v=20261130-i18n-14"></script>
+  <script src="/parameters.js?v=20261130-i18n-14"></script>
+  <script src="/parameters-actions-view.js?v=20261130-i18n-14"></script>
+  <script src="/reading.js?v=20261130-i18n-14"></script>
+  <script src="/reading-view.js?v=20261130-i18n-14"></script>
+  <script src="/docs.js?v=20261130-i18n-14"></script>
+  <script src="/docs-view.js?v=20261130-i18n-14"></script>
+  <script src="/logic-sim.js?v=20261130-i18n-14"></script>
+  <script src="/logic-sim-view.js?v=20261130-i18n-14"></script>
+  <script src="/project-settings.js?v=20261130-i18n-14"></script>
+  <script src="/project-settings-view.js?v=20261130-i18n-14"></script>
+  <script src="/product-files.js?v=20261130-i18n-14"></script>
+  <script src="/product-files-view.js?v=20261130-i18n-14"></script>
+  <script src="/devices.js?v=20261130-i18n-14"></script>
+  <script src="/devices-view.js?v=20261130-i18n-14"></script>
+  <script src="/discovery.js?v=20261130-i18n-14"></script>
+  <script src="/discovery-view.js?v=20261130-i18n-14"></script>
+  <script src="/building.js?v=20261130-i18n-14"></script>
+  <script src="/building-view.js?v=20261130-i18n-14"></script>
+  <script src="/room.js?v=20261130-i18n-14"></script>
+  <script src="/room-view.js?v=20261130-i18n-14"></script>
+  <script src="/trades.js?v=20261130-i18n-14"></script>
+  <script src="/trades-view.js?v=20261130-i18n-14"></script>
+  <script src="/setup.js?v=20261130-i18n-14"></script>
+  <script src="/setup-view.js?v=20261130-i18n-14"></script>
+  <script src="/jobs.js?v=20261130-i18n-14"></script>
+  <script src="/jobs-view.js?v=20261130-i18n-14"></script>
+  <script src="/address.js?v=20261130-i18n-14"></script>
+  <script src="/address-view.js?v=20261130-i18n-14"></script>
+  <script src="/monitor.js?v=20261130-i18n-14"></script>
+  <script src="/monitor-view.js?v=20261130-i18n-14"></script>
+  <script src="/parameters-view.js?v=20261130-i18n-14"></script>
+</body>
+</html>

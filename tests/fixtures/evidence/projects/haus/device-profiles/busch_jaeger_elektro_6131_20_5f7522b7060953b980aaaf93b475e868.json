@@ -1,0 +1,247 @@
+{
+  "format": "knxplain-device-profile",
+  "version": 2,
+  "device_id": "5f7522b7060953b980aaaf93b475e868",
+  "profile_name": "busch_jaeger_elektro_6131_20_5f7522b7060953b980aaaf93b475e868",
+  "device": {
+    "manufacturer_name": "Busch-Jaeger Elektro",
+    "hardware_name": "6131/20 Busch-Präsenzmelder Mini",
+    "order_number": "6131/20",
+    "application": "M-0007_A-3120-32-269B",
+    "table_capacity": {
+      "address_max": 2047,
+      "association_max": 4096
+    }
+  },
+  "objects": {
+    "O-17_R-66": {
+      "number": 17,
+      "text": "P2: Ausgang 1",
+      "function_text": "Ausgang",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": true,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-1_R-21": {
+      "number": 1,
+      "text": "P1: Ausgang 1",
+      "function_text": "Ausgang",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": true,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-6_R-33": {
+      "number": 6,
+      "text": "P1: Freigabe Präsenz",
+      "function_text": "Eingang",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": true,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-22_R-78": {
+      "number": 22,
+      "text": "P2: Freigabe Präsenz",
+      "function_text": "Eingang",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": true,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-33_R-91": {
+      "number": 33,
+      "text": "BR: Helligkeit",
+      "function_text": "Ausgang",
+      "dpts": [
+        {
+          "main": 9,
+          "sub": 4
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-35_R-93": {
+      "number": 35,
+      "text": "BR: Externe Helligkeit 1",
+      "function_text": "Eingang",
+      "dpts": [
+        {
+          "main": 9,
+          "sub": null
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": true,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-21_R-87": {
+      "number": 21,
+      "text": "P2: Externe Helligkeit",
+      "function_text": "Eingang",
+      "dpts": [
+        {
+          "main": 9,
+          "sub": null
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-34_R-92": {
+      "number": 34,
+      "text": "BR: Alarm",
+      "function_text": "Ausgang",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 5
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-37_R-95": {
+      "number": 37,
+      "text": "BR: Helligkeitsanpassung (Tageslicht)",
+      "function_text": "Eingang",
+      "dpts": [
+        {
+          "main": 9,
+          "sub": null
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-38_R-96": {
+      "number": 38,
+      "text": "BR: Helligkeitsanpassung (Ausgang 1)",
+      "function_text": "Eingang",
+      "dpts": [
+        {
+          "main": 9,
+          "sub": null
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-40_R-98": {
+      "number": 40,
+      "text": "BR: LED",
+      "function_text": "Eingang",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-5_R-42": {
+      "number": 5,
+      "text": "P1: Externe Helligkeit",
+      "function_text": "Eingang",
+      "dpts": [
+        {
+          "main": 9,
+          "sub": null
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    }
+  },
+  "checksum": "691d4cada9f2290c4de75ca26b6fee78af9f8d3b5a3ca25d46bf952a75b9ddb9"
+}

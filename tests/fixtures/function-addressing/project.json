@@ -1,0 +1,389 @@
+{
+  "format": "knxplain-project",
+  "schema_version": 6,
+  "metadata": {
+    "name": "Adressvergabe-Demo",
+    "created": "2026-11-12T00:00:00+00:00",
+    "modified": "2026-11-12T00:00:00+00:00",
+    "sources": [
+      "synthetic:function-addressing-v1"
+    ],
+    "history": [
+      {
+        "at": "2026-11-12T00:00:00+00:00",
+        "action": "create",
+        "detail": "synthetic:function-addressing-v1"
+      }
+    ]
+  },
+  "info": {
+    "name": "Adressvergabe-Demo",
+    "group_address_style": "ThreeLevel"
+  },
+  "devices": {
+    "2917dbd20f7b5633ba519ca8077600e1": {
+      "id": "2917dbd20f7b5633ba519ca8077600e1",
+      "address": "1.1.1",
+      "profile_name": "acme_a4_2917dbd20f7b5633ba519ca8077600e1",
+      "name": "Aktor",
+      "links": {
+        "O-2": [
+          "1/0/10"
+        ],
+        "O-3": [
+          "1/1/12"
+        ],
+        "O-5": [
+          "1/1/10"
+        ],
+        "O-6": [
+          "1/1/11"
+        ],
+        "O-7": [
+          "1/1/13"
+        ],
+        "O-8": [
+          "1/1/14"
+        ],
+        "O-9": [
+          "2/1/10"
+        ],
+        "O-10": [
+          "2/1/12"
+        ],
+        "O-11": [
+          "2/1/13"
+        ],
+        "O-12": [
+          "3/0/10"
+        ],
+        "O-13": [
+          "3/0/11"
+        ]
+      }
+    },
+    "d956304dff2b56398d1da7d0929d43d1": {
+      "id": "d956304dff2b56398d1da7d0929d43d1",
+      "address": "1.1.2",
+      "profile_name": "acme_b1_d956304dff2b56398d1da7d0929d43d1",
+      "name": "Taster",
+      "links": {
+        "O-2": [
+          "1/0/10"
+        ]
+      }
+    }
+  },
+  "group_addresses": {
+    "1/0/10": {
+      "name": "Haus › EG › Küche · Küchenlicht · Schalten",
+      "dpt": {
+        "main": 1,
+        "sub": 1
+      }
+    },
+    "1/1/10": {
+      "name": "Haus › OG › Schlafzimmer · Deckenlicht · Schalten",
+      "dpt": {
+        "main": 1,
+        "sub": 1
+      }
+    },
+    "1/1/11": {
+      "name": "Haus › OG › Schlafzimmer · Deckenlicht · Schaltstatus",
+      "dpt": {
+        "main": 1,
+        "sub": 1
+      }
+    },
+    "1/1/12": {
+      "name": "Haus › OG › Schlafzimmer · Deckenlicht · Relativ dimmen",
+      "dpt": {
+        "main": 3,
+        "sub": 7
+      }
+    },
+    "1/1/13": {
+      "name": "Haus › OG › Schlafzimmer · Deckenlicht · Helligkeitswert",
+      "dpt": {
+        "main": 5,
+        "sub": 1
+      }
+    },
+    "1/1/14": {
+      "name": "Haus › OG › Schlafzimmer · Deckenlicht · Helligkeitsrückmeldung",
+      "dpt": {
+        "main": 5,
+        "sub": 1
+      }
+    },
+    "2/1/10": {
+      "name": "Haus › OG › Schlafzimmer · Fensterjalousie · Auf/Ab",
+      "dpt": {
+        "main": 1,
+        "sub": 8
+      }
+    },
+    "2/1/12": {
+      "name": "Haus › OG › Schlafzimmer · Fensterjalousie · Position",
+      "dpt": {
+        "main": 5,
+        "sub": 1
+      }
+    },
+    "2/1/13": {
+      "name": "Haus › OG › Schlafzimmer · Fensterjalousie · Positionsrückmeldung",
+      "dpt": {
+        "main": 5,
+        "sub": 1
+      }
+    },
+    "3/0/10": {
+      "name": "Haus › EG › Küche · Heizkreis · Solltemperatur",
+      "dpt": {
+        "main": 9,
+        "sub": 1
+      }
+    },
+    "3/0/11": {
+      "name": "Haus › EG › Küche · Heizkreis · Isttemperatur",
+      "dpt": {
+        "main": 9,
+        "sub": 1
+      }
+    }
+  },
+  "spaces": [
+    {
+      "name": "Haus",
+      "id": "B-1",
+      "type": "Building",
+      "devices": [],
+      "children": [
+        {
+          "name": "EG",
+          "id": "F-1",
+          "type": "Floor",
+          "devices": [],
+          "children": [
+            {
+              "name": "Küche",
+              "id": "R-1",
+              "type": "Room",
+              "devices": [
+                "d956304dff2b56398d1da7d0929d43d1"
+              ],
+              "children": []
+            },
+            {
+              "name": "Bad",
+              "id": "R-2",
+              "type": "Room",
+              "devices": [],
+              "children": []
+            },
+            {
+              "name": "Verteilung",
+              "id": "DB-1",
+              "type": "DistributionBoard",
+              "devices": [
+                "2917dbd20f7b5633ba519ca8077600e1"
+              ],
+              "children": []
+            }
+          ]
+        },
+        {
+          "name": "OG",
+          "id": "F-2",
+          "type": "Floor",
+          "devices": [],
+          "children": [
+            {
+              "name": "Schlafzimmer",
+              "id": "R-3",
+              "type": "Room",
+              "devices": [],
+              "children": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "ranges": {
+    "1": {
+      "name": "Beleuchtung",
+      "children": {
+        "1/0": {
+          "name": "EG",
+          "children": {}
+        },
+        "1/1": {
+          "name": "OG",
+          "children": {}
+        }
+      }
+    },
+    "2": {
+      "name": "Beschattung",
+      "children": {
+        "2/1": {
+          "name": "OG",
+          "children": {}
+        }
+      }
+    },
+    "3": {
+      "name": "Heizung und Klima",
+      "children": {
+        "3/0": {
+          "name": "EG",
+          "children": {}
+        }
+      }
+    }
+  },
+  "addressing": {
+    "scheme": "trade-area-function",
+    "version": 1,
+    "areas": {
+      "F-1": {
+        "space_id": "F-1",
+        "middle": 0
+      },
+      "F-2": {
+        "space_id": "F-2",
+        "middle": 1
+      }
+    }
+  },
+  "function_units": {
+    "8cf7e8111e27531cb6fcbbbb261de0ab": {
+      "id": "8cf7e8111e27531cb6fcbbbb261de0ab",
+      "name": "Küchenlicht",
+      "template_id": "switch",
+      "template_version": 1,
+      "trade": 1,
+      "room_id": "R-1",
+      "area_id": "F-1",
+      "scope": "area",
+      "base": 10,
+      "size": 10,
+      "roles": {
+        "switch": {
+          "address": "1/0/10",
+          "objects": [
+            "d956304dff2b56398d1da7d0929d43d1/O-2",
+            "2917dbd20f7b5633ba519ca8077600e1/O-2"
+          ]
+        }
+      }
+    },
+    "aa225ca12d66599a8db6d2bd8d7dfd1f": {
+      "id": "aa225ca12d66599a8db6d2bd8d7dfd1f",
+      "name": "Deckenlicht",
+      "template_id": "dimming",
+      "template_version": 1,
+      "trade": 1,
+      "room_id": "R-3",
+      "area_id": "F-2",
+      "scope": "area",
+      "base": 10,
+      "size": 10,
+      "roles": {
+        "switch": {
+          "address": "1/1/10",
+          "objects": [
+            "2917dbd20f7b5633ba519ca8077600e1/O-5"
+          ]
+        },
+        "switch_status": {
+          "address": "1/1/11",
+          "objects": [
+            "2917dbd20f7b5633ba519ca8077600e1/O-6"
+          ]
+        },
+        "dim_relative": {
+          "address": "1/1/12",
+          "objects": [
+            "2917dbd20f7b5633ba519ca8077600e1/O-3"
+          ]
+        },
+        "brightness": {
+          "address": "1/1/13",
+          "objects": [
+            "2917dbd20f7b5633ba519ca8077600e1/O-7"
+          ]
+        },
+        "brightness_status": {
+          "address": "1/1/14",
+          "objects": [
+            "2917dbd20f7b5633ba519ca8077600e1/O-8"
+          ]
+        }
+      }
+    },
+    "740e695c36de5797a93241640d028a1d": {
+      "id": "740e695c36de5797a93241640d028a1d",
+      "name": "Fensterjalousie",
+      "template_id": "shading",
+      "template_version": 1,
+      "trade": 2,
+      "room_id": "R-3",
+      "area_id": "F-2",
+      "scope": "area",
+      "base": 10,
+      "size": 20,
+      "roles": {
+        "move": {
+          "address": "2/1/10",
+          "objects": [
+            "2917dbd20f7b5633ba519ca8077600e1/O-9"
+          ]
+        },
+        "position": {
+          "address": "2/1/12",
+          "objects": [
+            "2917dbd20f7b5633ba519ca8077600e1/O-10"
+          ]
+        },
+        "position_status": {
+          "address": "2/1/13",
+          "objects": [
+            "2917dbd20f7b5633ba519ca8077600e1/O-11"
+          ]
+        }
+      }
+    },
+    "8e7676d728cf5fb99165b0889c269d13": {
+      "id": "8e7676d728cf5fb99165b0889c269d13",
+      "name": "Heizkreis",
+      "template_id": "heating",
+      "template_version": 1,
+      "trade": 3,
+      "room_id": "R-1",
+      "area_id": "F-1",
+      "scope": "area",
+      "base": 10,
+      "size": 20,
+      "roles": {
+        "setpoint": {
+          "address": "3/0/10",
+          "objects": [
+            "2917dbd20f7b5633ba519ca8077600e1/O-12"
+          ]
+        },
+        "temperature": {
+          "address": "3/0/11",
+          "objects": [
+            "2917dbd20f7b5633ba519ca8077600e1/O-13"
+          ]
+        }
+      }
+    }
+  },
+  "extensions": {
+    "topology": {}
+  }
+}

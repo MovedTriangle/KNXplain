@@ -1,0 +1,104 @@
+{
+  "format": "knxplain-path-capacity-source-evidence",
+  "version": 1,
+  "date": "2026-11-08",
+  "sources": {
+    "CFG": {
+      "path": "docs/specs/knx-specifications/sources/03_05_03 Configuration Procedures v02.01.01 AS.txt",
+      "sha256": "f60cf55338f384c5552546bf928b10cd8b67febc63cc4f7f24a75a8434fac5ba"
+    },
+    "RES": {
+      "path": "docs/specs/knx-specifications/sources/03_05_01 Resources v01.10.01 AS.txt",
+      "sha256": "d02898d18e92096b2762542d578ba6103d13b4dd5044ebe244c655c303a70edd"
+    }
+  },
+  "findings": [
+    {
+      "id": "PATH-LOCAL-001",
+      "source": "CFG",
+      "section": "2.6.2.1",
+      "anchor": "shall be read using the cEMI services for local device Management",
+      "line": 1435,
+      "pdf_page": 32,
+      "authority": "normative_local_service_selection"
+    },
+    {
+      "id": "PATH-LOCAL-ADDRESS-001",
+      "source": "RES",
+      "section": "4.3.8",
+      "anchor": "This Property shall be the Subnetwork Address part (high octet) of the Individual Address.",
+      "line": 2094,
+      "pdf_page": 47,
+      "authority": "normative_field_definition_with_local_identity_binding"
+    },
+    {
+      "id": "PATH-LOCAL-ADDRESS-002",
+      "source": "RES",
+      "section": "4.3.9",
+      "anchor": "This Property shall be the Device Address part (low octet) of the Individual Address.",
+      "line": 2106,
+      "pdf_page": 47,
+      "authority": "normative_field_definition_with_local_identity_binding"
+    },
+    {
+      "id": "PATH-BUS-068",
+      "source": "RES",
+      "section": "4.7.16.1",
+      "anchor": "of the APDU that it supports for conveying a cEMI message from a cEMI Client over the KNXnet/IP",
+      "line": 5756,
+      "pdf_page": 123,
+      "authority": "normative_bus_access_role"
+    },
+    {
+      "id": "PATH-OWN-069",
+      "source": "RES",
+      "section": "4.7.17.1",
+      "anchor": "Tunnelling interface to the own management in the cEMI interface device.",
+      "line": 5771,
+      "pdf_page": 124,
+      "authority": "normative_own_management_role"
+    },
+    {
+      "id": "PATH-ROUTER-058",
+      "source": "RES",
+      "section": "4.5.9.1",
+      "anchor": "route from onto the network connection that is controlled through this Router Object instance.",
+      "line": 4672,
+      "pdf_page": 100,
+      "authority": "normative_instance_scope"
+    },
+    {
+      "id": "PATH-LEGACY-001",
+      "source": "CFG",
+      "section": "2.6.2.3",
+      "anchor": "If(DD0 = 0910h or DD0 = 0911h) then",
+      "line": 1481,
+      "pdf_page": 33,
+      "authority": "normative_standard_frame_limit"
+    },
+    {
+      "id": "PATH-LIMITS-001",
+      "source": "CFG",
+      "section": "2.6.3 note",
+      "anchor": "NOTE Bridges and Repeaters are not considered by the procedure according clause 2.6.2.",
+      "line": 1530,
+      "pdf_page": 34,
+      "authority": "normative_exception_scope_not_route_proof"
+    }
+  ],
+  "local_rules": [
+    "Strict cEMI correlation/count/start/width allowlist and typed problems; no absence inference.",
+    "Default local reads are bound to configured gateway endpoint and one connection epoch.",
+    "Address-derived candidates are unverified; multiple Router Objects are not arbitrarily selected.",
+    "Observational minimum excludes own-management PID69 and never changes execution budgets.",
+    "No complete route or forwarding direction is certified; no application-level retry/fallback."
+  ],
+  "tests": "tests/downloads/test_download_path.py",
+  "protected_enrollment": false,
+  "limitations": [
+    "No actual route traversal proof or hardware run.",
+    "No raw KNXnet/IP datagram capture; frames are decoded/reserialized by XKNX.",
+    "Underlying UDP read retransmissions may occur in the existing XKNX transport.",
+    "Original locked matrices and 45-rule audit remain unchanged."
+  ]
+}

@@ -1,0 +1,958 @@
+{
+  "version": 1,
+  "errors": {
+    "text": {"object": {"detail": "string"}},
+    "list": {"object": {"detail": {"array": {"object": {"loc": "array", "msg": "string"}}}}},
+    "plan": {"object": {"detail": {"object": {"ok": "boolean", "entries": {"array": {"object": {"errors": {"array": "string"}}}}}}}},
+    "preview": {"object": {"detail": {"object": {"ok": "boolean", "conflicts": {"array": "string"}, "errors": {"array": "string"}}}}}
+  },
+  "events": {
+    "bus.event": {
+      "path": "/ws/bus",
+      "note": "One JSON message per group telegram on the bus (WebSocket, same origin only; nothing is ever sent to the server). The monitor reads: time (ISO time with milliseconds), source and source_name (sender, name empty for an unknown device), destination and destination_name, service (Write, Read or Response; an unknown word is shown as it is), value and unit (decoded, null when the datapoint type is unknown), raw (hex bytes) and the plain text fields function (the function of the project that owns the address, null without one), function_id (its id, for the link to the focus), room (its room as a path, null without a function), sender_name (the device, null when the sender is unknown) and plain (the sentence, null when the description failed: the monitor then builds a line from the raw fields). More fields (source_device_id, reactions) are allowed. A message that does not fit is skipped by the monitor, never shown as an error line.",
+      "shape": {"object": {"time": "string", "source": "string", "source_name": "string", "destination": "string", "destination_name": "string", "service": "string",
+        "value": "string?", "unit": "string?", "raw": "string", "function": "string?", "function_id": "string?", "room": "string?", "sender_name": "string?", "plain": "string?"}},
+      "example": {"time": "2026-11-18T12:00:00.123+01:00", "source": "1.1.2", "source_name": "Taster Küche", "destination": "1/0/10", "destination_name": "Haus › EG › Küche · Deckenlicht Küche · Schalten",
+        "service": "Write", "value": "Switch.ON", "unit": null, "raw": "0x01", "function": "Deckenlicht Küche", "function_id": "4df7fdcd89bf5ec08c42581d54ad625d", "room": "Haus › EG › Küche", "sender_name": "Taster Küche",
+        "plain": "Taster Küche, Wippe 1 schaltet Deckenlicht Küche: Ein"}
+    }
+  },
+  "endpoints": {
+    "projects.list": {
+      "app": "launcher", "method": "GET", "path": "/api/projects", "status": 200,
+      "response": {"object": {"projects": {"array": {"object": {"slug": "string", "name": "string?", "devices": "number?", "modified": "string?", "error": "string?"}}}, "active": "string?"}},
+      "example": {"projects": [{"slug": "haus", "name": "Haus am See", "devices": 2, "modified": "2026-11-17T12:54:04+00:00"}], "active": null}
+    },
+    "projects.create": {
+      "app": "launcher", "method": "POST", "path": "/api/projects", "status": 201,
+      "request": {"object": {"name": "string"}},
+      "example_request": {"name": "Neues Haus"},
+      "response": {"object": {"slug": "string"}},
+      "example": {"slug": "neues-haus"}
+    },
+    "projects.open": {
+      "app": "launcher", "method": "POST", "path": "/api/projects/{slug}/open", "status": 200,
+      "params": {"slug": "haus"},
+      "request": {"object": {}},
+      "response": {"object": {"active": "string"}},
+      "example": {"active": "haus"}
+    },
+    "projects.close": {
+      "app": "launcher", "method": "POST", "path": "/api/projects/close", "status": 200,
+      "request": {"object": {}},
+      "response": {"object": {"active": "string?"}},
+      "example": {"active": null}
+    },
+    "status": {
+      "app": "project", "method": "GET", "path": "/api/status", "status": 200,
+      "response": {"object": {"gateway": "string?", "available": "boolean", "connected": "boolean"}},
+      "example": {"gateway": null, "available": false, "connected": false}
+    },
+    "bus-test.send": {
+      "app": "project", "method": "POST", "path": "/api/bus-test/send", "status": 200,
+      "note": "One group value test telegram (GroupValueWrite, one bit: Ein or Aus) on the connected bus, nothing else. Only group addresses of the datapoint types 1.001 (Schalten), 1.002 (Boolesch) and 1.003 (Aktivieren) are released; every other type, also 1.005 Alarm, 1.008 Auf/Ab, 1.009 Öffnen/Schließen, 1.010 Start/Stopp and a bare 1, is a 422 text. The answer names the type sent (dpt). Released only for a gateway in 10.10.0.0/16 that answers at the time of the send (probed on the server). gateway must be the connected gateway (GET /api/status), confirmed_address is the group address typed again by the user and must equal group_address. Refused with 409 text: gateway outside the network, not reachable, not the connected one, no bus, or the bus is in use (job, scan, read). Refused with 422 text: address not confirmed, malformed or unknown address, Data Secure, a datapoint type other than DPT 1, a value that is not Ein or Aus; a malformed body is a 422 list. A failed write is a 502 text (the telegram might have arrived) and is never retried; any other unexpected error happens before the write and is a 500 text (\"Der Test wurde nicht gesendet.\").",
+      "errors": {"403": ["text"], "409": ["text"], "422": ["text", "list"], "500": ["text"], "502": ["text"]},
+      "request": {"object": {"gateway": "string", "group_address": "string", "value": "string", "confirmed_address": "string"}},
+      "example_request": {"gateway": "10.10.4.2", "group_address": "1/1/3", "value": "Ein", "confirmed_address": "1/1/3"},
+      "response": {"object": {"sent": "boolean", "ga": "string", "value": "string", "dpt": "string?"}},
+      "example": {"sent": true, "ga": "1/1/3", "value": "Ein", "dpt": "1.001"}
+    },
+    "refresh.get": {
+      "app": "project", "method": "GET", "path": "/api/refresh", "status": 200,
+      "note": "State of the reading of all (or the chosen) devices. Read only. state idle, running or finished; done of total; current: the name of the device being read; results[]: device_id, name, status (read, skipped, failed) and a German detail.",
+      "response": {"object": {"state": "string", "total": "number", "done": "number", "current": "string?", "results": {"array": {"object": {"device_id": "string", "name": "string", "status": "string", "detail": "string?"}}}, "bus_available": "boolean", "bus_connected": "boolean"}},
+      "example": {"state": "finished", "total": 2, "done": 2, "current": null, "started": "2026-11-29T21:00:00+00:00", "finished": "2026-11-29T21:01:10+00:00",
+        "results": [{"device_id": "0e0190a39c9e435b8cb933f6871a0572", "name": "AKS-1210.03", "status": "read", "detail": "Gelesen. 412 Parameter dekodiert."},
+                    {"device_id": "2820e526d0e448b8b1bc2557fa435c04", "name": "Enertex KNX PowerSupply", "status": "skipped", "detail": "Keine Produktdaten."}], "bus_available": true, "bus_connected": true}
+    },
+    "refresh.start": {
+      "app": "project", "method": "POST", "path": "/api/refresh", "status": 202,
+      "errors": {"403": ["text"], "409": ["text"], "422": ["text", "list"]},
+      "note": "Reads the configuration of all devices (device_ids null) or the chosen ones, one after the other, and stores it in their profiles. Only reads from the devices, never writes. Without a connected bus or while the bus is in use a 409 text. Answers like refresh.get.",
+      "request": {"object": {"device_ids": "array?"}},
+      "example_request": {"device_ids": null},
+      "response": {"object": {"state": "string", "total": "number", "done": "number", "results": "array"}},
+      "example": {"state": "running", "total": 23, "done": 0, "current": null, "results": [], "started": "2026-11-29T21:00:00+00:00", "finished": null, "bus_available": true, "bus_connected": true}
+    },
+    "discovery.get": {
+      "app": "project", "method": "GET", "path": "/api/discovery", "status": 200,
+      "note": "State and result of the last bus search of a line. Read only. state running or idle; progress.phase search, confirm, read or null. devices[].status: new, known, other_application, no_application or unreadable; known may carry differences (number of table differences). problem is a German text of a device that could not be read fully. serial_number: the KNX serial number as 12 hex digits (the first 4 are the manufacturer), null when the mask declares none or the device did not give it; absent in results of older versions. not_found: project devices of the line that did not answer. products: the product folders the search reads (folders, not files: count the files with project.product-data.list).",
+      "response": {"object": {"state": {"enum": ["running", "idle"]}, "progress": {"object": {"phase": "string?", "done": "number", "total": "number", "current": "string?"}},
+        "line": "string?", "finished": "string?", "bus_available": "boolean", "bus_connected": "boolean", "products": {"array": "string"},
+        "devices": {"array": {"object": {"observation_id": "string", "address": "string", "status": {"enum": ["new", "known", "other_application", "no_application", "unreadable"], "open": true},
+          "differences": "number?", "device_id": "string?", "application": "object?", "product": "object?", "manufacturer_name": "string?", "problem": "string?", "reason": "string?", "program": "object?", "mask": "string?", "serial_number": "string?"}}},
+        "not_found": {"array": {"object": {"address": "string", "device_id": "string?", "name": "string?"}}}}},
+      "example": {"state": "idle", "progress": {"phase": null, "done": 0, "total": 0, "current": null}, "line": "1.1", "finished": "2026-11-27T10:00:00+00:00", "bus_available": true, "bus_connected": true, "products": ["mdt.knxprod"],
+        "devices": [{"observation_id": "5320a44e489c544fa2b5c63adab3a7eb", "address": "1.1.5", "status": "new", "differences": null, "device_id": null, "application": {"name": "Schaltaktor"}, "product": {"name": "AKI-0416.03"}, "manufacturer_name": "MDT technologies", "problem": null, "serial_number": "00837b821459"}],
+        "not_found": [{"address": "1.1.9", "device_id": "d956304dff2b56398d1da7d0929d43d1", "name": "Dimmer Flur"}]}
+    },
+    "discovery.start": {
+      "app": "project", "method": "POST", "path": "/api/discovery", "status": 202,
+      "errors": {"409": ["text"], "422": ["text", "list"]},
+      "note": "Starts a search of one line in the background (every address first..last, default 1..254) and answers like discovery.get. Only reads from the bus. 409 text: no bus or the bus is in use; 422 text: malformed line or range.",
+      "request": {"object": {"line": "string", "first": "number?", "last": "number?"}},
+      "example_request": {"line": "1.1"},
+      "response": {"object": {"state": "string", "progress": "object", "devices": {"array": "object"}, "bus_available": "boolean", "bus_connected": "boolean"}},
+      "example": {"state": "running", "progress": {"phase": "search", "done": 0, "total": 254, "current": null}, "devices": [], "bus_available": true, "bus_connected": true}
+    },
+    "discovery.adopt": {
+      "app": "project", "method": "POST", "path": "/api/discovery/adopt", "status": 200,
+      "errors": {"404": ["text"], "409": ["text"], "422": ["text", "list"]},
+      "note": "Reads one found device again and adds it to the project file (with parameters when its product data is there: it then reads the parameter memory once and stores the reading, a failed read keeps the device and adds a message). Reads the bus, writes nothing to the device. 404 text: the observation is gone (search again); 409 text: read-only project, no bus or the bus is in use; 422 text: the device cannot be read or adopted.",
+      "request": {"object": {"observation_id": "string"}},
+      "example_request": {"observation_id": "5320a44e489c544fa2b5c63adab3a7eb"},
+      "response": {"object": {"messages": {"array": "string"}, "dropped_plans": {"array": "string"}, "device": "object"}},
+      "example": {"messages": ["1.1.5: Gerät übernommen"], "dropped_plans": [], "device": {"id": "e853ca55d7c359e0963e1b093bc4ecef"}}
+    },
+    "project.get": {
+      "app": "project", "method": "GET", "path": "/api/project", "status": 200,
+      "response": {"object": {"info": {"object": {"name": "string"}}, "advanced_view": "boolean?", "tree": {"array": {"object": {"id": "string?", "name": "string?", "type": "string?"}}}}},
+      "example": {"info": {"name": "Testhaus"}, "tree": [{"id": "B-1", "name": "Haus", "type": "Building", "devices": [], "spaces": [{"id": "R-1", "name": "Küche", "type": "Room", "devices": [], "spaces": []}]}, {"id": null, "name": "Garage", "type": "Building", "devices": [], "spaces": []}], "editable": true}
+    },
+    "devices.list": {
+      "app": "project", "method": "GET", "path": "/api/devices", "status": 200,
+      "response": {"array": {"object": {"id": "string", "address": "string?", "name": "string?", "hardware": "string?", "location": {"array": "string"}, "space_id": "string?", "identity_only": "boolean", "reading": {"enum": ["fresh", "stale", "missing", "invalid"]}}}},
+      "note": "identity_only: a device known only by mask, serial number and address (a coupler). The address view offers tunnel strategy and path only for it. reading: the age of the stored reading (fresh at most 24 hours, stale older, missing none, invalid unreadable). hardware is the product name.",
+      "example": [{"id": "2917dbd20f7b5633ba519ca8077600e1", "address": "1.1.1", "name": "Aktor", "hardware": "ACT-4 Switch Actuator", "location": ["EG", "Küche"], "space_id": "R-1", "identity_only": false, "reading": "stale"}]
+    },
+    "devices.update": {
+      "app": "project", "method": "PATCH", "path": "/api/devices/{address}", "status": 200,
+      "params": {"address": "d956304dff2b56398d1da7d0929d43d1"},
+      "errors": {"404": ["text"], "409": ["text"], "422": ["text", "list"]},
+      "note": "{address} is the device id. Moves a device into a room or other space of the building (space_id null: into none) and/or renames it. Saved in the project file at once, not on the bus. A body without name and space_id is a 422.",
+      "request": {"object": {"name": "string?", "space_id": "string?"}},
+      "example_request": {"space_id": "R-1"},
+      "response": {"object": {"messages": {"array": "string"}, "dropped_plans": {"array": "string"}, "device": "object"}},
+      "example": {"messages": ["1.1.2: dem Raum EG › Küche zugeordnet"], "dropped_plans": [], "device": {"id": "d956304dff2b56398d1da7d0929d43d1"}}
+    },
+    "space-types.get": {
+      "app": "project", "method": "GET", "path": "/api/space-types", "status": 200,
+      "note": "What a space of the building may contain: the German names of the types, the types of the top level and the types allowed below each type.",
+      "response": {"object": {"labels": "object", "top_level": {"array": "string"}, "children": "object"}},
+      "example": {"labels": {"Building": "Gebäude", "Floor": "Etage", "Room": "Raum"}, "top_level": ["Building"], "children": {"Building": ["BuildingPart", "Floor"], "Floor": ["Room"], "Room": []}}
+    },
+    "spaces.create": {
+      "app": "project", "method": "POST", "path": "/api/spaces", "status": 201,
+      "errors": {"404": ["text"], "409": ["text"], "422": ["text", "list"]},
+      "note": "Adds a building, floor, room or other space below the parent (parent_id null: top level). Saved in the project file at once.",
+      "request": {"object": {"parent_id": "string?", "name": "string", "type": "string"}},
+      "example_request": {"parent_id": "F-1", "name": "Büro", "type": "Room"},
+      "response": {"object": {"messages": {"array": "string"}, "dropped_plans": {"array": "string"}, "id": "string"}},
+      "example": {"messages": ["Raum „Büro“ angelegt"], "dropped_plans": [], "id": "R-9"}
+    },
+    "spaces.rename": {
+      "app": "project", "method": "PATCH", "path": "/api/spaces/{space_id}", "status": 200,
+      "params": {"space_id": "R-1"},
+      "errors": {"404": ["text"], "409": ["text"], "422": ["text", "list"]},
+      "note": "Renames a space (name), moves it with its devices and inner spaces below another space (parent_id), or both. A move into itself or below itself, to a place where its type does not fit, or next to a sibling of the same name is a 422 text; neither name nor parent_id is a 422 text. Only the project file changes.",
+      "request": {"object": {"name": "string?", "parent_id": "string?"}},
+      "example_request": {"name": "Küche neu"},
+      "response": {"object": {"messages": {"array": "string"}, "dropped_plans": {"array": "string"}}},
+      "example": {"messages": ["Raum „Küche“ in „Küche neu“ umbenannt"], "dropped_plans": []}
+    },
+    "spaces.delete": {
+      "app": "project", "method": "DELETE", "path": "/api/spaces/{space_id}", "status": 200,
+      "params": {"space_id": "R-1"},
+      "errors": {"404": ["text"], "409": ["text"], "422": ["text", "list"]},
+      "note": "Removes an EMPTY space. One with devices, inner spaces or functions that use it is a 422 text that names them.",
+      "request": {"object": {}},
+      "response": {"object": {"messages": {"array": "string"}, "dropped_plans": {"array": "string"}}},
+      "example": {"messages": ["Raum „Büro“ entfernt"], "dropped_plans": []}
+    },
+    "parameters.search": {
+      "app": "project", "method": "GET", "path": "/api/devices/{address}/parameters/search", "status": 200,
+      "params": {"address": "e853ca55d7c359e0963e1b093bc4ecef"},
+      "note": "{address} is the device id. Query parameters: q (search text, whitespace is collapsed first, then at most 80 characters, over-long is a 422 text; blank = all), changed (true = only parameters whose value differs from the manufacturer default, default false), relevant (true = hide parameters the manufacturer logic does not show, default TRUE; false = list them too) and group (optional, repeated: the path_ids of a tree node, e.g. group=M-0083_A-006E-43-AEDC_PB-22&group=M-0083_A-006E-43-AEDC_PB-1; only parameters below that path count, an unknown group or a text path is an empty answer, at most 10 parts of 200 characters, more is a 422 text). path holds the texts of the channel and blocks for display, path_ids their ids in the product file (an Id, an instance id inside a module, pos:<parent>/<index> without one, general for the root \"Allgemein\"): ids are the keys, never texts. Read only: stored reading, draft and product data, never the bus. source: entwurf (draft value), gerät (value of the stored reading), abgeleitet (derived from read values), standard (manufacturer default), ohne_wirkung (manufacturer default of a switch the device does not store), inaktiv (a parameter the read values prove inactive); an unknown word is shown neutrally. Hits are capped at 200 (truncated); total counts all matches of the group, hidden the matches that relevant=true holds back, levels the distinct path depths and groups the first two path levels of the rows that pass changed and relevant, whatever q and group say (the tree stays complete; the root badge is the sum of its counts). notes: German texts for the view, e.g. that a stale configuration draft is not shown. Download options are applied like GET /api/devices/{address}/configuration (saved options join the reading, download decision rows are left out). edit says how a hit may be edited (null or missing: read only, no field): kind (enum, integer, float, duration or text), raw (the value as stored: draft, else device, else the standard), options ([{value, text}], enum only) and min and max (texts, where the product file has them). An edit is saved into the configuration draft (configuration.put), never to the device.",
+      "errors": {"404": ["text"], "409": ["text"], "422": ["text", "list"]},
+      "response": {"object": {
+        "hits": {"array": {"object": {"id": "string", "path": {"array": "string"}, "path_ids": {"array": "string"}, "label": "string", "std": "string", "value": "string",
+                                      "changed": "boolean", "source": "string", "visible": "boolean", "local": "boolean", "edit": "object?", "default_raw": "string?"}}},
+        "hidden": "number", "total": "number", "truncated": "boolean", "levels": "number",
+        "groups": {"array": {"object": {"path": {"array": "string"}, "path_ids": {"array": "string"}, "count": "number", "changed": "number"}}},
+        "notes": {"array": "string"}}},
+      "example": {
+        "hits": [{"id": "M-0083_A-006E-43-AEDC_P-5049_R-367", "path": ["Channel selection", "Light channel 1"],
+                  "path_ids": ["M-0083_A-006E-43-AEDC_PB-22", "M-0083_A-006E-43-AEDC_PB-1"], "label": "Follow-up time Day",
+                  "std": "180", "value": "300", "changed": true, "source": "gerät", "visible": true, "local": false}],
+        "hidden": 12, "total": 1, "truncated": false, "levels": 1,
+        "groups": [{"path": ["Channel selection", "Light channel 1"], "path_ids": ["M-0083_A-006E-43-AEDC_PB-22", "M-0083_A-006E-43-AEDC_PB-1"], "count": 34, "changed": 2},
+                   {"path": ["General setting"], "path_ids": ["M-0083_A-006E-43-AEDC_PB-21"], "count": 51, "changed": 2}],
+        "notes": []
+      }
+    },
+    "parameters.intents": {
+      "app": "project", "method": "GET", "path": "/api/devices/{address}/parameters/intents", "status": 200,
+      "params": {"address": "e853ca55d7c359e0963e1b093bc4ecef"},
+      "note": "{address} is the device id. Query parameter channel (repeated, required): the path_ids of a tree node of parameters.search, e.g. channel=M-0083_A-006E-43-AEDC_PB-22&channel=M-0083_A-006E-43-AEDC_PB-1; none is a 422 text, at most 10 parts of 200 characters. A text path names no channel. Read only. The intent of a channel is its driver parameter (the enumeration whose choose of the product file encloses every other visible parameter of the channel); options are its values with the manufacturer texts. No driver: parameter null, current null, options []. current is the value the driver has now (draft, else reading, else default).",
+      "errors": {"404": ["text"], "409": ["text"], "422": ["text"]},
+      "response": {"object": {"parameter": "object?", "current": "string?",
+        "options": {"array": {"object": {"parameter_id": "string", "value": "string", "label": "string"}}}, "notes": {"array": "string"}}},
+      "example": {"parameter": {"id": "M-0083_A-006E-43-AEDC_P-138_R-256", "label": "Light channel 1"}, "current": "1",
+        "options": [{"parameter_id": "M-0083_A-006E-43-AEDC_P-138_R-256", "value": "0", "label": "not active"},
+                    {"parameter_id": "M-0083_A-006E-43-AEDC_P-138_R-256", "value": "1", "label": "active"}], "notes": []}
+    },
+    "parameters.objects": {
+      "app": "project", "method": "GET", "path": "/api/devices/{address}/parameters/objects", "status": 200,
+      "note": "The communication objects of one channel of a device (\"Objekte (automatisch)\"). {address} is the device id; channel (repeated, required for an answer) holds the path_ids of a tree node of parameters.search. The objects are the ones the Dynamic section of the product file shows in that channel under the current parameter values (stored reading plus draft), sorted by number: label (the project's object text, else the product text), function (product function text), present (the project has this object; false: not created yet) and addresses ([{address, name}] the object sits on in the project including the open plans, empty when it is not linked yet). The group addresses are not made here. A channel without parts, an unknown channel or one without objects gives an empty list. Read only, never the bus. notes: German texts for the view, e.g. that a stale configuration draft is not shown.",
+      "params": {"address": "e853ca55d7c359e0963e1b093bc4ecef"},
+      "errors": {"404": ["text"], "409": ["text"], "422": ["text"]},
+      "response": {"object": {"objects": {"array": {"object": {"number": "number", "label": "string", "function": "string", "present": "boolean", "addresses": {"array": {"object": {"address": "string", "name": "string"}}}}}}, "notes": {"array": "string"}}},
+      "example": {"objects": [{"number": 1, "label": "Light channel 1: Switching", "function": "Switch", "present": true, "addresses": [{"address": "1/1/12", "name": "Licht Küche"}]}], "notes": []}
+    },
+    "parameters.intent": {
+      "app": "project", "method": "POST", "path": "/api/devices/{address}/parameters/intent", "status": 200,
+      "params": {"address": "e853ca55d7c359e0963e1b093bc4ecef"},
+      "note": "Computes a proposal for configuration.put, saves nothing and never reaches the bus. Sets the driver and the manufacturer defaults of the newly visible parameters; parameters whose value differs from the default stay (kept). values: the parameter values for the draft; removed: draft values the intent hides, they must leave the draft (new draft = saved draft without removed, then values). skipped: values the validation refused, with its German text. An intent the product file does not offer is a 422 text. Choosing the current value gives empty values and a note. notes also say how many channel parameters the choice hides (all of them: the option hides the whole channel). fingerprint and draft ({parameters, download_options}) are the state of configuration.get the proposal was computed on: the view saves only under this fingerprint and only while configuration.get still shows this draft, else it asks to compute again. A saved draft that no longer fits is a 422 text.",
+      "errors": {"404": ["text"], "409": ["text"], "422": ["text", "list"]},
+      "request": {"object": {"channel": {"array": "string"}, "parameter_id": "string", "value": "string"}},
+      "example_request": {"channel": ["M-0083_A-006E-43-AEDC_PB-22", "M-0083_A-006E-43-AEDC_PB-1"], "parameter_id": "M-0083_A-006E-43-AEDC_P-138_R-256", "value": "0"},
+      "response": {"object": {"values": "object", "changes": {"array": {"object": {"id": "string", "label": "string", "path": {"array": "string"}, "path_ids": {"array": "string"}, "from": "string", "to": "string"}}},
+        "removed": {"array": {"object": {"id": "string", "label": "string", "reason": "string"}}}, "kept": {"array": {"object": {"id": "string", "label": "string", "value": "string"}}},
+        "skipped": {"array": {"object": {"id": "string", "label": "string", "reason": "string"}}}, "notes": {"array": "string"},
+        "fingerprint": "string", "draft": {"object": {"parameters": "object", "download_options": "object"}}}},
+      "example": {"values": {"M-0083_A-006E-43-AEDC_P-138_R-256": "0"},
+        "changes": [{"id": "M-0083_A-006E-43-AEDC_P-138_R-256", "label": "Light channel 1", "path": ["Channel selection"], "path_ids": ["M-0083_A-006E-43-AEDC_PB-22"], "from": "active", "to": "not active"}],
+        "removed": [], "kept": [], "skipped": [], "defaults_applied": [], "notes": ["„not active“ blendet den ganzen Kanal aus (23 Parameter)."],
+        "fingerprint": "8f9c1e0d2b7a4c3e5f6a7b8c9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a", "draft": {"parameters": {}, "download_options": {}}}
+    },
+    "parameters.copy": {
+      "app": "project", "method": "POST", "path": "/api/devices/{address}/parameters/copy", "status": 200,
+      "params": {"address": "e853ca55d7c359e0963e1b093bc4ecef"},
+      "note": "Computes a proposal for configuration.put from copying the source channel to the target channels (path_ids as in parameters.intents, 1 to 64 targets), saves nothing and never reaches the bus. Only values that differ from the target's device value and current value; matched by definition (parameter name without a trailing channel index, same kind, options and range). include_delays false (default) leaves out time parameters (kind duration or a label with Verzögerung, Zeit, delay, time). Labels (text parameters) are never copied. skipped lists every parameter left out with a German reason (also validation refusals); an entry of the copy itself names its channel as texts (channel) and as ids (channel_ids). removed as in parameters.intent, plus target parameters whose device value already equals the source value but whose draft holds another value (reason: reset to the device value). A note says when copied values show dependent parameters that can only be copied after saving. fingerprint and draft as in parameters.intent.",
+      "errors": {"404": ["text"], "409": ["text"], "422": ["text", "list"]},
+      "request": {"object": {"source": {"array": "string"}, "targets": {"array": {"array": "string"}}, "include_delays": "boolean?"}},
+      "example_request": {"source": ["M-0083_A-006E-43-AEDC_PB-22", "M-0083_A-006E-43-AEDC_PB-1"], "targets": [["M-0083_A-006E-43-AEDC_PB-21"]], "include_delays": false},
+      "response": {"object": {"values": "object", "changes": {"array": {"object": {"id": "string", "label": "string", "path": {"array": "string"}, "path_ids": {"array": "string"}, "from": "string", "to": "string"}}},
+        "removed": {"array": {"object": {"id": "string", "label": "string", "reason": "string"}}}, "kept": {"array": {"object": {"id": "string", "label": "string", "value": "string"}}},
+        "skipped": {"array": {"object": {"id": "string", "label": "string", "reason": "string"}}}, "notes": {"array": "string"},
+        "fingerprint": "string", "draft": {"object": {"parameters": "object", "download_options": "object"}}}},
+      "example": {"values": {}, "changes": [], "removed": [], "kept": [],
+        "skipped": [{"id": "M-0083_A-006E-43-AEDC_P-5049_R-367", "label": "Follow-up time Day", "channel": ["Channel selection", "Light channel 1"],
+                     "channel_ids": ["M-0083_A-006E-43-AEDC_PB-22", "M-0083_A-006E-43-AEDC_PB-1"], "reason": "Verzögerung: nicht übernommen, weil „Auch Verzögerungen übernehmen“ aus ist."}],
+        "defaults_applied": [], "notes": [],
+        "fingerprint": "8f9c1e0d2b7a4c3e5f6a7b8c9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a", "draft": {"parameters": {}, "download_options": {}}}
+    },
+    "configuration.get": {
+      "app": "project", "method": "GET", "path": "/api/devices/{address}/configuration", "status": 200,
+      "params": {"address": "e853ca55d7c359e0963e1b093bc4ecef"},
+      "note": "Only the fields the parameter view reads: fingerprint (token for configuration.put), proposals (the saved draft parameter values), download_options (the saved download options; a save must send them again, PUT replaces the whole entry) and pending_address_proposal (not null: a retained draft after an address change or one that needs review; the parameter view does not save over it). reading_age says how old the stored reading of the device is: state fresh (at most 24 hours, the rule of the backend gate), stale (older), missing (no reading) or invalid (time stamp unreadable or in the future; an unknown word is shown neutrally), transfer_allowed (true only for fresh), age_hours (number of hours, null without an age) and captured_at (the time stamp of the reading). It only informs: the backend refuses a real job on an old reading by itself (422 text on programming.preview). The answer holds much more (reading, plan, objects).",
+      "errors": {"404": ["text"], "409": ["text"], "422": ["text"]},
+      "response": {"object": {"fingerprint": "string", "proposals": "object", "download_options": "object", "pending_address_proposal": "object?",
+        "reading_age": {"object": {"state": "string", "transfer_allowed": "boolean", "age_hours": "number?", "captured_at": "string?"}}}},
+      "example": {"fingerprint": "8f9c1e0d2b7a4c3e5f6a7b8c9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a", "proposals": {"M-0083_A-006E-43-AEDC_P-63_R-1172": "192"},
+        "download_options": {}, "pending_address_proposal": null,
+        "reading_age": {"state": "fresh", "age_hours": 3.5, "transfer_allowed": true, "captured_at": "2026-11-18T09:30:00+00:00"}}
+    },
+    "configuration.read": {
+      "app": "project", "method": "POST", "path": "/api/devices/{address}/configuration/read", "status": 200,
+      "params": {"address": "e853ca55d7c359e0963e1b093bc4ecef"},
+      "note": "Reads the configuration of the device from the bus and stores it as its new reading. READS ONLY, never writes to the device. fingerprint from configuration.get (a changed project, product file or reading is a 422 text). Without a connected bus, or while a device job runs, a 409 text; a failed reading is a 422 text and keeps the old reading. object_changes holds the notes that followed the new reading, one line per note, in the language of knxplain. draft_outcomes names the notes about the parameter draft with their kind: fulfilled (the device holds the values, the draft ends), open (changes stay) or dropped. Its text is the same line as in object_changes. The view reads the kind, never the text; other lines are shown as they are. dropped_plans are the ids of the plans of the change bar that no longer apply.",
+      "errors": {"403": ["text"], "404": ["text"], "409": ["text"], "422": ["text", "list"]},
+      "request": {"object": {"fingerprint": "string"}},
+      "example_request": {"fingerprint": "8f9c1e0d2b7a4c3e5f6a7b8c9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a"},
+      "response": {"object": {"saved": "boolean", "dropped_plans": {"array": "string"}, "object_changes": {"array": "string"}, "draft_outcomes": {"array": {"object": {"kind": "string", "text": "string"}}}}},
+      "example": {"saved": true, "dropped_plans": [], "object_changes": ["Konfigurationsentwurf für Bewegungsmelder: Die Parameter sind im Gerät angekommen, der Entwurf entfällt."], "draft_outcomes": [{"kind": "fulfilled", "text": "Konfigurationsentwurf für Bewegungsmelder: Die Parameter sind im Gerät angekommen, der Entwurf entfällt."}]}
+    },
+    "configuration.put": {
+      "app": "project", "method": "PUT", "path": "/api/devices/{address}/configuration", "status": 200,
+      "params": {"address": "e853ca55d7c359e0963e1b093bc4ecef"},
+      "note": "Stores the CONFIGURATION DRAFT of the device (all its parameter values and download options, replacing the saved entry; download_options left out = none, so a save must pass the saved ones on; empty parameters and options remove it). Never touches the bus. fingerprint from configuration.get: a changed project, product file or reading is a 422 text (reload), a running or unclear device job and a read-only project a 409 text. A draft that is retained for review (configuration.get: pending_address_proposal not null) is never replaced: the server answers a 422 text, the draft has to be discarded first (configuration-draft.remove). The change bar counts the parameter edits of the draft (plan.edits of configuration-draft.list) next to the plans of draft.list.",
+      "errors": {"403": ["text"], "404": ["text"], "409": ["text"], "422": ["text", "list"]},
+      "request": {"object": {"fingerprint": "string", "parameters": "object", "download_options": "object?"}},
+      "example_request": {"fingerprint": "8f9c1e0d2b7a4c3e5f6a7b8c9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a", "parameters": {"M-0083_A-006E-43-AEDC_P-138_R-256": "0"}},
+      "response": {"object": {"fingerprint": "string", "proposals": "object"}},
+      "example": {"fingerprint": "8f9c1e0d2b7a4c3e5f6a7b8c9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a", "proposals": {"M-0083_A-006E-43-AEDC_P-138_R-256": "0"}}
+    },
+    "group-addresses.list": {
+      "app": "project", "method": "GET", "path": "/api/group-addresses", "status": 200,
+      "response": {"array": {"object": {"address": "string", "name": "string?", "dpt": "string?"}}},
+      "example": [{"address": "1/1/1", "name": "Küche-Licht", "dpt": "1.001"}]
+    },
+    "matrix.get": {
+      "app": "project", "method": "GET", "path": "/api/matrix", "status": 200,
+      "note": "Query parameters (all optional): space (id of a room, floor or building), only_unlinked, offset, col_offset, limit (1 to 60) and trade (a Gewerk number from 0 to 31, see trades; keeps only the objects that function units of that trade bind, a number outside 0 to 31 is a 422 text). trades lists every Gewerk of the project (the function groups) and every trade a function uses ([{id, name, functions}], functions = number of function units in it; for the sidebar), also those without functions, links the shared address and the owning function of every linked cell of the page ({'<row>|<col>': {address, function_id}}, function_id empty without a function). Both may be missing: the view then shows no trade list and no link to the focus.",
+      "errors": {"422": ["text", "list"]},
+      "response": {"object": {
+        "rows": {"array": {"object": {"id": "string", "name": "string", "sub": "string"}}},
+        "cols": {"array": {"object": {"id": "string", "name": "string", "sub": "string", "tag": "string"}}},
+        "cells": "object", "reasons": "object", "total_rows": "number", "total_cols": "number", "trades": "array?", "links": "object?"}},
+      "example": {
+        "rows": [{"id": "d956304dff2b56398d1da7d0929d43d1/O-2", "name": "Taster", "sub": "Switch B – Function 2 (Objekt 5)", "room": "EG › Küche"}],
+        "cols": [{"id": "2917dbd20f7b5633ba519ca8077600e1/O-1", "name": "Aktor", "sub": "Channel – Switch (Objekt 1)", "tag": "1.001", "room": "EG › Küche"},
+                 {"id": "2917dbd20f7b5633ba519ca8077600e1/O-3", "name": "Aktor", "sub": "Channel – Dimming (Objekt 3)", "tag": "3.007", "room": "EG › Küche"}],
+        "cells": {"d956304dff2b56398d1da7d0929d43d1/O-2|2917dbd20f7b5633ba519ca8077600e1/O-1": "possible",
+                  "d956304dff2b56398d1da7d0929d43d1/O-2|2917dbd20f7b5633ba519ca8077600e1/O-3": "incompatible"},
+        "reasons": {"d956304dff2b56398d1da7d0929d43d1/O-2|2917dbd20f7b5633ba519ca8077600e1/O-3": "Datentypen passen nicht zusammen: 1.001 und 3.007."},
+        "total_rows": 1, "total_cols": 2
+      }
+    },
+    "focus.get": {
+      "app": "project", "method": "GET", "path": "/api/focus/{function_id}", "status": 200,
+      "params": {"function_id": "5e2a0c4b9d7f4b36a1c8e0f2d4b6a8c0"},
+      "note": "Query parameters: depth (1 or 2, default 1) and q (text filter of the candidates, at most 80 characters, over-long is a 422 text).",
+      "errors": {"404": ["text"], "422": ["text", "list"]},
+      "response": {"object": {
+        "center": {"object": {"id": "string", "name": "string", "sub": "string?", "room": "string?", "trade": "string?", "addresses": {"array": {"object": {"address": "string", "label": "string?", "direction": "string?"}}}}},
+        "senders": {"array": {"object": {"id": "string", "name": "string", "sub": "string", "address": "string", "role": "string?", "kind": "string?",
+                                         "also": {"array": {"object": {"address": "string", "name": "string?", "function_id": "string?", "function_name": "string?",
+                                                                       "neighbours": {"array": {"object": {"id": "string", "name": "string?", "sub": "string?"}}}, "others": "number?"}}}}}},
+        "receivers": {"array": {"object": {"id": "string", "name": "string", "sub": "string", "address": "string", "role": "string?", "kind": "string?",
+                                           "also": {"array": {"object": {"address": "string", "name": "string?", "function_id": "string?", "function_name": "string?",
+                                                                         "neighbours": {"array": {"object": {"id": "string", "name": "string?", "sub": "string?"}}}, "others": "number?"}}}}}},
+        "hidden": "number", "depth": "number",
+        "candidates": {"object": {
+          "senders": {"array": {"object": {"id": "string", "name": "string", "sub": "string", "tag": "string?"}}},
+          "receivers": {"array": {"object": {"id": "string", "name": "string", "sub": "string", "tag": "string?"}}},
+          "partner_of_senders": "string?", "partner_of_receivers": "string?"}},
+        "candidates_total": {"object": {"senders": "number", "receivers": "number"}}}},
+      "example": {
+        "center": {"id": "5e2a0c4b9d7f4b36a1c8e0f2d4b6a8c0", "name": "Küche-Tischlicht", "sub": "Licht schalten · EG › Küche", "kind": "function",
+                   "addresses": [{"address": "1/0/10", "label": "Schalten", "direction": "command"}]},
+        "senders": [{"id": "d956304dff2b56398d1da7d0929d43d1/O-2", "name": "Taster", "sub": "Switch B – Function 2 (Objekt 5)", "address": "1/0/10", "role": "Schalten",
+                     "kind": "sensor", "also": [{"address": "1/1/1", "name": "Küche-Licht", "function_id": "", "function_name": "",
+                                 "neighbours": [{"id": "2917dbd20f7b5633ba519ca8077600e1/O-1", "name": "Aktor", "sub": "Channel – Switch (Objekt 1)"}], "others": 0}]}],
+        "receivers": [{"id": "2917dbd20f7b5633ba519ca8077600e1/O-2", "name": "Aktor", "sub": "Channel – Switch (Objekt 2)", "address": "1/0/10", "role": "Schalten",
+                       "kind": "actuator", "also": []}],
+        "hidden": 2, "depth": 2,
+        "candidates": {"senders": [], "receivers": [{"id": "2917dbd20f7b5633ba519ca8077600e1/O-4", "name": "Aktor", "sub": "Channel – Switch (Objekt 4)", "tag": "1.001", "room": "EG › Küche"}],
+                       "partner_of_senders": "2917dbd20f7b5633ba519ca8077600e1/O-2", "partner_of_receivers": "d956304dff2b56398d1da7d0929d43d1/O-2"},
+        "candidates_total": {"senders": 0, "receivers": 1}
+      }
+    },
+    "functions.list": {
+      "app": "project", "method": "GET", "path": "/api/functions", "status": 200,
+      "response": {"array": {"object": {"id": "string", "name": "string", "room_id": "string?", "scope": "string?", "planned": "boolean?", "template_id": "string?", "trade": "number?", "roles": "object?"}}},
+      "example": [{"id": "5e2a0c4b9d7f4b36a1c8e0f2d4b6a8c0", "name": "Küche-Tischlicht", "room_id": "R-1", "scope": "area", "planned": true, "template_id": "switch", "trade": 1, "roles": {"switch": {"address": "1/0/10", "dpt": "1.001", "objects": []}}}]
+    },
+    "jobs.list": {
+      "app": "project", "method": "GET", "path": "/api/jobs", "status": 200,
+      "note": "One job per device: a configuration draft (also link changes only) or a real programming report. Derived, not stored, read only, never the bus. status: created (open changes), running (a job of the device runs), failed (the newest real job failed after the last save), done (the newest real job succeeded and nothing is open). changes: parameter (before is the device value, else the default) or link (group addresses of one object, plan_id is the link plan that can be taken back, each address with its name, note names the function of the plan or its first description, null for a parameter; written false: a field without device memory, kept in the project and skipped by every job, it never makes a job on its own; project-only texts are left out; after a new start with new links a link only the device still holds is a link change of label Objekt <n>, after –, it removes the link). job (null without a report): {id, detail, checked, recover}. job.checked: a virtual run succeeded after the last save. job.recover: the real job needs a recovery. reading (null without a draft): the age of the stored reading like configuration.get reading_age {state, age_hours, transfer_allowed, captured_at}; the job list reads a device again before its review when transfer_allowed is false. Sorted by status (running, failed, created, done), then newest first.",
+      "response": {"array": {"object": {"device": "string", "name": "string", "space_id": "string?", "status": {"enum": ["created", "running", "done", "failed"]}, "updated_at": "string?",
+        "changes": {"array": {"object": {"kind": {"enum": ["parameter", "link"]}, "label": "string", "before": "string", "after": "string", "plan_id": "string?", "note": "string?", "written": "boolean"}}},
+        "job": "object?", "address": "string?", "reading": "object?"}}},
+      "example": [{"device": "d956304dff2b56398d1da7d0929d43d1", "name": "Schaltaktor 4fach", "space_id": "R-1", "status": "created", "updated_at": "2026-11-29T10:05:00+00:00",
+        "changes": [{"kind": "parameter", "label": "Kanal A › Funktion", "before": "0", "after": "1", "plan_id": null, "note": null, "written": true},
+          {"kind": "link", "label": "Kanal A Schalten", "before": "1/1/6 Licht EG", "after": "1/1/6 Licht EG, 1/1/7 Licht Küche", "plan_id": "a1b2c3d4", "note": "Funktion „Küche Licht“", "written": true}],
+        "job": null, "address": "1.1.5", "reading": {"state": "stale", "age_hours": 30.5, "transfer_allowed": false, "captured_at": "2026-11-28T03:35:00+00:00"}}]
+    },
+    "functions.adoption": {
+      "app": "project", "method": "GET", "path": "/api/functions/adoption", "status": 200,
+      "note": "Functions KNXplain proposes for the links it found in the devices (saved project, no bus). A proposal is one actuator channel: key (16 hex, the same for the same addresses), name, template_id, trade, room_id (null: the senders stand in several rooms or in none, nothing is guessed), device (the actuator) and roles (role id to address, objects, dpt, custom_address). existing_links are the linked addresses that fit no function, with the space of their first device (space_id, may be null) and their devices (participants). An address that a function owns already is in neither list. digest is the project state the proposals belong to: functions.adopt needs it.",
+      "response": {"object": {"digest": "string", "proposals": {"array": {"object": {"key": "string", "name": "string", "template_id": "string", "trade": "number", "room_id": "string?", "device": "string", "roles": "object"}}},
+                              "existing_links": {"array": {"object": {"address": "string", "space_id": "string?", "participants": {"array": "string"}}}}}},
+      "example": {"digest": "3f1c0b7a9e2d4c6b8a0f1e3d5c7b9a1f2e4d6c8b0a1f3e5d7c9b1a3f5e7d9c1b", "proposals": [{"key": "8389f9cb8c5ab10f", "name": "Licht schalten Küche", "template_id": "switch", "trade": 1, "room_id": "R-1", "device": "2917dbd20f7b5633ba519ca8077600e1",
+        "roles": {"switch": {"address": "1/1/1", "objects": ["2917dbd20f7b5633ba519ca8077600e1/O-1", "d956304dff2b56398d1da7d0929d43d1/O-1"], "dpt": "1.001", "custom_address": true}}}],
+        "existing_links": [{"address": "6/2/0", "space_id": "R-1", "participants": ["d956304dff2b56398d1da7d0929d43d1"]}]}
+    },
+    "functions.adopt": {
+      "app": "project", "method": "POST", "path": "/api/functions/adopt", "status": 200,
+      "errors": {"403": ["text"], "409": ["text"], "422": ["text", "list"]},
+      "note": "Saves the accepted proposals as adopted functions (origin adopted, no address block) in the project file at once. No group address, link or device changes, nothing goes to the bus. digest from functions.adoption: a changed project or an unknown key is a 409 text (reload the proposals). A read-only project or a running device job is a 409 text, an empty name or a room that is not a room of the project a 422 text.",
+      "request": {"object": {"digest": "string", "accepted": {"array": {"object": {"key": "string", "name": "string", "room_id": "string?"}}}}},
+      "example_request": {"digest": "3f1c0b7a9e2d4c6b8a0f1e3d5c7b9a1f2e4d6c8b0a1f3e5d7c9b1a3f5e7d9c1b", "accepted": [{"key": "8389f9cb8c5ab10f", "name": "Deckenlicht Küche", "room_id": "R-1"}]},
+      "response": {"object": {"messages": {"array": "string"}, "dropped_plans": {"array": "string"}}},
+      "example": {"messages": ["1 Funktion übernommen: Deckenlicht Küche"], "dropped_plans": []}
+    },
+    "project.details.get": {
+      "app": "project", "method": "GET", "path": "/api/project/details", "status": 200,
+      "errors": {"409": ["text"]},
+      "note": "Name, address, bus connection and advanced view (settings.view.advanced: the matrix for experts) of the project. The language is no project setting: it comes from knxplain.toml ([ui] language). gateway_fixed_by_environment: the gateway is set by the start of the server and cannot be changed here. connected: the monitor has a link to the gateway right now.",
+      "response": {"object": {"name": "string", "address": {"object": {"street": "string", "postal_code": "string", "city": "string", "country": "string"}},
+                              "communication": "object?", "advanced_view": "boolean", "gateway_fixed_by_environment": "boolean", "connected": "boolean"}},
+      "example": {"name": "Haus Müller", "address": {"street": "Hauptstr. 1", "postal_code": "50667", "city": "Köln", "country": "Deutschland"},
+                  "communication": {"type": "ip", "host": "10.10.1.62"}, "advanced_view": false, "gateway_fixed_by_environment": false, "connected": false}
+    },
+    "project.details.put": {
+      "app": "project", "method": "PUT", "path": "/api/project/details", "status": 200,
+      "errors": {"409": ["text"], "422": ["text", "list"]},
+      "note": "Saves name, address, bus connection and the advanced view at once (communication null removes the connection, advanced_view missing keeps the view). A settings.language of an older version is dropped on save. A changed gateway ends the old connection; the next bus action connects to the new one. No change is a 422.",
+      "request": {"object": {"name": "string", "address": {"object": {"street": "string?", "postal_code": "string?", "city": "string?", "country": "string?"}}, "communication": "object?", "advanced_view": "boolean?"}},
+      "example_request": {"name": "Haus Müller", "address": {"street": "Hauptstr. 1", "postal_code": "50667", "city": "Köln", "country": "Deutschland"}, "communication": null},
+      "response": {"object": {"messages": {"array": "string"}, "name": "string", "address": "object", "communication": "object?", "advanced_view": "boolean", "connected": "boolean"}},
+      "example": {"messages": ["Projektname von „Testhaus“ in „Haus Müller“ geändert"], "name": "Haus Müller", "address": {"street": "Hauptstr. 1", "postal_code": "50667", "city": "Köln", "country": "Deutschland"}, "communication": null, "advanced_view": false, "connected": false}
+    },
+    "objects.list": {
+      "app": "project", "method": "GET", "path": "/api/objects", "status": 200,
+      "note": "Read by the function view: the communication objects of the project with the project state including open plans (device name, room path, data point types, direction).",
+      "response": {"array": {"object": {"id": "string", "label": "string", "device_name": "string", "location": {"array": "string"}, "dpts": {"array": "string"}, "sends": "boolean", "receives": "boolean", "links": {"array": {"object": {"address": "string", "name": "string"}}}}}},
+      "example": [{"id": "2917dbd20f7b5633ba519ca8077600e1/O-1", "label": "Channel – Switch (Objekt 1)", "device_name": "Aktor", "location": ["EG", "Küche"], "dpts": ["1.001"], "sends": false, "receives": true, "links": [{"address": "1/1/1", "name": "Küche-Licht"}]}]
+    },
+    "functions.preview": {
+      "app": "project", "method": "POST", "path": "/api/functions/preview", "status": 200,
+      "errors": {"422": ["text", "list", "plan"]},
+      "note": "Computes the plan of a new function (addresses of its block, roles) and its preview_token. Nothing is stored.",
+      "request": {"object": {"template_id": "string", "name": "string", "room_id": "string?", "trade": "number?", "bindings": "object?"}},
+      "example_request": {"template_id": "switch", "name": "Küche-Tischlicht", "room_id": "R-1", "bindings": {"switch": ["d956304dff2b56398d1da7d0929d43d1/O-2", "2917dbd20f7b5633ba519ca8077600e1/O-2"]}},
+      "response": {"object": {"ok": "boolean", "preview_token": "string", "errors": {"array": "string"}, "warnings": {"array": "string"}, "descriptions": {"array": "string"},
+                              "addresses": {"array": {"object": {"role": "string", "label": "string", "address": "string", "dpt": "string", "objects": {"array": "string"}}}},
+                              "reservation": "object?", "reservation_warnings": {"array": {"object": {"id": "string", "message": "string?"}}}}},
+      "example": {"ok": true, "preview_token": "0840739001650ee492e6ea70df7d3aa4840e307840ef2a4e170a2cadc0417326", "errors": [], "warnings": [], "descriptions": ["Licht schalten „Küche-Tischlicht“ in Haus › EG › Küche"],
+                  "addresses": [{"role": "switch", "label": "Schalten", "address": "1/0/10", "dpt": "1.001", "objects": ["d956304dff2b56398d1da7d0929d43d1/O-2"]}],
+                  "reservation": {"start": "1/0/10", "end": "1/0/19", "size": 10}, "reservation_warnings": []}
+    },
+    "draft.functions.add": {
+      "app": "project", "method": "POST", "path": "/api/draft/functions", "status": 201,
+      "errors": {"409": ["text"], "422": ["text", "list", "plan"]},
+      "note": "Puts a reviewed function into the open plans (the change bar). The body is the one of functions.preview plus its preview_token and the confirmed reservation ids.",
+      "request": {"object": {"template_id": "string", "name": "string", "room_id": "string?", "trade": "number?", "bindings": "object?", "preview_token": "string", "confirmed_reservations": {"array": "string"}}},
+      "example_request": {"template_id": "switch", "name": "Küche-Tischlicht", "room_id": "R-1", "bindings": {"switch": ["d956304dff2b56398d1da7d0929d43d1/O-2", "2917dbd20f7b5633ba519ca8077600e1/O-2"]},
+                          "preview_token": "0840739001650ee492e6ea70df7d3aa4840e307840ef2a4e170a2cadc0417326", "confirmed_reservations": []},
+      "response": {"object": {"id": "string", "descriptions": {"array": "string"}}},
+      "example": {"id": "29352115", "descriptions": ["Licht schalten „Küche-Tischlicht“ in Haus › EG › Küche"]}
+    },
+    "function-groups.list": {
+      "app": "project", "method": "GET", "path": "/api/function-groups", "status": 200,
+      "note": "The Gewerke (functional main groups, 0 to 31) with their entries (name and data point type), sorted by number. A project without its own catalog shows the twelve defaults. fingerprint is what a change or a delete must send back as expected.",
+      "response": {"array": {"object": {"id": "string", "name": "string", "main_group": "number", "fingerprint": "string", "entries": {"array": {"object": {"id": "string", "name": "string", "dpt": "string"}}}}}},
+      "example": [{"id": "0f1e2d3c4b5a69788796a5b4c3d2e1f0", "name": "Beleuchtung", "main_group": 1, "fingerprint": "5f0c9a8e2b7d4c61a3e8f9b0d1c2a3b4e5f60718293a4b5c6d7e8f9012345678", "entries": [{"id": "1a2b3c4d5e6f70819293a4b5c6d7e8f9", "name": "Schalten", "dpt": "1.001"}]}]
+    },
+    "function-groups.create": {
+      "app": "project", "method": "POST", "path": "/api/function-groups", "status": 201,
+      "errors": {"409": ["text"], "422": ["text", "list"]},
+      "note": "Adds a Gewerk with its entries. Saved in the project file at once; it creates no group address and changes no link.",
+      "request": {"object": {"name": "string", "main_group": "number", "entries": {"array": {"object": {"id": "string?", "name": "string", "dpt": "string"}}}}},
+      "example_request": {"name": "Testgewerk", "main_group": 20, "entries": [{"name": "Schalten", "dpt": "1.001"}]},
+      "response": {"object": {"messages": {"array": "string"}, "dropped_plans": {"array": "string"}, "group": {"object": {"id": "string", "name": "string", "main_group": "number", "fingerprint": "string", "entries": {"array": {"object": {"id": "string", "name": "string", "dpt": "string"}}}}}}},
+      "example": {"messages": ["Funktionsgruppe „Testgewerk“ mit 1 Einträgen angelegt"], "dropped_plans": [], "group": {"id": "0f1e2d3c4b5a69788796a5b4c3d2e1f0", "name": "Testgewerk", "main_group": 20, "fingerprint": "5f0c9a8e2b7d4c61a3e8f9b0d1c2a3b4e5f60718293a4b5c6d7e8f9012345678", "entries": [{"id": "1a2b3c4d5e6f70819293a4b5c6d7e8f9", "name": "Schalten", "dpt": "1.001"}]}}
+    },
+    "function-groups.update": {
+      "app": "project", "method": "PATCH", "path": "/api/function-groups/{group_id}", "status": 200,
+      "params": {"group_id": "0f1e2d3c4b5a69788796a5b4c3d2e1f0"},
+      "errors": {"404": ["text"], "409": ["text"], "422": ["text", "list"]},
+      "note": "Saves the whole Gewerk (name, number, all entries; an entry without id is new). expected is the fingerprint the editor loaded: another one is a 409 (changed meanwhile).",
+      "request": {"object": {"name": "string", "main_group": "number", "entries": {"array": {"object": {"id": "string?", "name": "string", "dpt": "string"}}}, "expected": "string"}},
+      "example_request": {"name": "Beleuchtung", "main_group": 1, "entries": [{"id": "1a2b3c4d5e6f70819293a4b5c6d7e8f9", "name": "Schalten", "dpt": "1.001"}], "expected": "5f0c9a8e2b7d4c61a3e8f9b0d1c2a3b4e5f60718293a4b5c6d7e8f9012345678"},
+      "response": {"object": {"messages": {"array": "string"}, "dropped_plans": {"array": "string"}, "group": {"object": {"id": "string", "name": "string", "main_group": "number", "fingerprint": "string", "entries": {"array": {"object": {"id": "string", "name": "string", "dpt": "string"}}}}}}},
+      "example": {"messages": ["Funktionsgruppe „Beleuchtung“ mit 1 Einträgen gespeichert"], "dropped_plans": [], "group": {"id": "0f1e2d3c4b5a69788796a5b4c3d2e1f0", "name": "Beleuchtung", "main_group": 1, "fingerprint": "5f0c9a8e2b7d4c61a3e8f9b0d1c2a3b4e5f60718293a4b5c6d7e8f9012345678", "entries": [{"id": "1a2b3c4d5e6f70819293a4b5c6d7e8f9", "name": "Schalten", "dpt": "1.001"}]}}
+    },
+    "function-groups.delete": {
+      "app": "project", "method": "DELETE", "path": "/api/function-groups/{group_id}", "status": 200,
+      "params": {"group_id": "0f1e2d3c4b5a69788796a5b4c3d2e1f0"},
+      "errors": {"404": ["text"], "409": ["text"], "422": ["text", "list"]},
+      "note": "Removes the definition only: existing group addresses, links and functions stay. expected is the fingerprint of the list.",
+      "request": {"object": {"expected": "string"}},
+      "example_request": {"expected": "5f0c9a8e2b7d4c61a3e8f9b0d1c2a3b4e5f60718293a4b5c6d7e8f9012345678"},
+      "response": {"object": {"messages": {"array": "string"}, "dropped_plans": {"array": "string"}}},
+      "example": {"messages": ["Definition der Funktionsgruppe „Beleuchtung“ entfernt. Bestehende Gruppenadressen und Verknüpfungen bleiben erhalten."], "dropped_plans": []}
+    },
+    "datapoint-types.list": {
+      "app": "project", "method": "GET", "path": "/api/datapoint-types", "status": 200,
+      "note": "The KNX data point types (number, name, German short name) for the choice in a Gewerk. A large answer: read once and only when a Gewerk is edited.",
+      "response": {"object": {"entries": {"array": {"object": {"id": "string", "name": "string", "label_de": "string?"}}}}},
+      "example": {"entries": [{"id": "1.001", "name": "DPT_Switch", "label_de": "Schalten"}]}
+    },
+    "functions.edit.preview": {
+      "app": "project", "method": "POST", "path": "/api/functions/{function_id}/preview", "status": 200,
+      "params": {"function_id": "5e2a0c4b9d7f4b36a1c8e0f2d4b6a8c0"},
+      "errors": {"404": ["text"], "422": ["text", "list", "plan"]},
+      "note": "Plan of a changed name, role address, data point type, objects (bindings: role -> object ids, missing: unchanged) or room (room_id, missing: unchanged) of an existing (saved or planned) function. Nothing is stored. A room in another address area moves the function: every address changes, address_move lists old and new addresses and the devices, and explicit addresses in the same request are refused. An edit that changes an address used by an object outside the function is refused.",
+      "request": {"object": {"name": "string", "addresses": "object?", "dpts": "object?", "bindings": "object?", "room_id": "string?"}},
+      "example_request": {"name": "Deckenlicht Küche"},
+      "response": {"object": {"ok": "boolean", "preview_token": "string", "errors": {"array": "string"}, "warnings": {"array": "string"}, "descriptions": {"array": "string"},
+                              "addresses": {"array": {"object": {"role": "string", "label": "string", "address": "string", "dpt": "string", "objects": {"array": "string"}}}},
+                              "reservation": "object?", "reservation_warnings": {"array": {"object": {"id": "string", "message": "string?"}}},
+                              "address_move": "object?"}},
+      "example": {"ok": true, "preview_token": "0840739001650ee492e6ea70df7d3aa4840e307840ef2a4e170a2cadc0417326", "errors": [], "warnings": [], "descriptions": ["Licht schalten „Deckenlicht Küche“"],
+                  "addresses": [{"role": "switch", "label": "Schalten", "address": "1/0/12", "dpt": "1.001", "objects": ["d956304dff2b56398d1da7d0929d43d1/O-2"]}],
+                  "reservation": {"start": "1/0/10", "end": "1/0/19", "size": 10}, "reservation_warnings": []}
+    },
+    "functions.edit": {
+      "app": "project", "method": "PATCH", "path": "/api/functions/{function_id}", "status": 200,
+      "params": {"function_id": "5e2a0c4b9d7f4b36a1c8e0f2d4b6a8c0"},
+      "errors": {"404": ["text"], "409": ["text"], "422": ["text", "list", "plan"]},
+      "note": "Applies the reviewed change. A planned function is replaced in the open plans; a saved function is changed in the project file at once (not on the bus). A preview with address_move needs confirmed_address_move: true, otherwise 422.",
+      "request": {"object": {"name": "string", "addresses": "object?", "dpts": "object?", "bindings": "object?", "room_id": "string?", "preview_token": "string",
+                             "confirmed_reservations": {"array": "string"}, "confirmed_address_move": "boolean?"}},
+      "example_request": {"name": "Deckenlicht Küche", "preview_token": "0840739001650ee492e6ea70df7d3aa4840e307840ef2a4e170a2cadc0417326", "confirmed_reservations": []},
+      "response": {"object": {"messages": {"array": "string"}, "function": "object"}},
+      "example": {"messages": ["Funktionsentwurf „Deckenlicht Küche“ aktualisiert"], "function": {"id": "5e2a0c4b9d7f4b36a1c8e0f2d4b6a8c0", "name": "Deckenlicht Küche"}}
+    },
+    "functions.delete": {
+      "app": "project", "method": "DELETE", "path": "/api/functions/{function_id}", "status": 200,
+      "params": {"function_id": "5e2a0c4b9d7f4b36a1c8e0f2d4b6a8c0"},
+      "errors": {"404": ["text"], "409": ["text"], "422": ["text", "list"]},
+      "note": "Removes a SAVED function with its group addresses and local links from the project file at once (not on the bus). A planned function is taken back in the open plans (draft.remove), here it is a 404.",
+      "request": {"object": {}},
+      "response": {"object": {"messages": {"array": "string"}, "dropped_plans": {"array": "string"}}},
+      "example": {"messages": ["Funktion „Deckenlicht“ mit 1 Gruppenadressen und ihren lokalen Verknüpfungen entfernt; 10 Adressen wieder frei."], "dropped_plans": []}
+    },
+    "functions.catalog": {
+      "app": "project", "method": "GET", "path": "/api/functions/catalog", "status": 200,
+      "note": "Read by the room template view and the duplicate panel of the focus view: the readable names of the function kinds and of their roles (template_id and role id of the other entries), the trades, and the stored function units (own room and kind of the function to duplicate).",
+      "response": {"object": {
+        "templates": {"array": {"object": {"id": "string", "name": "string", "roles": {"array": {"object": {"id": "string", "label": "string"}}}}}},
+        "trades": {"array": {"object": {"id": "number", "name": "string"}}},
+        "functions": {"array": {"object": {"id": "string", "name": "string", "room_id": "string?", "template_id": "string?"}}}}},
+      "example": {
+        "templates": [{"id": "switch", "name": "Licht schalten", "roles": [{"id": "switch", "label": "Schalten"}, {"id": "switch_status", "label": "Schaltstatus"}]}],
+        "trades": [{"id": 1, "name": "Beleuchtung"}],
+        "functions": [{"id": "5e2a0c4b9d7f4b36a1c8e0f2d4b6a8c0", "name": "Küche-Tischlicht", "room_id": "R-1", "template_id": "switch"}]
+      }
+    },
+    "connections.preview": {
+      "app": "project", "method": "POST", "path": "/api/connections/preview", "status": 200,
+      "errors": {"422": ["list"]},
+      "request": {"object": {"entries": {"array": {"object": {"kind": {"const": "connection"}, "request": {"object": {"sender": "string", "receiver": "string", "custom_address": "string?", "name": "string?"}}}}}}},
+      "example_request": {"entries": [{"kind": "connection", "request": {"sender": "d956304dff2b56398d1da7d0929d43d1/O-1", "receiver": "2917dbd20f7b5633ba519ca8077600e1/O-2"}}]},
+      "response": {"object": {
+        "ok": "boolean", "preview_token": "string",
+        "entries": {"array": {"object": {"ok": "boolean", "address": "string?", "errors": {"array": "string"}, "warnings": {"array": "string"},
+                                         "descriptions": {"array": "string"}, "reservation_warnings": {"array": {"object": {"id": "string", "message": "string"}}}}}}}},
+      "example": {
+        "ok": true, "preview_token": "5f0c9a8e2b7d4c61a3e8f9b0d1c2a3b4e5f60718293a4b5c6d7e8f9012345678",
+        "entries": [{"kind": "connection", "ok": true, "address": "1/1/1", "errors": [], "warnings": [],
+                     "descriptions": ["Verknüpfe Aktor – Channel – Switch (Objekt 2) mit 1/1/1 „Küche-Licht“"], "reservation_warnings": []}]
+      }
+    },
+    "draft.connections.add": {
+      "app": "project", "method": "POST", "path": "/api/draft/connections", "status": 201,
+      "errors": {"409": ["text"], "422": ["text", "list", "plan"]},
+      "request": {"object": {"entries": {"array": {"object": {"kind": {"const": "connection"}, "request": {"object": {"sender": "string", "receiver": "string", "custom_address": "string?", "name": "string?"}}}}},
+                             "preview_token": "string", "confirmed_reservations": {"array": "string"}}},
+      "example_request": {"entries": [{"kind": "connection", "request": {"sender": "d956304dff2b56398d1da7d0929d43d1/O-1", "receiver": "2917dbd20f7b5633ba519ca8077600e1/O-2"}}],
+                          "preview_token": "5f0c9a8e2b7d4c61a3e8f9b0d1c2a3b4e5f60718293a4b5c6d7e8f9012345678", "confirmed_reservations": []},
+      "response": {"object": {"plans": {"array": {"object": {"id": "string"}}}}},
+      "example": {"plans": [{"id": "9f8e7d6c5b4a39281706f5e4d3c2b1a0"}]}
+    },
+    "draft.list": {
+      "app": "project", "method": "GET", "path": "/api/draft", "status": 200,
+      "note": "The open link and function plans. The transfer view reads id, descriptions and warnings (German texts, may be empty lists), address (text or null), kind (\"function\" for a function plan, else absent) and function (object with name, only for a function plan). Configuration drafts are not in this list (configuration-draft.list). The change bar counts configuration drafts too: every plan here plus every parameter edit (plan.edits) of configuration-draft.list.",
+      "response": {"array": {"object": {"id": "string", "descriptions": {"array": "string"}, "warnings": {"array": "string"}, "address": "string?", "kind": "string?", "function": "object?"}}},
+      "example": [{"id": "9f8e7d6c", "descriptions": ["Küche-Tischlicht: Schalten auf 1/0/12"], "warnings": [], "address": "1/0/12", "kind": "function", "function": {"name": "Küche-Tischlicht"}}]
+    },
+    "draft.remove": {
+      "app": "project", "method": "DELETE", "path": "/api/draft/{plan_id}", "status": 204,
+      "params": {"plan_id": "9f8e7d6c5b4a39281706f5e4d3c2b1a0"},
+      "request": {"object": {}},
+      "response": null
+    },
+    "draft.dry-run": {
+      "app": "project", "method": "POST", "path": "/api/draft/dry-run", "status": 200,
+      "note": "Reads the affected devices from the bus and computes their new tables. Writes nothing (written is always false). Without a connected bus 409 text, without open plans 422 text. Per device: status (ok = the tables would change, unchanged, refused; an unknown word is shown neutrally), reasons and warnings (German texts), name and device when known.",
+      "errors": {"409": ["text"], "422": ["text"]},
+      "request": {"object": {}},
+      "response": {"object": {"devices": {"array": {"object": {"status": "string", "reasons": {"array": "string"}, "warnings": {"array": "string"}, "name": "string?", "device": "string?"}}}, "written": "boolean"}},
+      "example": {"devices": [{"device": "2917dbd20f7b5633ba519ca8077600e1", "name": "Aktor", "status": "ok", "reasons": [], "warnings": []}], "written": false}
+    },
+    "draft.download-plan": {
+      "app": "project", "method": "GET", "path": "/api/draft/download-plan", "status": 200,
+      "note": "A review document, never an executable download: download_ready is false and the blockers say why (German texts). links and configurations are the open plans and configuration drafts.",
+      "response": {"object": {"download_ready": "boolean", "written": "boolean", "blockers": {"array": "string"}, "links": "array", "configurations": "array"}},
+      "example": {"download_ready": false, "written": false, "blockers": ["Dieser Gesamtentwurf ist nicht direkt ausführbar."], "links": [], "configurations": []}
+    },
+    "configuration-draft.list": {
+      "app": "project", "method": "GET", "path": "/api/configuration-draft", "status": 200,
+      "note": "The saved configuration drafts, one per device. The transfer view reads device (id), name, address, fingerprint (token of the draft), proposals (parameter values), download_options (object, may be absent), mask, device_profile (with serial_number and usage.simulation_download_modes, may be absent) and plan.edits (id, label, device_value, requested: the changes as 'Label: device value to requested').",
+      "response": {"array": {"object": {"device": "string", "name": "string", "address": "string", "fingerprint": "string", "proposals": "object", "download_options": "object?", "mask": "string?", "device_profile": "object?", "link_draft": "boolean?", "stale_links": "array?", "flag_changes": "object?",
+        "plan": {"object": {"edits": {"array": {"object": {"label": "string", "device_value": "string?", "requested": "string?", "local": "boolean?", "written": "boolean?"}}}}}}}},
+      "example": [{"device": "e853ca55d7c359e0963e1b093bc4ecef", "name": "MDT Bewegungsmelder", "address": "1.1.10", "fingerprint": "8f9c1e0d2b7a4c3e5f6a7b8c9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a",
+        "proposals": {"M-0083_A-006E-43-AEDC_P-63_R-1172": "192"}, "download_options": {}, "mask": "07B0",
+        "device_profile": {"serial_number": "00837b821459", "usage": {"simulation_download_modes": ["full", "par"]}},
+        "plan": {"edits": [{"id": "M-0083_A-006E-43-AEDC_P-63_R-1172", "label": "LED brightness", "device_value": "100", "requested": "192"}]}}]
+    },
+    "configuration-draft.remove": {
+      "app": "project", "method": "DELETE", "path": "/api/configuration-draft/{address}", "status": 204,
+      "note": "Discards the configuration draft of one device (address is the device id). Never touches the bus. A read-only project and a running or unclear device job give a 409 text.",
+      "params": {"address": "e853ca55d7c359e0963e1b093bc4ecef"},
+      "errors": {"403": ["text"], "409": ["text"]},
+      "request": {"object": {}},
+      "response": null
+    },
+    "programming.capabilities": {
+      "app": "project", "method": "GET", "path": "/api/programming", "status": 200,
+      "note": "What programming can do now. real_available: a connected UDP tunnel exists; simulation_available: jobs can be kept; busy: a job runs; pending_jobs: real jobs that are not finished (a new review is refused while one exists); simulation_profiles: the masks the virtual counterpart knows (a device needs its mask in this list for a virtual check); scope: German text of what a job covers.",
+      "response": {"object": {"real_available": "boolean", "simulation_available": "boolean", "busy": "boolean", "pending_jobs": "array", "simulation_profiles": {"array": "string"}, "scope": "string"}},
+      "example": {"real_available": false, "simulation_available": true, "busy": false, "pending_jobs": [], "simulation_profiles": ["07B0"], "scope": "Vollständiger Programmierablauf mit Abschlussneustart."}
+    },
+    "programming.status": {
+      "app": "project", "method": "GET", "path": "/api/programming/{job_id}", "status": 200,
+      "note": "The report of one job. status is an open enumeration (queued, reading_before, programming, reading_after, resolving = running; completed, simulation_completed, failed_before_write, delivery_unknown, interrupted, local_pending, completion_pending, original_confirmed, device_verified = ended; an unknown word is shown as it is and counts as ended). simulated: the job ran on the virtual counterpart only. error: German text when it failed.",
+      "params": {"job_id": "0c0afa3d4c6447a1a0099c47697abeee"},
+      "errors": {"404": ["text"]},
+      "response": {"object": {"job_id": "string", "device_id": "string", "status": "string", "simulated": "boolean", "success": "boolean", "error": "string?"}},
+      "example": {"job_id": "0c0afa3d4c6447a1a0099c47697abeee", "device_id": "e853ca55d7c359e0963e1b093bc4ecef", "status": "simulation_completed", "simulated": true, "success": true}
+    },
+    "documents.archive": {
+      "app": "project", "method": "GET", "path": "/api/documents-archive", "status": 200,
+      "content_type": "application/zip",
+      "note": "Every document as its CSV download in one ZIP named knxplain-dokumente.zip (the room book of the whole project), plus stand.txt with project, version and the time of the project file. Read only. The view links it as a download, it reads no JSON.",
+      "response": null
+    },
+    "documents.get": {
+      "app": "project", "method": "GET", "path": "/api/documents/{name}", "status": 200,
+      "note": "A project document derived from the current project (with the open plans) on every call; nothing is stored. {name}: room-book, function-list, button-list, terminal-plan, address-list, bill-of-materials or handover. Query: format (json, the default, or csv: a download with a byte order mark, semicolon, a header of German labels; formula-like cells start with an apostrophe) and space (room-book only: the id of a room, floor or building; blank = every room). Every document has name, title, project_name, project_version ('Änderung n', counts the project history) and as_of (the change time of the project file, ISO time): the printed footer shows project_version and as_of. The three tables have columns ([{key, label}]) and rows (objects with exactly those keys; an unknown column is shown as text); the room book has rooms: [{id, name, path (list of names), devices [{id, name, hardware, address}], functions [{id, name, template, addresses}], rockers [{device, object, address, function, targets (list of texts)}]}]. The csv of the room book is flat (Raum, Art, Name, Angaben). Unknown document 404 text, other format 422 text, unknown space 422 text.",
+      "params": {"name": "address-list"},
+      "errors": {"404": ["text"], "422": ["text"]},
+      "response": {"object": {"name": "string", "title": "string", "project_name": "string", "project_version": "string", "as_of": "string", "columns": "array?", "rows": "array?", "rooms": "array?"}},
+      "example": {"name": "address-list", "title": "Adressliste", "project_name": "Testhaus", "project_version": "Änderung 3", "as_of": "2026-11-18T10:00:00+00:00",
+        "columns": [{"key": "address", "label": "Gruppenadresse"}, {"key": "name", "label": "Name"}], "rows": [{"address": "1/1/1", "name": "Küche-Licht"}]}
+    },
+    "logic-sim.senders": {
+      "app": "project", "method": "GET", "path": "/api/logic-sim/senders", "status": 200,
+      "note": "Objects that can start a simulation (flag Senden and at least one group address), for the picker. Query parameter q (optional): words that all have to occur in device, object text or room, ignoring case and umlauts; at most 80 characters, more is a 422 text. Query parameter space (optional): the id of a room, floor or building; only senders of devices in it or below it, an unknown id is a 422 text. At most 30 items, total counts all matches. address is the address the object sends on (its first). Read only, never the bus.",
+      "errors": {"422": ["text"]},
+      "response": {"object": {"items": {"array": {"object": {"id": "string", "label": "string", "address": "string", "room": "string"}}}, "total": "number"}},
+      "example": {"items": [{"id": "d956304dff2b56398d1da7d0929d43d1/O-1", "label": "Taster, Switch A", "address": "1/1/1", "room": "EG › Küche"}], "total": 1}
+    },
+    "logic-sim.run": {
+      "app": "project", "method": "POST", "path": "/api/logic-sim/run", "status": 200,
+      "note": "One value sent by one object through the project including the open plans. Computed only: nothing is saved, nothing reaches the bus. steps are the story in order (t = 0 the sender, 1 the receivers, 2 and 3 a status that comes back; text German, ga the address), reactions the objects that react with their value (label German, ga the address they heard it on, function_id the function that owns that address or null). An object without the flag Schreiben is named in the steps and does not react; with nobody listening reactions is empty. An object that cannot send, is unknown, has no address, or an empty value is a 422 text, a malformed body a 422 list.",
+      "errors": {"422": ["text", "list"]},
+      "request": {"object": {"sender_object_id": "string", "value": "string"}},
+      "example_request": {"sender_object_id": "d956304dff2b56398d1da7d0929d43d1/O-1", "value": "Ein"},
+      "response": {"object": {"steps": {"array": {"object": {"t": "number", "text": "string", "ga": "string"}}}, "reactions": {"array": {"object": {"object_id": "string", "value": "string", "label": "string?", "ga": "string?", "function_id": "string?"}}}}},
+      "example": {"steps": [{"t": 0, "text": "Taster, Switch A sendet „Ein“ auf 1/1/1", "ga": "1/1/1"}, {"t": 1, "text": "Aktor, Channel empfängt „Ein“", "ga": "1/1/1"}],
+        "reactions": [{"object_id": "2917dbd20f7b5633ba519ca8077600e1/O-1", "value": "Ein", "label": "Aktor, Channel", "ga": "1/1/1"}]}
+    },
+    "logic-sim.cases.list": {
+      "app": "project", "method": "GET", "path": "/api/logic-sim/cases", "status": 200,
+      "note": "The stored test cases (project field test_cases), sorted by name, each run against the current project with the open plans: result.status is passed or deviation (an unknown word is shown neutrally), result.detail the German reason (for a deviation: the object that did not react or had the wrong value, joined by semicolons). A case whose object is gone stays and deviates. stimulus_label and the label of every expectation are the German names of the objects (device, object; \"Unbekanntes Objekt\" when it is gone), for the list; they are not stored.",
+      "response": {"array": {"object": {"id": "string", "name": "string", "stimulus": {"object": {"sender_object_id": "string", "value": "string"}}, "stimulus_label": "string?", "expect": {"array": {"object": {"object_id": "string", "value": "string", "label": "string?"}}}, "result": {"object": {"status": "string", "detail": "string"}}}}},
+      "example": [{"id": "0123456789abcdef0123456789abcdef", "name": "Küche an", "stimulus": {"sender_object_id": "d956304dff2b56398d1da7d0929d43d1/O-1", "value": "Ein"}, "stimulus_label": "Taster, Switch A", "expect": [{"object_id": "2917dbd20f7b5633ba519ca8077600e1/O-1", "value": "Ein", "label": "Aktor, Channel"}], "result": {"status": "passed", "detail": "1 von 1 Erwartungen erfüllt"}}]
+    },
+    "logic-sim.cases.put": {
+      "app": "project", "method": "PUT", "path": "/api/logic-sim/cases/{case_id}", "status": 200,
+      "note": "Creates or replaces one test case under case_id (32 lowercase hex characters, chosen by the caller). name 1 to 80 characters, stimulus and 1 to 50 expect entries (value at most 40 characters), at most 200 cases. An invalid case is a 422 text, a malformed body a 422 list, a read-only project or a running device job a 409 text. Writes the project file (not the bus).",
+      "params": {"case_id": "0123456789abcdef0123456789abcdef"},
+      "errors": {"403": ["text"], "409": ["text"], "422": ["text", "list"]},
+      "request": {"object": {"name": "string", "stimulus": {"object": {"sender_object_id": "string", "value": "string"}}, "expect": {"array": {"object": {"object_id": "string", "value": "string"}}}}},
+      "example_request": {"name": "Küche an", "stimulus": {"sender_object_id": "d956304dff2b56398d1da7d0929d43d1/O-1", "value": "Ein"}, "expect": [{"object_id": "2917dbd20f7b5633ba519ca8077600e1/O-1", "value": "Ein"}]},
+      "response": {"object": {"case": {"object": {"id": "string", "name": "string", "result": {"object": {"status": "string", "detail": "string"}}}}}},
+      "example": {"case": {"id": "0123456789abcdef0123456789abcdef", "name": "Küche an", "result": {"status": "passed", "detail": "1 von 1 Erwartungen erfüllt"}}}
+    },
+    "logic-sim.cases.delete": {
+      "app": "project", "method": "DELETE", "path": "/api/logic-sim/cases/{case_id}", "status": 200,
+      "note": "Removes one test case. Unknown case 404 text; read-only project or running device job 409 text. Writes the project file (not the bus).",
+      "params": {"case_id": "0123456789abcdef0123456789abcdef"},
+      "errors": {"403": ["text"], "404": ["text"], "409": ["text"]},
+      "request": {"object": {}},
+      "response": {"object": {"messages": {"array": "string"}}},
+      "example": {"messages": ["Testfall „Küche an“ entfernt"]}
+    },
+    "room-templates.list": {
+      "app": "project", "method": "GET", "path": "/api/room-templates", "status": 200,
+      "response": {"array": {"object": {"id": "string", "name": "string", "version": "number",
+        "functions": {"array": {"object": {"id": "string", "name": "string", "template_id": "string", "template_name": "string?", "trade": "number?", "dpts": "object?"}}},
+        "applications": "number", "rooms": {"array": "string"},
+        "applied": {"array": {"object": {"function_id": "string", "function": "string", "room_id": "string", "room": "string", "template_function_id": "string?", "overrides": {"array": "string"}}}}}}},
+      "example": [{"id": "7ba681baffa04f6c9d3e2b1a0c9d8e7f", "name": "Standardraum", "version": 1,
+        "functions": [{"id": "3c1f0e9d8b7a46c5a4b3c2d1e0f9a8b7", "name": "Deckenlicht", "template_id": "switch", "template_name": "Licht schalten"}],
+        "applications": 1, "rooms": ["R-1"],
+        "applied": [{"function_id": "5e2a0c4b9d7f4b36a1c8e0f2d4b6a8c0", "function": "Deckenlicht", "room_id": "R-1", "room": "Küche", "template_function_id": "3c1f0e9d8b7a46c5a4b3c2d1e0f9a8b7", "overrides": ["name"]}]}]
+    },
+    "room-templates.create": {
+      "app": "project", "method": "POST", "path": "/api/room-templates", "status": 201,
+      "note": "A template function has no objects (no bindings, no sender): template_id, name, optional trade and dpts. Unknown fields are a 422 list.",
+      "errors": {"409": ["text"], "422": ["text", "list"]},
+      "request": {"object": {"name": "string", "functions": {"array": {"object": {"id": "string?", "template_id": "string", "name": "string", "trade": "number?", "dpts": "object?"}}}}},
+      "example_request": {"name": "Standardraum", "functions": [{"template_id": "switch", "name": "Deckenlicht"}]},
+      "response": {"object": {"messages": {"array": "string"}, "template": {"object": {"id": "string", "name": "string", "version": "number",
+        "functions": {"array": {"object": {"id": "string", "name": "string", "template_id": "string"}}}}}}},
+      "example": {"messages": ["Raumvorlage „Standardraum“ mit 1 Funktionen angelegt"], "template": {"id": "7ba681baffa04f6c9d3e2b1a0c9d8e7f",
+        "name": "Standardraum", "version": 1, "functions": [{"id": "3c1f0e9d8b7a46c5a4b3c2d1e0f9a8b7", "name": "Deckenlicht", "template_id": "switch"}]}}
+    },
+    "room-templates.update": {
+      "app": "project", "method": "PATCH", "path": "/api/room-templates/{template_id}", "status": 200,
+      "params": {"template_id": "7ba681baffa04f6c9d3e2b1a0c9d8e7f"},
+      "note": "version is the version the editor loaded; another version is a 409. The answer names the rooms of existing applications: preview them to plan added and removed template functions.",
+      "errors": {"404": ["text"], "409": ["text"], "422": ["text", "list"]},
+      "request": {"object": {"name": "string", "functions": {"array": {"object": {"id": "string?", "template_id": "string", "name": "string", "trade": "number?", "dpts": "object?"}}}, "version": "number"}},
+      "example_request": {"name": "Standardraum", "functions": [{"template_id": "switch", "name": "Deckenlicht"}], "version": 1},
+      "response": {"object": {"messages": {"array": "string"}, "rooms": {"array": "string"}, "template": {"object": {"id": "string", "name": "string", "version": "number",
+        "functions": {"array": {"object": {"id": "string", "name": "string", "template_id": "string"}}}}}}},
+      "example": {"messages": ["Raumvorlage „Standardraum“ gespeichert (Version 2)"], "rooms": ["R-1"], "template": {"id": "7ba681baffa04f6c9d3e2b1a0c9d8e7f",
+        "name": "Standardraum", "version": 2, "functions": [{"id": "3c1f0e9d8b7a46c5a4b3c2d1e0f9a8b7", "name": "Deckenlicht", "template_id": "switch"}]}}
+    },
+    "room-templates.delete": {
+      "app": "project", "method": "DELETE", "path": "/api/room-templates/{template_id}", "status": 200,
+      "params": {"template_id": "7ba681baffa04f6c9d3e2b1a0c9d8e7f"},
+      "note": "The function units created by the template stay as manual functions.",
+      "errors": {"404": ["text"], "409": ["text"], "422": ["list"]},
+      "request": {"object": {"version": "number"}},
+      "example_request": {"version": 1},
+      "response": {"object": {"messages": {"array": "string"}}},
+      "example": {"messages": ["Raumvorlage „Standardraum“ entfernt. Die angelegten Funktionen bleiben als eigene Funktionen erhalten."]}
+    },
+    "room-templates.preview": {
+      "app": "project", "method": "POST", "path": "/api/room-templates/{template_id}/preview", "status": 200,
+      "params": {"template_id": "7ba681baffa04f6c9d3e2b1a0c9d8e7f"},
+      "note": "1 to 200 distinct rooms (Room, Corridor or Stairway; an unknown id or another space type is a 422 text), at most 60 planned entries, additions and removals together (else 422 {errors: [text], code: \"too_many_functions\"}: the interface reads the code, never the text; each plan validates the whole project). bindings keys must be selected rooms (else 422 text). bindings (optional) is room -> template function id -> role -> object ids; missing entries are suggested from the free objects of the room (receiving actuator channel plus a free push button for command roles). bindings in the answer is what the commit must send, suggested_bindings the suggested part, objects the display texts. A room x function without free objects or with a plan error is a conflict and is left out of plans and counts; the others stay applicable.",
+      "errors": {"404": ["text"], "422": ["text", "list"]},
+      "request": {"object": {"room_ids": {"array": "string"}, "bindings": "object?"}},
+      "example_request": {"room_ids": ["R-1", "R-2"]},
+      "response": {"object": {"ok": "boolean", "functions": "number", "removals": "number", "addresses": "number", "conflicts": {"array": "string"},
+        "preview_token": "string", "notes": {"array": "string"}, "bindings": "object", "suggested_bindings": "object", "objects": "object",
+        "plans": {"array": {"object": {"action": {"enum": ["add", "remove"], "open": true}, "room_id": "string", "room": "string", "function": "string",
+          "function_id": "string?", "addresses": {"array": "string"}, "bindings": "object?", "ok": "boolean", "errors": {"array": "string"}, "warnings": {"array": "string"}}}}}},
+      "example": {"template_id": "7ba681baffa04f6c9d3e2b1a0c9d8e7f", "ok": false, "functions": 1, "removals": 0, "addresses": 1,
+        "conflicts": ["Bad: keine freien Objekte für die Rolle „Schalten“ der Funktion „Deckenlicht“"],
+        "preview_token": "5f0c9a8e2b7d4c61a3e8f9b0d1c2a3b4e5f60718293a4b5c6d7e8f9012345678",
+        "notes": ["Objekte werden den Räumen vorgeschlagen und erst mit „Übernehmen“ verknüpft."],
+        "bindings": {"R-1": {"3c1f0e9d8b7a46c5a4b3c2d1e0f9a8b7": {"switch": ["2917dbd20f7b5633ba519ca8077600e1/O-2", "d956304dff2b56398d1da7d0929d43d1/O-2"]}}},
+        "suggested_bindings": {"R-1": {"3c1f0e9d8b7a46c5a4b3c2d1e0f9a8b7": {"switch": ["2917dbd20f7b5633ba519ca8077600e1/O-2", "d956304dff2b56398d1da7d0929d43d1/O-2"]}}},
+        "objects": {"2917dbd20f7b5633ba519ca8077600e1/O-2": {"name": "Channel – Switch (Objekt 2)", "device": "Aktor"},
+                    "d956304dff2b56398d1da7d0929d43d1/O-2": {"name": "Switch B – Function 2 (Objekt 5)", "device": "Taster"}},
+        "plans": [{"action": "add", "room_id": "R-1", "room": "Küche", "function": "Deckenlicht", "function_id": "5e2a0c4b9d7f4b36a1c8e0f2d4b6a8c0",
+                   "addresses": ["1/0/10"], "bindings": {"switch": ["2917dbd20f7b5633ba519ca8077600e1/O-2", "d956304dff2b56398d1da7d0929d43d1/O-2"]},
+                   "ok": true, "errors": [], "warnings": []}]}
+    },
+    "draft.room-templates.add": {
+      "app": "project", "method": "POST", "path": "/api/draft/room-templates", "status": 201,
+      "note": "Send room_ids, the bindings of the preview answer (nothing is suggested here: entries without objects are left out) and its preview_token; another set is a 409. Nothing applicable is a 422 with the preview form. Writes the applications index into the project, then the plans into the draft.",
+      "errors": {"404": ["text"], "409": ["text"], "422": ["text", "list", "preview"]},
+      "request": {"object": {"template_id": "string", "room_ids": {"array": "string"}, "bindings": "object", "preview_token": "string"}},
+      "example_request": {"template_id": "7ba681baffa04f6c9d3e2b1a0c9d8e7f", "room_ids": ["R-1", "R-2"],
+        "bindings": {"R-1": {"3c1f0e9d8b7a46c5a4b3c2d1e0f9a8b7": {"switch": ["2917dbd20f7b5633ba519ca8077600e1/O-2"]}}},
+        "preview_token": "5f0c9a8e2b7d4c61a3e8f9b0d1c2a3b4e5f60718293a4b5c6d7e8f9012345678"},
+      "response": {"object": {"messages": {"array": "string"}, "plans": {"array": {"object": {"id": "string"}}}}},
+      "example": {"messages": ["Raumvorlage „Standardraum“: 2 Funktionen vorgemerkt, 0 zum Entfernen vorgemerkt"], "dropped_plans": [], "plans": [{"id": "9f8e7d6c"}]}
+    },
+    "functions.duplicate.preview": {
+      "app": "project", "method": "POST", "path": "/api/functions/{function_id}/duplicate/preview", "status": 200,
+      "params": {"function_id": "5e2a0c4b9d7f4b36a1c8e0f2d4b6a8c0"},
+      "note": "The structure of the function as a one-element template: same template, name, trade and data types, new addresses in each room, NO objects copied. bindings (request and answer) is room -> role -> object ids; objects are suggested like in room-templates.preview. Same answer otherwise, with function_id instead of template_id.",
+      "errors": {"404": ["text"], "422": ["text", "list"]},
+      "request": {"object": {"room_ids": {"array": "string"}, "bindings": "object?"}},
+      "example_request": {"room_ids": ["R-1"]},
+      "response": {"object": {"ok": "boolean", "functions": "number", "removals": "number", "addresses": "number", "conflicts": {"array": "string"},
+        "preview_token": "string", "notes": {"array": "string"}, "bindings": "object", "suggested_bindings": "object", "objects": "object",
+        "plans": {"array": {"object": {"action": {"enum": ["add", "remove"], "open": true}, "room_id": "string", "room": "string", "function": "string",
+          "function_id": "string?", "addresses": {"array": "string"}, "bindings": "object?", "ok": "boolean", "errors": {"array": "string"}, "warnings": {"array": "string"}}}}}},
+      "example": {"function_id": "5e2a0c4b9d7f4b36a1c8e0f2d4b6a8c0", "ok": true, "functions": 1, "removals": 0, "addresses": 1, "conflicts": [],
+        "preview_token": "5f0c9a8e2b7d4c61a3e8f9b0d1c2a3b4e5f60718293a4b5c6d7e8f9012345678",
+        "notes": ["Objekte werden den Räumen vorgeschlagen und erst mit „Übernehmen“ verknüpft.", "Das Duplikat übernimmt Funktionsvorlage, Name, Gewerk und Datentypen, aber keine verknüpften Objekte."],
+        "bindings": {"R-1": {"switch": ["2917dbd20f7b5633ba519ca8077600e1/O-4"]}}, "suggested_bindings": {"R-1": {"switch": ["2917dbd20f7b5633ba519ca8077600e1/O-4"]}},
+        "objects": {"2917dbd20f7b5633ba519ca8077600e1/O-4": {"name": "Channel – Switch (Objekt 4)", "device": "Aktor"}},
+        "plans": [{"action": "add", "room_id": "R-1", "room": "Küche", "function": "Küche-Tischlicht", "function_id": "6f3b1d5c0e8a4c47b2d9f1a3c5e7b9d1",
+                   "addresses": ["1/0/20"], "bindings": {"switch": ["2917dbd20f7b5633ba519ca8077600e1/O-4"]}, "ok": true, "errors": [], "warnings": []}]}
+    },
+    "draft.function-duplicates.add": {
+      "app": "project", "method": "POST", "path": "/api/draft/function-duplicates", "status": 201,
+      "note": "Send room_ids, the bindings of the preview answer (room -> role -> object ids) and its preview_token; another set is a 409.",
+      "errors": {"404": ["text"], "409": ["text"], "422": ["text", "list", "preview"]},
+      "request": {"object": {"function_id": "string", "room_ids": {"array": "string"}, "bindings": "object", "preview_token": "string"}},
+      "example_request": {"function_id": "5e2a0c4b9d7f4b36a1c8e0f2d4b6a8c0", "room_ids": ["R-1"],
+        "bindings": {"R-1": {"switch": ["2917dbd20f7b5633ba519ca8077600e1/O-4"]}},
+        "preview_token": "5f0c9a8e2b7d4c61a3e8f9b0d1c2a3b4e5f60718293a4b5c6d7e8f9012345678"},
+      "response": {"object": {"plans": {"array": {"object": {"id": "string"}}}}},
+      "example": {"plans": [{"id": "9f8e7d6c"}]}
+    },
+    "programming.preview": {
+      "app": "project", "method": "POST", "path": "/api/devices/{address}/programming/preview", "status": 200,
+      "params": {"address": "e853ca55d7c359e0963e1b093bc4ecef"},
+      "note": "The review of a job. Nothing is written. mode simulation (virtual counterpart, the default) or real; download_mode full, par, grp, par,grp or auto (a real job is always full; the parameters are the saved configuration draft of the device, a different draft is refused). The transfer view reads address, serial_number (null: not stored), download_mode, changes (label, device_value, requested) and communication_changes (list, may be empty). not_written: the texts of the requested fields without device memory (no memory, no calculation); the job skips them and they stay in the draft, they are not in changes. A real review of a reading older than 24 hours is refused with a 422 text.",
+      "request": {"object": {"fingerprint": "string", "parameters": "object", "download_options": "object?", "mode": "string?", "download_mode": "string?"}},
+      "example_request": {"fingerprint": "0123abcd", "parameters": {"M-0083_A-006E-43-AEDC_P-63_R-1172": "192"}},
+      "response": {"object": {"review_token": "string", "approval_digest": "string", "device_id": "string", "mode": {"enum": ["simulation", "real"], "open": true}, "expires_in_seconds": "number",
+        "address": "string", "serial_number": "string?", "download_mode": "string", "changes": {"array": {"object": {"label": "string", "device_value": "string?", "requested": "string?"}}}, "communication_changes": "array",
+        "not_written": {"array": "string"}}},
+      "example": {"review_token": "aae23fd3de4b4e79a442506b57f88acb", "approval_digest": "c58a3a497ec0eb2d34ad4de427c494d7f48029d8117e7c21a2e4134b32fb0510", "device_id": "e853ca55d7c359e0963e1b093bc4ecef", "mode": "simulation", "expires_in_seconds": 300,
+        "address": "1.1.10", "serial_number": "00837b821459", "download_mode": "full", "changes": [{"label": "LED brightness", "device_value": "100", "requested": "192"}], "communication_changes": [], "not_written": []}
+    },
+    "programming.execute": {
+      "app": "project", "method": "POST", "path": "/api/devices/{address}/programming/execute", "status": 202,
+      "params": {"address": "e853ca55d7c359e0963e1b093bc4ecef"},
+      "request": {"object": {"review_token": "string", "approval_digest": "string", "confirmed": {"const": true}}},
+      "example_request": {"review_token": "aae23fd3de4b4e79a442506b57f88acb", "approval_digest": "c58a3a497ec0eb2d34ad4de427c494d7f48029d8117e7c21a2e4134b32fb0510", "confirmed": true},
+      "response": {"object": {"job_id": "string", "status": "string"}},
+      "example": {"job_id": "4c7a191131ec4146aa4f050ee2234f7c", "status": "queued"}
+    },
+    "programming.recover": {
+      "app": "project", "method": "POST", "path": "/api/programming/{job_id}/recover", "status": 202,
+      "params": {"job_id": "0c0afa3d4c6447a1a0099c47697abeee"},
+      "request": {"object": {}},
+      "response": {"object": {"job_id": "string", "status": "string"}},
+      "example": {"job_id": "0c0afa3d4c6447a1a0099c47697abeee", "status": "resolving", "read_only": true}
+    },
+    "programming.batch.preview": {
+      "app": "project", "method": "POST", "path": "/api/programming/batch/preview", "status": 200,
+      "request": {"object": {"devices": {"array": {"object": {"device_id": "string", "fingerprint": "string"}}}}},
+      "example_request": {"devices": [{"device_id": "2917dbd20f7b5633ba519ca8077600e1", "fingerprint": "0123abcd", "parameters": {"M-0083_A-0015-32-D356_P-5000_R-2": "2"}}]},
+      "response": {"object": {"batch_token": "string", "batch_digest": "string", "devices": {"array": {"object": {"device_id": "string"}}}, "rejected": {"array": {"object": {"device_id": "string", "detail": "string"}}}}},
+      "example": {"batch_token": "6686c03eb1254d3f92dc1428d4318010", "batch_digest": "bbea9eb1794c2d9d1a3c53770989c786b08dfa8249638464a93a987c8ddb0daf", "devices": [{"device_id": "2917dbd20f7b5633ba519ca8077600e1"}], "rejected": []}
+    },
+    "programming.batch.execute": {
+      "app": "project", "method": "POST", "path": "/api/programming/batch/execute", "status": 202,
+      "request": {"object": {"batch_token": "string", "batch_digest": "string", "confirmed": {"const": true}}},
+      "example_request": {"batch_token": "6686c03eb1254d3f92dc1428d4318010", "batch_digest": "bbea9eb1794c2d9d1a3c53770989c786b08dfa8249638464a93a987c8ddb0daf", "confirmed": true},
+      "response": {"object": {"batch_id": "string", "status": "string"}},
+      "example": {"batch_id": "6a0514ade2d04e2dbc8be6b564c6ff94", "status": "running"}
+    },
+    "programming.batch.status": {
+      "app": "project", "method": "GET", "path": "/api/programming/batch/{batch_id}", "status": 200,
+      "note": "The report of one batch. status: running, completed (every device succeeded), stopped (a device failed, the rest did not start) or interrupted (the server stopped while it ran). A device status is waiting, preparing, running, stopped, not_started or the status of its job (see programming.status); detail is the reason of a stop.",
+      "params": {"batch_id": "6a0514ade2d04e2dbc8be6b564c6ff94"},
+      "errors": {"404": ["text"]},
+      "response": {"object": {"batch_id": "string", "mode": "string", "status": "string", "devices": {"array": {"object": {"device_id": "string", "name": "string", "status": "string", "detail": "string?", "job_id": "string?"}}}}},
+      "example": {"batch_id": "6a0514ade2d04e2dbc8be6b564c6ff94", "mode": "simulation", "status": "stopped", "devices": [
+        {"device_id": "2917dbd20f7b5633ba519ca8077600e1", "name": "Schaltaktor", "address": "1.1.5", "status": "failed_before_write", "detail": "Gerät antwortet nicht.", "job_id": "0c0afa3d4c6447a1a0099c47697abeee"},
+        {"device_id": "d956304dff2b56398d1da7d0929d43d1", "name": "Taster", "address": "1.1.6", "status": "not_started", "detail": null, "job_id": null}]}
+    },
+    "project.product-data.list": {
+      "app": "project", "method": "GET", "path": "/api/project/product-data", "status": 200,
+      "note": "The product databases (.knxprod) of the project with size and number of applications. Read only; editable says whether files can be added.",
+      "response": {"object": {"files": {"array": {"object": {"name": "string", "size": "number", "applications": "number"}}}, "editable": "boolean"}},
+      "example": {"files": [{"name": "MDT_KP_AKI_AKS_03_Switch_Actuator_V32d.knxprod", "size": 1048576, "applications": 3}], "editable": true}
+    },
+    "project.product-data.add": {
+      "app": "project", "method": "POST", "path": "/api/project/product-data", "status": 201,
+      "errors": {"403": ["text"], "409": ["text"], "422": ["text", "list"]},
+      "note": "Adds a checked .knxprod (at most 100 MB, a ZIP with at least one application) to the product folder of the project. The same file again gives added false; another file of the same name is a 422 text. The bus search and the adoption use it at once.",
+      "request": {"object": {"filename": "string", "content_base64": "string"}},
+      "example_request": {"filename": "mdt.knxprod", "content_base64": "UEsDBA=="},
+      "response": {"object": {"name": "string", "added": "boolean", "applications": "number", "message": "string", "files": {"array": "object"}}},
+      "example": {"name": "mdt.knxprod", "added": true, "applications": 3, "message": "mdt.knxprod hinzugefügt (3 Applikationen).", "files": [{"name": "mdt.knxprod", "size": 1048576, "applications": 3}]}
+    },
+    "parameters.help": {
+      "app": "project", "method": "GET", "path": "/api/devices/{address}/parameters/help", "status": 200,
+      "params": {"address": "e853ca55d7c359e0963e1b093bc4ecef"},
+      "errors": {"404": ["text"], "409": ["text"], "422": ["text"]},
+      "note": "Query parameter id: the parameter. The help of one parameter: info_texts, the hints of the product database in the same parameter block or channel (most products carry none), and passages, the places in the manuals assigned to the product where the text of the parameter or its German translation (text_de, from the product file) occurs as whole words of at least 4 characters (manual_id, manual, page from 1, text around the hit). manuals: how many manuals the product has. A passage is a text match, never official help. Read only.",
+      "response": {"object": {"text": "string", "text_de": "string?", "info_texts": {"array": "string"}, "manuals": "number",
+        "passages": {"array": {"object": {"manual_id": "string", "manual": "string", "page": "number", "text": "string"}}}}},
+      "example": {"text": "Follow-up time day", "text_de": "Nachlaufzeit Tag", "info_texts": [], "manuals": 1,
+        "passages": [{"manual_id": "3f1c0b7a9e2d4c6b8a0f1e3d5c7b9a1f2e4d6c8b0a1f3e5d7c9b1a3f5e7d9c1b", "manual": "SCN-P360K4.pdf", "page": 23, "text": "… Nachlaufzeit Tag: bestimmt, wie lange das Licht nach der letzten Bewegung an bleibt …"}]}
+    },
+    "project.manuals.list": {
+      "app": "project", "method": "GET", "path": "/api/project/manuals", "status": 200,
+      "errors": {"409": ["text"]},
+      "note": "The technical manuals (PDF) of the project and the products of its devices with their order numbers. A manual helps the parameters of the products in application_ids, which the user confirmed. Read only.",
+      "response": {"object": {"manuals": {"array": {"object": {"id": "string", "name": "string", "pages": "number", "application_ids": {"array": "string"}, "products": {"array": "string"}}}},
+        "products": {"array": {"object": {"application_id": "string", "label": "string", "order_number": "string"}}}, "editable": "boolean"}},
+      "example": {"manuals": [{"id": "3f1c0b7a9e2d4c6b8a0f1e3d5c7b9a1f2e4d6c8b0a1f3e5d7c9b1a3f5e7d9c1b", "name": "SCN-P360K4.pdf", "pages": 48, "application_ids": ["M-0083_A-006E-43-AEDC"], "products": ["Präsenzmelder"]}],
+        "products": [{"application_id": "M-0083_A-006E-43-AEDC", "label": "Präsenzmelder", "order_number": "SCN-P360K4.02"}], "editable": true}
+    },
+    "project.manuals.add": {
+      "app": "project", "method": "POST", "path": "/api/project/manuals", "status": 201,
+      "errors": {"403": ["text"], "409": ["text"], "422": ["text", "list"]},
+      "note": "Reads a manual (PDF, at most 50 MB) once and keeps it with the text of every page. The same file again gives added false and keeps its confirmed products. suggestions: the products whose order number occurs in the text, most hits first; the user confirms them with project.manuals.assign. A file that is no readable PDF or has no text is a 422 text.",
+      "request": {"object": {"filename": "string", "content_base64": "string"}},
+      "example_request": {"filename": "SCN-P360K4.pdf", "content_base64": "JVBERi0xLjQK"},
+      "response": {"object": {"manual": "object", "added": "boolean", "suggestions": {"array": "string"}}},
+      "example": {"manual": {"id": "3f1c0b7a9e2d4c6b8a0f1e3d5c7b9a1f2e4d6c8b0a1f3e5d7c9b1a3f5e7d9c1b", "name": "SCN-P360K4.pdf", "pages": 48, "application_ids": [], "products": []}, "added": true, "suggestions": ["M-0083_A-006E-43-AEDC"]}
+    },
+    "project.manuals.assign": {
+      "app": "project", "method": "PUT", "path": "/api/project/manuals/{manual_id}", "status": 200,
+      "params": {"manual_id": "3f1c0b7a9e2d4c6b8a0f1e3d5c7b9a1f2e4d6c8b0a1f3e5d7c9b1a3f5e7d9c1b"},
+      "errors": {"403": ["text"], "404": ["text"], "409": ["text"], "422": ["text", "list"]},
+      "note": "The products (application ids of the project) the user confirmed for a manual; an empty list: it helps no device. An application id that is no product of the project is a 422 text.",
+      "request": {"object": {"application_ids": {"array": "string"}}},
+      "example_request": {"application_ids": ["M-0083_A-006E-43-AEDC"]},
+      "response": {"object": {"id": "string", "name": "string", "pages": "number", "application_ids": {"array": "string"}, "products": {"array": "string"}}},
+      "example": {"id": "3f1c0b7a9e2d4c6b8a0f1e3d5c7b9a1f2e4d6c8b0a1f3e5d7c9b1a3f5e7d9c1b", "name": "SCN-P360K4.pdf", "pages": 48, "application_ids": ["M-0083_A-006E-43-AEDC"], "products": ["Präsenzmelder"]}
+    },
+    "project.manuals.file": {
+      "app": "project", "method": "GET", "path": "/api/project/manuals/{manual_id}/file", "status": 200, "content_type": "application/pdf", "response": null,
+      "params": {"manual_id": "3f1c0b7a9e2d4c6b8a0f1e3d5c7b9a1f2e4d6c8b0a1f3e5d7c9b1a3f5e7d9c1b"},
+      "errors": {"404": ["text"]},
+      "note": "The PDF itself (application/pdf, inline): the browser opens it, #page=N at the page of a passage."
+    },
+    "project.manuals.delete": {
+      "app": "project", "method": "DELETE", "path": "/api/project/manuals/{manual_id}", "status": 200,
+      "params": {"manual_id": "3f1c0b7a9e2d4c6b8a0f1e3d5c7b9a1f2e4d6c8b0a1f3e5d7c9b1a3f5e7d9c1b"},
+      "errors": {"403": ["text"], "404": ["text"], "409": ["text"]},
+      "note": "Deletes a manual (the PDF and its text index). The help of a parameter no longer shows its passages.",
+      "request": {"object": {}},
+      "response": {"object": {}},
+      "example": {}
+    },
+    "project.product-files.list": {
+      "app": "project", "method": "GET", "path": "/api/project/product-files", "status": 200,
+      "note": "The product files page: one block per device type (application), sorted by manufacturer and label; blocks of devices without product data (missing true, application_id empty, one per device name) come last. files: first the product database (kind knxprod: name, href, deletable, used_by = devices that need it), then the manuals (kind pdf: id, name, href, pages). unassigned.files: product databases no device uses and manuals for no product of the project. Read only.",
+      "response": {"object": {"products": {"array": {"object": {"application_id": "string", "label": "string", "manufacturer": "string", "order_number": "string", "devices": "number",
+        "files": {"array": "object"}, "missing": "boolean?"}}}, "unassigned": {"object": {"files": {"array": "object"}}}, "editable": "boolean"}},
+      "example": {"products": [{"application_id": "M-0083_A-006E-43-AEDC", "label": "Präsenzmelder", "manufacturer": "MDT technologies", "order_number": "SCN-P360K4.02", "devices": 3,
+        "files": [{"kind": "knxprod", "name": "MDT_KP_Sensoren.knxprod", "href": "/api/project/product-data/MDT_KP_Sensoren.knxprod/file", "deletable": false, "used_by": 3},
+          {"kind": "pdf", "id": "3f1c0b7a9e2d4c6b8a0f1e3d5c7b9a1f2e4d6c8b0a1f3e5d7c9b1a3f5e7d9c1b", "name": "SCN-P360K4.pdf", "href": "/api/project/manuals/3f1c0b7a9e2d4c6b8a0f1e3d5c7b9a1f2e4d6c8b0a1f3e5d7c9b1a3f5e7d9c1b/file", "pages": 48}]}],
+        "unassigned": {"files": []}, "editable": true}
+    },
+    "project.product-data.file": {
+      "app": "project", "method": "GET", "path": "/api/project/product-data/{name}/file", "status": 200, "content_type": "application/zip", "response": null,
+      "params": {"name": "MDT_KP_Sensoren.knxprod"},
+      "errors": {"404": ["text"], "422": ["text", "list"]},
+      "note": "The product database itself, as a download (attachment): the browser cannot show a ZIP archive. A name with a path part or without .knxprod is a 422 text."
+    },
+    "project.product-data.delete": {
+      "app": "project", "method": "DELETE", "path": "/api/project/product-data/{name}", "status": 200,
+      "params": {"name": "MDT_KP_Sensoren.knxprod"},
+      "errors": {"403": ["text"], "404": ["text"], "409": ["text"], "422": ["text", "list"]},
+      "note": "Deletes a product database no device of the project needs. 409 text 'Wird von N Geräten gebraucht.' otherwise: the device would lose its parameters. files: the product databases left, as in project.product-data.list.",
+      "request": {"object": {}},
+      "response": {"object": {"files": {"array": {"object": {"name": "string", "size": "number", "applications": "number"}}}}},
+      "example": {"files": []}
+    },
+    "project.setup.get": {
+      "app": "project", "method": "GET", "path": "/api/project/setup", "status": 200,
+      "note": "State of the guided setup (settings.setup of the project, additive). state: new (never asked: the project offers the setup once), running (step is one of gateway, products, search, adopt, start_mode, building, assign, functions), declined (never asked again) or done. start_mode: adopt, fresh, relink or null. digest: of the saved project, for project.setup.start-mode. counts: what a new start would drop (group_addresses, links, functions) and the number of devices. A read-only project answers done with an empty digest.",
+      "response": {"object": {"state": {"enum": ["new", "running", "declined", "done"]}, "step": "string?", "start_mode": "string?", "digest": "string", "counts": "object"}},
+      "example": {"state": "running", "step": "search", "start_mode": null, "digest": "b7aa65c5e623193c222b5aaa5f35d29647e4b1c7b2f8bae79d080894bc63715e", "counts": {"group_addresses": 190, "links": 236, "functions": 1, "devices": 23}}
+    },
+    "project.setup.put": {
+      "app": "project", "method": "PUT", "path": "/api/project/setup", "status": 200,
+      "errors": {"409": ["text"], "422": ["text", "list"]},
+      "note": "Saves a new state of the guided setup in the project file with a backup; other settings stay, nothing reaches the bus. Allowed: new to running or declined, running to running (another step), done or declined, declined or done to running (start again from the settings). Any other change or an unknown step is a 422 text; a read-only project or a running device job a 409 text. Answers like project.setup.get.",
+      "request": {"object": {"state": {"enum": ["running", "declined", "done"]}, "step": "string?"}},
+      "example_request": {"state": "running", "step": "search"},
+      "response": {"object": {"state": {"enum": ["new", "running", "declined", "done"]}, "step": "string?", "start_mode": "string?", "digest": "string", "counts": "object"}},
+      "example": {"state": "running", "step": "search", "start_mode": null, "digest": "b7aa65c5e623193c222b5aaa5f35d29647e4b1c7b2f8bae79d080894bc63715e", "counts": {"group_addresses": 190, "links": 236, "functions": 1, "devices": 23}}
+    },
+    "project.setup.start-mode": {
+      "app": "project", "method": "POST", "path": "/api/project/setup/start-mode", "status": 200,
+      "errors": {"403": ["text"], "409": ["text"], "422": ["text", "list"]},
+      "note": "Chooses the start mode of the guided setup and moves it to the step building. adopt keeps every address and link. relink drops every group address with its name, every link of an object and every function (decision E9); fresh drops them too and then saves a draft of the manufacturer defaults for every device (decision E10), without_product_data names the devices it could not reset. relink and fresh need confirmed true (else 422 text) and no open link plans (else 409 text). A digest other than the one of project.setup.get is a 409 text. Saved with a backup; nothing reaches the bus.",
+      "request": {"object": {"mode": {"enum": ["adopt", "fresh", "relink"]}, "digest": "string", "confirmed": "boolean?"}},
+      "example_request": {"mode": "relink", "digest": "b7aa65c5e623193c222b5aaa5f35d29647e4b1c7b2f8bae79d080894bc63715e", "confirmed": true},
+      "response": {"object": {"messages": {"array": "string"}, "without_product_data": {"array": "string"}, "state": "object"}},
+      "example": {"messages": ["190 Gruppenadressen, 236 Verknüpfungen und 1 Funktionen verworfen"], "without_product_data": [], "state": {"state": "running", "step": "building", "start_mode": "relink"}}
+    },
+    "address.capabilities": {
+      "app": "project", "method": "GET", "path": "/api/address-commissioning", "status": 200,
+      "note": "What the address view may offer. pending_jobs: real jobs that are open (delivery_unknown, written_pending_restart, forwarding_regression) or verified but not yet in the project. While one is listed, every new preview is refused with a 409 text.",
+      "response": {"object": {"real_available": "boolean", "simulation_available": "boolean", "busy": "boolean",
+        "pending_jobs": {"array": {"object": {"job_id": "string", "status": "string", "plan": {"object": {"device_id": "string", "current_address": "string", "target_address": "string"}}}}}}},
+      "example": {"real_available": true, "simulation_available": true, "busy": false, "pending_jobs": [{"job_id": "1921e05d91e04e2d98ae4ea67538a648", "status": "forwarding_regression", "plan": {"device_id": "3cecb77193865e92b8953b82ea518995", "current_address": "15.15.0", "target_address": "1.1.0", "gateway_self": true}}]}
+    },
+    "address.preview": {
+      "app": "project", "method": "POST", "path": "/api/devices/{address}/individual-address/preview", "status": 200,
+      "params": {"address": "2917dbd20f7b5633ba519ca8077600e1"},
+      "errors": {"403": ["text"], "404": ["text"], "409": ["text"], "422": ["text", "list"]},
+      "note": "{address} is the device id. The review of an address job. Nothing is sent. A device with identity_only takes the coupler plan: then tunnel_strategy (keep, move) and path (auto, serial, device_management) count, and the answer carries network_impact (lines shown word for word) and acceptance_required (names the execute call must repeat in accept). The review_token is valid once and for expires_in_seconds.",
+      "request": {"object": {"target_address": "string", "mode": "string?", "tunnel_strategy": "string?", "path": "string?"}},
+      "example_request": {"target_address": "1.1.50", "mode": "simulation"},
+      "response": {"object": {"review_token": "string", "approval_digest": "string", "mode": "string", "expires_in_seconds": "number", "service": "string",
+        "device_support_verified": "boolean", "project_effects": {"array": "string"}, "network_impact": "array?", "acceptance_required": "array?",
+        "plan": {"object": {"device_id": "string", "current_address": "string", "target_address": "string"}}}},
+      "example": {"review_token": "bc8ef0be00374e14b8e2461f7be020fb", "approval_digest": "776dc22b7278f6888456a79f93ce969c15be4acb70e46d21c787a7e939426f3a", "mode": "simulation", "expires_in_seconds": 300, "service": "IndividualAddressSerialWrite", "device_support_verified": false, "project_effects": ["Individuelle Adresse aktualisieren; Geräte- und Objektkennungen bleiben erhalten"], "network_impact": [], "acceptance_required": [], "plan": {"device_id": "2917dbd20f7b5633ba519ca8077600e1", "current_address": "1.1.1", "target_address": "1.1.50"}}
+    },
+    "address.execute": {
+      "app": "project", "method": "POST", "path": "/api/devices/{address}/individual-address/execute", "status": 200,
+      "params": {"address": "2917dbd20f7b5633ba519ca8077600e1"},
+      "errors": {"403": ["text"], "409": ["text"], "422": ["list"]},
+      "note": "Runs the reviewed job and answers when it ends: for the own gateway after at least observation_s seconds. A lost connection says nothing about the device: check the status after a reload, never run it again unchecked. project_preview only after a simulation.",
+      "request": {"object": {"review_token": "string", "approval_digest": "string", "confirmed": {"const": true}, "accept": {"array": "string"}}},
+      "example_request": {"review_token": "bc8ef0be00374e14b8e2461f7be020fb", "approval_digest": "776dc22b7278f6888456a79f93ce969c15be4acb70e46d21c787a7e939426f3a", "confirmed": true, "accept": []},
+      "response": {"object": {"job_id": "string", "status": "string", "simulated": "boolean", "project_preview": "object?"}},
+      "example": {"job_id": "0f1c2b3d4e5f40718293a4b5c6d7e8f9", "status": "verified", "simulated": true, "project_preview": {"previous_address": "1.1.1", "address": "1.1.50", "objects_remapped": 0}}
+    },
+    "address.rollback-preview": {
+      "app": "project", "method": "POST", "path": "/api/address-commissioning/{job_id}/rollback-preview", "status": 200,
+      "params": {"job_id": "1921e05d91e04e2d98ae4ea67538a648"},
+      "errors": {"403": ["text"], "404": ["text"], "409": ["text"], "422": ["text", "list"]},
+      "note": "Only for a coupler job in forwarding_regression. A review of its own with its own approval; it runs through address.execute with plan.device_id. mode must match the job.",
+      "request": {"object": {"mode": "string"}},
+      "example_request": {"mode": "real"},
+      "response": {"object": {"review_token": "string", "approval_digest": "string", "mode": "string", "rollback_of": "string", "network_impact": {"array": "string"},
+        "acceptance_required": {"array": "string"}, "project_effects": {"array": "string"}, "plan": {"object": {"device_id": "string", "current_address": "string", "target_address": "string"}}}},
+      "example": {"review_token": "5e0a7c4f2b8d4e1aa3c9f6d0b2e4a8c1", "approval_digest": "176927a0608da50e83116f5b44170227f7bf9c363a0dc574d3a6b81047a95a9b", "mode": "real", "rollback_of": "1921e05d91e04e2d98ae4ea67538a648", "network_impact": ["Der HA-Tunnel wird getrennt und muss sich neu verbinden."], "acceptance_required": ["tunnel_slots_unknown"], "project_effects": ["Das Projekt bleibt auf den alten Adressen; es wird nicht verändert."], "plan": {"device_id": "3cecb77193865e92b8953b82ea518995", "current_address": "1.1.0", "target_address": "15.15.0"}}
+    },
+    "address.recover": {
+      "app": "project", "method": "POST", "path": "/api/address-commissioning/{job_id}/recover", "status": 200,
+      "params": {"job_id": "1921e05d91e04e2d98ae4ea67538a648"},
+      "errors": {"403": ["text"], "409": ["text"]},
+      "note": "Reads the state of an open real job, never writes and never restarts. A verified job is then taken into the project.",
+      "request": {"object": {}},
+      "response": {"object": {"job_id": "string", "status": "string"}},
+      "example": {"job_id": "1921e05d91e04e2d98ae4ea67538a648", "status": "delivery_unknown"}
+    }
+  }
+}

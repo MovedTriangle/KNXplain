@@ -1,0 +1,175 @@
+{
+  "format": "knxplain-capacity-detection-specification-extension",
+  "version": 1,
+  "date": "2026-11-08",
+  "scope": "Independent offline PID56 diagnostic and codec response classification; no automatic fallback or complete path discovery.",
+  "change_policy": "Functioning specification tests require explicit prior user approval for changes. Enrollment is determined by the approved lock manifest.",
+  "sources": {
+    "AL": {
+      "path": "docs/specs/knx-specifications/sources/03_03_07 Application Layer v02.01.01 AS.txt",
+      "sha256": "3bbef860f1058b0fc069bf58b0f907e6f4bc1916e8ba53b7461421bc21ed8d9a",
+      "authority": "normative_standard"
+    },
+    "RES": {
+      "path": "docs/specs/knx-specifications/sources/03_05_01 Resources v01.10.01 AS.txt",
+      "sha256": "d02898d18e92096b2762542d578ba6103d13b4dd5044ebe244c655c303a70edd",
+      "authority": "normative_standard"
+    },
+    "CFG": {
+      "path": "docs/specs/knx-specifications/sources/03_05_03 Configuration Procedures v02.01.01 AS.txt",
+      "sha256": "f60cf55338f384c5552546bf928b10cd8b67febc63cc4f7f24a75a8434fac5ba",
+      "authority": "normative_standard"
+    }
+  },
+  "requirements": [
+    {
+      "id": "CAP-NEGATIVE-001",
+      "authority": "normative_response_semantics_with_conservative_local_inference",
+      "requirement": "A matched all-zero Description is a problem indication, not an exclusive absence proof; malformed/mismatched negatives remain protocol errors.",
+      "references": [
+        {
+          "source": "AL",
+          "section": "3.4.3.1",
+          "line": 3152,
+          "anchor": "If the remote application process has a problem, e.g., Interface Object or Property does not exist, then the",
+          "pdf_page": 56
+        },
+        {
+          "source": "RES",
+          "section": "4.3.7.2.1",
+          "line": 2069,
+          "anchor": "If the PID_MAX_APDU_LENGTH is not present in the Device Object, then the Management Client",
+          "pdf_page": 46
+        }
+      ],
+      "tests": [
+        "tests/simulation/test_capacity_property_detection.py::test_negative_description_has_unspecified_cause",
+        "tests/simulation/test_capacity_property_detection.py::test_malformed_or_mismatched_negative_is_protocol_error",
+        "tests/simulation/test_capacity_property_detection.py::test_negative_description_of_known_device_still_is_not_absence_proof"
+      ]
+    },
+    {
+      "id": "CAP-VALUE-001",
+      "authority": "normative_value_range_with_stricter_local_shape_validation",
+      "requirement": "Read PID56 only after a readable scalar PDT_UNSIGNED_INT Description; accept normal15..254; do not interpret escape or invalid values as standard fallback.",
+      "references": [
+        {
+          "source": "RES",
+          "section": "4.3.7",
+          "line": 2063,
+          "anchor": "The value of PID_MAX_APDU_LENGTH may be in the range between 15 and 254",
+          "pdf_page": 46
+        }
+      ],
+      "tests": [
+        "tests/simulation/test_capacity_property_detection.py::test_present_pid56_is_read_only_after_description_and_access_check",
+        "tests/simulation/test_capacity_property_detection.py::test_non_normal_pid56_values_are_not_standard_fallback",
+        "tests/simulation/test_capacity_property_detection.py::test_incorrect_pid56_shape_blocks_value_read"
+      ]
+    },
+    {
+      "id": "CAP-ERROR-001",
+      "authority": "derived_local_error_model",
+      "requirement": "Distinguish authorization checks, timeout, explicit disconnect, malformed response and generic rejection without retry or absent/default result. Description authorization-negative is not normative.",
+      "references": [
+        {
+          "source": "AL",
+          "section": "3.4.3.1",
+          "line": 3152,
+          "anchor": "If the remote application process has a problem, e.g., Interface Object or Property does not exist, then the",
+          "pdf_page": 56
+        },
+        {
+          "source": "AL",
+          "section": "3.4.3.1",
+          "line": 3155,
+          "anchor": "The service shall not be confirmed negative for authorization reasons",
+          "pdf_page": 56
+        },
+        {
+          "source": "RES",
+          "section": "4.3.7.2.1",
+          "line": 2069,
+          "anchor": "If the PID_MAX_APDU_LENGTH is not present in the Device Object, then the Management Client",
+          "pdf_page": 46
+        }
+      ],
+      "tests": [
+        "tests/simulation/test_capacity_property_detection.py::test_read_access_denied_preserves_present_property_and_skips_value_read",
+        "tests/simulation/test_capacity_property_detection.py::test_communication_and_protocol_failures_never_become_absent_or_standard_limit"
+      ]
+    },
+    {
+      "id": "CAP-CANCEL-001",
+      "authority": "local_async_implementation_rule",
+      "requirement": "Cancellation propagates instead of being converted into a property result. No KNX normativity claimed.",
+      "references": [],
+      "tests": [
+        "tests/simulation/test_capacity_property_detection.py::test_cancelled_probe_propagates_cancellation"
+      ]
+    }
+  ],
+  "research_findings": [
+    {
+      "subject": "Router Object PID58 forwarding capacity and Device Object PID56 fallback",
+      "reference": {
+        "source": "RES",
+        "section": "4.5.9",
+        "line": 4671,
+        "anchor": "In the Router Object, this Property shall contain the maximal APDU-length of the messages that it can",
+        "pdf_page": 100
+      },
+      "implementation_status": "Documented only; no router path probing implemented."
+    },
+    {
+      "subject": "cEMI Server Object PID69 concerns the interface own management, not arbitrary forwarding",
+      "reference": {
+        "source": "RES",
+        "section": "4.7.17.1",
+        "line": 5769,
+        "anchor": "This Management Server shall hold in PID_MAX_LOCAL_APDU_LENGTH the maximal length of the",
+        "pdf_page": 124
+      },
+      "implementation_status": "Documented; excluded from automatic remote path inference."
+    },
+    {
+      "subject": "Local, target, in-between routers; post-discovery fallback and bridge/repeater note",
+      "references": [
+        {
+          "source": "CFG",
+          "section": "2.6.2.3",
+          "line": 1474,
+          "anchor": "2.6.2.3 3rd step: in all in-between couplers",
+          "pdf_page": 33
+        },
+        {
+          "source": "CFG",
+          "section": "2.6.3",
+          "line": 1520,
+          "anchor": "Failure of management with APDU-length > 55 shall firstly fall back to management with",
+          "pdf_page": 33
+        },
+        {
+          "source": "CFG",
+          "section": "2.6.3 note",
+          "line": 1530,
+          "anchor": "NOTE Bridges and Repeaters are not considered by the procedure according clause 2.6.2.",
+          "pdf_page": 34
+        }
+      ],
+      "implementation_status": "Normative algorithm documented. Actual path acquisition and ambiguous-write recovery remain unimplemented."
+    }
+  ],
+  "validation": {
+    "test_file": "tests/simulation/test_capacity_property_detection.py",
+    "test_cases": 37,
+    "junit": "docs/specs/knx-specifications/evidence/knx-specification-audit/capacity-detection-full-tests.xml",
+    "whole_suite_passed": 899
+  },
+  "limitations": [
+    "Only independently configured in-memory device, no real bus access.",
+    "Target-only diagnostic is explicit and does not change existing rehearsal budgets.",
+    "No exclusive property-absence evidence is produced.",
+    "Original45 audit and protected seven-rule extension remain separate and unchanged."
+  ]
+}

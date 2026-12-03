@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n>Virtual test device · KNXplain</title>
+  <!-- Inline styles: the isolated virtual server serves only this page and virtual.js. -->
+  <style>
+    :root { color-scheme: light; font: 16px/1.5 Inter, system-ui, sans-serif; color: #1d2127; background: #f7f7f5; }
+    body { max-width: 960px; margin: 0 auto; padding: 24px; }
+    h1 { margin: 8px 0; font-size: 1.75rem; } h2 { margin: 0 0 8px; font-size: 1.15rem; }
+    main { display: grid; gap: 16px; }
+    section { padding: 16px; background: #fff; border: 1px solid #d9dbdf; border-radius: 8px; }
+    .badge { display: inline-block; padding: 2px 12px; font-weight: 700; color: #2447c2; background: #e8eefd; border: 1px solid #2447c2; border-radius: 999px; }
+    .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; border: 0; padding: 0; margin: 0; }
+    label { display: grid; gap: 4px; font-weight: 600; }
+    input, select, button { min-height: 44px; min-width: 44px; padding: 8px 12px; font: inherit; border: 1px solid #8a919c; border-radius: 8px; }
+    button { margin-top: 12px; font-weight: 600; color: #fff; background: #2447c2; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: default; }
+    :focus-visible { outline: 3px solid #0b1f6b; outline-offset: 2px; }
+    .skip-link { position: fixed; left: 12px; top: -80px; padding: 10px 16px; background: #fff; border: 2px solid #0b1f6b; border-radius: 8px; }
+    .skip-link:focus { top: 12px; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; }
+    table { width: 100%; border-collapse: collapse; } th, td { padding: 6px; text-align: left; border-bottom: 1px solid #d9dbdf; }
+    td code { overflow-wrap: anywhere; }
+    #status { min-height: 1.5em; padding: 8px 12px; border-left: 4px solid #2447c2; background: #fff; }
+    #status.error { color: #a32424; border-left-color: #a32424; font-weight: 600; }
+    #status.error::before { content: "Error: "; }
+    html[lang="de"] #status.error::before { content: "Fehler: "; } /* the language comes from /i18n.js (html lang) */
+  </style>
+</head>
+<body data-app="virtual">
+  <a class="skip-link" href="#main" data-i18n>Skip to content</a>
+  <header>
+    <span class="badge" data-i18n>Virtual test device · without KNX bus</span>
+    <h1 data-i18n>Virtual test device</h1>
+    <p data-i18n>This separate test area uses stored model bytes. It does not confirm the function of real devices.</p>
+  </header>
+  <p id="status" role="status" aria-live="polite"></p>
+  <main id="main" tabindex="-1">
+    <section aria-labelledby="read-title">
+      <h2 id="read-title" data-i18n>1 · Read the initial state</h2>
+      <p id="basis" data-i18n>No reading loaded yet.</p>
+      <button id="read" type="button" data-i18n>Read virtual device</button>
+      <button id="reset" type="button" data-i18n>Reset model to the start</button>
+    </section>
+    <section aria-labelledby="draft-title">
+      <h2 id="draft-title" data-i18n>2 · Draft and comparison</h2>
+      <form id="draft">
+        <fieldset id="fields" class="fields" disabled>
+          <legend data-i18n>Desired values</legend>
+          <label for="switch"><span data-i18n>Switch</span><select id="switch"><option value="0" data-i18n>Off</option><option value="1" data-i18n>On</option></select></label>
+          <label for="mode"><span data-i18n>Mode</span><select id="mode"><option value="0">0</option><option value="1">1</option><option value="2">2</option></select></label>
+          <label for="delay"><span data-i18n>Delay</span><input id="delay" type="number" min="-2" max="100" step="1" required></label>
+          <label for="link"><span data-i18n>Additional link for object 0</span><input id="link" placeholder="e.g. 1/1/2" data-i18n-placeholder autocomplete="off"></label>
+          <label for="download-mode"><span data-i18n>Download scope</span><select id="download-mode"><option value="full" data-i18n>Complete virtual restore</option><option value="par" data-i18n>Parameters only</option><option value="grp" data-i18n>Group links only</option><option value="par,grp" data-i18n>Parameters and group links</option></select></label>
+        </fieldset>
+        <button id="preview" type="submit" disabled data-i18n>Review changes</button>
+      </form>
+      <div id="comparison" hidden>
+        <p id="candidate"></p>
+        <table><caption data-i18n>Memory comparison</caption><thead><tr><th scope="col" data-i18n>Area</th><th scope="col" data-i18n>As read</th><th scope="col" data-i18n>Draft</th></tr></thead><tbody id="regions"></tbody></table>
+        <p id="changes"></p>
+        <button id="execute" type="button" disabled data-i18n>Write the reviewed draft virtually and read it back</button>
+      </div>
+    </section>
+    <section aria-labelledby="result-title">
+      <h2 id="result-title" data-i18n>3 · Fresh read-back</h2>
+      <p id="outcome" data-i18n>Nothing executed yet.</p>
+      <pre id="report"></pre>
+    </section>
+  </main>
+  <noscript><p>Please enable JavaScript to use the interactive test. The local JSON API is available separately.</p></noscript>
+  <script src="/i18n.js"></script>
+  <script src="/translate.js?v=20261130-i18n-13"></script>
+  <script type="module" src="/virtual.js?v=20261130-i18n-13"></script>
+</body>
+</html>

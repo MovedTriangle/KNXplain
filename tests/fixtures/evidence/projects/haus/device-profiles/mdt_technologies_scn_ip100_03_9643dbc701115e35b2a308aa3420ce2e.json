@@ -1,0 +1,171 @@
+{
+  "format": "knxplain-device-profile",
+  "version": 2,
+  "device_id": "9643dbc701115e35b2a308aa3420ce2e",
+  "profile_name": "mdt_technologies_scn_ip100_03_9643dbc701115e35b2a308aa3420ce2e",
+  "device": {
+    "manufacturer_name": "MDT technologies",
+    "hardware_name": "SCN-IP100.03 Email for IP Router with Secure",
+    "order_number": "SCN-IP100.03",
+    "application": "M-0083_A-0137-20-7EB2",
+    "table_capacity": {
+      "address_max": 255,
+      "association_max": 255
+    }
+  },
+  "objects": {
+    "O-1_R-142": {
+      "number": 1,
+      "text": "Operation",
+      "function_text": "Send status",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 11
+        }
+      ],
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-2_R-31": {
+      "number": 2,
+      "text": "Time",
+      "function_text": "Send current time",
+      "dpts": [
+        {
+          "main": 10,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-3_R-47": {
+      "number": 3,
+      "text": "Date",
+      "function_text": "Send current date",
+      "dpts": [
+        {
+          "main": 11,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-4_R-32": {
+      "number": 4,
+      "text": "Date / Time",
+      "function_text": "Send current date and time",
+      "dpts": [
+        {
+          "main": 19,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-51_R-80": {
+      "number": 51,
+      "text": "Email buffer",
+      "function_text": "Overflow",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 5
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-52_R-81": {
+      "number": 52,
+      "text": "Email",
+      "function_text": "Error code",
+      "dpts": [
+        {
+          "main": 5,
+          "sub": 5
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-53_R-3": {
+      "number": 53,
+      "text": "NTP Time Server",
+      "function_text": "Error",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 5
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-54_R-59": {
+      "number": 54,
+      "text": "Web interface",
+      "function_text": "Lock status",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 3
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    }
+  },
+  "checksum": "dcfaccecea4ba8937f03bebbd6834176a47ee733bb03ba131191f5fd82853406"
+}

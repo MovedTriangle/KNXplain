@@ -1,0 +1,49 @@
+{
+  "format": "knxplain-downloader-case-matrix",
+  "version": 1,
+  "expectation_source": "Product XML and stable captures; byte counts are regression expectations, not ETS runtime results",
+  "ets_runtime_comparison": "open",
+  "hardware_execution": "not_performed",
+  "cases": [
+    {
+      "manufacturer": "MDT", "fixture": "1.1.1", "mask": "0x0705",
+      "application": "M-0083_A-0015-32-D356",
+      "parameters": {"M-0083_A-0015-32-D356_P-5000_R-2": "2"},
+      "absolute_ranges": [[16384, 513], [16897, 511], [17408, 428], [17836, 592]],
+      "relative_extents": [], "load_order": [1, 2, 3], "completion_order": [1, 2, 3],
+      "payload_bytes": 2044, "change_blocker": null
+    },
+    {
+      "manufacturer": "Gira", "fixture": "1.1.4", "mask": "0x0705",
+      "application": "M-0008_A-20CD-11-777D-O000A",
+      "parameters": {"M-0008_A-20CD-11-777D-O000A_P-4_R-4": "2"},
+      "absolute_ranges": [[16384, 27], [16411, 995], [17407, 875], [18282, 1091], [19373, 2], [19375, 134]],
+      "relative_extents": [], "load_order": [1, 2, 3], "completion_order": [1, 2, 3],
+      "payload_bytes": 3124, "change_blocker": null
+    },
+    {
+      "manufacturer": "Schneider", "fixture": "1.1.7", "mask": "0x07B0",
+      "application": "M-0064_A-1841-10-47E1",
+      "parameters": {"M-0064_A-1841-10-47E1_P-3_R-3": "1"},
+      "absolute_ranges": [], "relative_extents": [[1, 16], [2, 30], [3, 42], [4, 207]],
+      "load_order": [5, 4, 3, 1, 2], "completion_order": [5, 4, 3, 2, 1],
+      "payload_bytes": 295, "change_blocker": null
+    },
+    {
+      "manufacturer": "Busch-Jaeger", "fixture": "1.1.11", "mask": "0x07B0",
+      "application": "M-0007_A-3120-32-F64D",
+      "parameters": {"M-0007_A-3120-32-F64D_UP-5_R-5": "1"},
+      "absolute_ranges": [], "relative_extents": [[1, 8], [2, 18], [3, 82], [4, 265]],
+      "load_order": [5, 4, 3, 1, 2], "completion_order": [5, 4, 3, 2, 1],
+      "payload_bytes": 373, "change_blocker": "dieser Parameter ist in der gewählten Konfiguration nicht bearbeitbar"
+    },
+    {
+      "manufacturer": "Enertex", "fixture": "1.1.19", "mask": "0x07B0",
+      "application": "M-00A6_A-0026-10-39D6",
+      "parameters": {"M-00A6_A-0026-10-39D6_P-2_R-2": "0"},
+      "absolute_ranges": [], "relative_extents": [[1, 10], [2, 18], [3, 634], [4, 8178]],
+      "load_order": [5, 4, 3, 1, 2], "completion_order": [5, 4, 3, 2, 1],
+      "payload_bytes": 8840, "change_blocker": null
+    }
+  ]
+}

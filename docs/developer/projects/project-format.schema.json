@@ -1,0 +1,894 @@
+{
+  "$defs": {
+    "AddressArea": {
+      "additionalProperties": false,
+      "properties": {
+        "space_id": {
+          "title": "Space Id",
+          "type": "string"
+        },
+        "middle": {
+          "maximum": 6,
+          "minimum": 0,
+          "title": "Middle",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "space_id",
+        "middle"
+      ],
+      "title": "AddressArea",
+      "type": "object"
+    },
+    "AddressingConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "scheme": {
+          "const": "trade-area-function",
+          "default": "trade-area-function",
+          "title": "Scheme",
+          "type": "string"
+        },
+        "version": {
+          "const": 1,
+          "default": 1,
+          "title": "Version",
+          "type": "integer"
+        },
+        "areas": {
+          "additionalProperties": {
+            "$ref": "#/$defs/AddressArea"
+          },
+          "title": "Areas",
+          "type": "object"
+        }
+      },
+      "title": "AddressingConfig",
+      "type": "object"
+    },
+    "Application": {
+      "additionalProperties": false,
+      "properties": {
+        "room_id": {
+          "minLength": 1,
+          "title": "Room Id",
+          "type": "string"
+        },
+        "template_function_id": {
+          "pattern": "^[0-9a-f]{32}$",
+          "title": "Template Function Id",
+          "type": "string"
+        },
+        "overrides": {
+          "items": {
+            "enum": [
+              "name",
+              "room",
+              "dpts",
+              "addresses"
+            ],
+            "type": "string"
+          },
+          "title": "Overrides",
+          "type": "array"
+        }
+      },
+      "required": [
+        "room_id",
+        "template_function_id"
+      ],
+      "title": "Application",
+      "type": "object"
+    },
+    "Device": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "address": {
+          "title": "Address",
+          "type": "string"
+        },
+        "profile_name": {
+          "title": "Profile Name",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "work_excluded": {
+          "default": false,
+          "title": "Work Excluded",
+          "type": "boolean"
+        },
+        "address_changes": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Address Changes",
+          "type": "array"
+        },
+        "extensions": {
+          "additionalProperties": true,
+          "title": "Extensions",
+          "type": "object"
+        },
+        "links": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Links",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "address",
+        "profile_name",
+        "name"
+      ],
+      "title": "Device",
+      "type": "object"
+    },
+    "Dpt": {
+      "additionalProperties": false,
+      "properties": {
+        "main": {
+          "minimum": 0,
+          "title": "Main",
+          "type": "integer"
+        },
+        "sub": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sub"
+        }
+      },
+      "required": [
+        "main"
+      ],
+      "title": "Dpt",
+      "type": "object"
+    },
+    "Expectation": {
+      "additionalProperties": false,
+      "properties": {
+        "object_id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Object Id",
+          "type": "string"
+        },
+        "value": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "object_id",
+        "value"
+      ],
+      "title": "Expectation",
+      "type": "object"
+    },
+    "FunctionEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[0-9a-f]{32}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "dpt": {
+          "title": "Dpt",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "dpt"
+      ],
+      "title": "FunctionEntry",
+      "type": "object"
+    },
+    "FunctionGroup": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[0-9a-f]{32}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "main_group": {
+          "maximum": 31,
+          "minimum": 0,
+          "title": "Main Group",
+          "type": "integer"
+        },
+        "entries": {
+          "items": {
+            "$ref": "#/$defs/FunctionEntry"
+          },
+          "title": "Entries",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "main_group"
+      ],
+      "title": "FunctionGroup",
+      "type": "object"
+    },
+    "FunctionUnit": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[0-9a-f]{32}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "template_id": {
+          "title": "Template Id",
+          "type": "string"
+        },
+        "template_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Template Version",
+          "type": "integer"
+        },
+        "trade": {
+          "maximum": 31,
+          "minimum": 0,
+          "title": "Trade",
+          "type": "integer"
+        },
+        "room_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Room Id"
+        },
+        "area_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Area Id"
+        },
+        "scope": {
+          "default": "area",
+          "enum": [
+            "area",
+            "central"
+          ],
+          "title": "Scope",
+          "type": "string"
+        },
+        "origin": {
+          "default": "planned",
+          "enum": [
+            "planned",
+            "adopted"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "base": {
+          "anyOf": [
+            {
+              "maximum": 240,
+              "minimum": 10,
+              "multipleOf": 10,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Base"
+        },
+        "size": {
+          "anyOf": [
+            {
+              "minimum": 10,
+              "multipleOf": 10,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Size"
+        },
+        "roles": {
+          "additionalProperties": {
+            "$ref": "#/$defs/RoleBinding"
+          },
+          "title": "Roles",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "template_id",
+        "trade",
+        "room_id",
+        "area_id",
+        "roles"
+      ],
+      "title": "FunctionUnit",
+      "type": "object"
+    },
+    "GroupAddress": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "dpt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Dpt"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "secure": {
+          "default": false,
+          "title": "Secure",
+          "type": "boolean"
+        },
+        "reservation_override": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reservation Override"
+        },
+        "extensions": {
+          "additionalProperties": true,
+          "title": "Extensions",
+          "type": "object"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "GroupAddress",
+      "type": "object"
+    },
+    "HistoryEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "title": "At",
+          "type": "string"
+        },
+        "action": {
+          "title": "Action",
+          "type": "string"
+        },
+        "detail": {
+          "title": "Detail",
+          "type": "string"
+        }
+      },
+      "required": [
+        "at",
+        "action",
+        "detail"
+      ],
+      "title": "HistoryEntry",
+      "type": "object"
+    },
+    "LogicCase": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[0-9a-f]{32}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "stimulus": {
+          "$ref": "#/$defs/Stimulus"
+        },
+        "expect": {
+          "items": {
+            "$ref": "#/$defs/Expectation"
+          },
+          "maxItems": 50,
+          "minItems": 1,
+          "title": "Expect",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "stimulus",
+        "expect"
+      ],
+      "title": "LogicCase",
+      "type": "object"
+    },
+    "Metadata": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "created": {
+          "title": "Created",
+          "type": "string"
+        },
+        "modified": {
+          "title": "Modified",
+          "type": "string"
+        },
+        "sources": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Sources",
+          "type": "array"
+        },
+        "history": {
+          "items": {
+            "$ref": "#/$defs/HistoryEntry"
+          },
+          "title": "History",
+          "type": "array"
+        },
+        "settings": {
+          "additionalProperties": true,
+          "title": "Settings",
+          "type": "object"
+        },
+        "extensions": {
+          "additionalProperties": true,
+          "title": "Extensions",
+          "type": "object"
+        }
+      },
+      "required": [
+        "name",
+        "created",
+        "modified",
+        "sources",
+        "history"
+      ],
+      "title": "Metadata",
+      "type": "object"
+    },
+    "Range": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "children": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Range"
+          },
+          "title": "Children",
+          "type": "object"
+        },
+        "extensions": {
+          "additionalProperties": true,
+          "title": "Extensions",
+          "type": "object"
+        }
+      },
+      "required": [
+        "name",
+        "children"
+      ],
+      "title": "Range",
+      "type": "object"
+    },
+    "RoleBinding": {
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "title": "Address",
+          "type": "string"
+        },
+        "objects": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Objects",
+          "type": "array"
+        },
+        "dpt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dpt"
+        },
+        "custom_address": {
+          "default": false,
+          "title": "Custom Address",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "address",
+        "objects"
+      ],
+      "title": "RoleBinding",
+      "type": "object"
+    },
+    "RoomTemplate": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[0-9a-f]{32}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "version": {
+          "minimum": 1,
+          "title": "Version",
+          "type": "integer"
+        },
+        "functions": {
+          "items": {
+            "$ref": "#/$defs/TemplateFunction"
+          },
+          "maxItems": 30,
+          "title": "Functions",
+          "type": "array"
+        },
+        "retired": {
+          "items": {
+            "$ref": "#/$defs/TemplateFunction"
+          },
+          "title": "Retired",
+          "type": "array"
+        },
+        "applications": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Application"
+          },
+          "title": "Applications",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "version"
+      ],
+      "title": "RoomTemplate",
+      "type": "object"
+    },
+    "Space": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "type": {
+          "title": "Type",
+          "type": "string"
+        },
+        "devices": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Devices",
+          "type": "array"
+        },
+        "children": {
+          "items": {
+            "$ref": "#/$defs/Space"
+          },
+          "title": "Children",
+          "type": "array"
+        },
+        "extensions": {
+          "additionalProperties": true,
+          "title": "Extensions",
+          "type": "object"
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "devices",
+        "children"
+      ],
+      "title": "Space",
+      "type": "object"
+    },
+    "Stimulus": {
+      "additionalProperties": false,
+      "properties": {
+        "sender_object_id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Sender Object Id",
+          "type": "string"
+        },
+        "value": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sender_object_id",
+        "value"
+      ],
+      "title": "Stimulus",
+      "type": "object"
+    },
+    "TemplateFunction": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[0-9a-f]{32}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "template_id": {
+          "title": "Template Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "trade": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Trade"
+        },
+        "dpts": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Dpts",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "template_id",
+        "name"
+      ],
+      "title": "TemplateFunction",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "title": "Format",
+      "type": "string",
+      "const": "knxplain-project"
+    },
+    "schema_version": {
+      "title": "Schema Version",
+      "type": "integer",
+      "const": 6
+    },
+    "metadata": {
+      "$ref": "#/$defs/Metadata"
+    },
+    "info": {
+      "additionalProperties": true,
+      "title": "Info",
+      "type": "object"
+    },
+    "devices": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Device"
+      },
+      "title": "Devices",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[0-9a-f]{32}$"
+      }
+    },
+    "group_addresses": {
+      "additionalProperties": {
+        "$ref": "#/$defs/GroupAddress"
+      },
+      "title": "Group Addresses",
+      "type": "object"
+    },
+    "spaces": {
+      "items": {
+        "$ref": "#/$defs/Space"
+      },
+      "title": "Spaces",
+      "type": "array"
+    },
+    "ranges": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Range"
+      },
+      "title": "Ranges",
+      "type": "object"
+    },
+    "addressing": {
+      "$ref": "#/$defs/AddressingConfig"
+    },
+    "function_units": {
+      "additionalProperties": {
+        "$ref": "#/$defs/FunctionUnit"
+      },
+      "title": "Function Units",
+      "type": "object"
+    },
+    "function_groups": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "$ref": "#/$defs/FunctionGroup"
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Function Groups"
+    },
+    "room_templates": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "$ref": "#/$defs/RoomTemplate"
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Room Templates"
+    },
+    "test_cases": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "$ref": "#/$defs/LogicCase"
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Test Cases"
+    },
+    "extensions": {
+      "additionalProperties": true,
+      "title": "Extensions",
+      "type": "object"
+    }
+  },
+  "required": [
+    "format",
+    "schema_version",
+    "metadata",
+    "info",
+    "devices",
+    "group_addresses",
+    "spaces",
+    "ranges"
+  ],
+  "title": "ProjectDocument",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

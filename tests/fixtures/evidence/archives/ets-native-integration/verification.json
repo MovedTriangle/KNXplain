@@ -1,0 +1,78 @@
+{
+  "date": "2026-11-09",
+  "tests": {
+    "tests": 1525,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "duration_seconds": 287.276,
+  "junit": "full-tests-final.xml",
+  "junit_sha256": "d47d616518e3a34ca58d09c4e4c7f3a94b700789a7da5072d8fcfb489c49c849",
+  "warning": "Existing Starlette/httpx TestClient deprecation",
+  "source_audit_valid": true,
+  "registered_requirements": 45,
+  "registered_test_cases": 57,
+  "status_counts": {
+    "verified_local": 41,
+    "blocked": 4
+  },
+  "manifest_sha256": "915e50179fefe35747fa5c4c5360596b8da5727d1c730dc0070660137b634c16",
+  "protected_files_modified": false,
+  "native_archive_hashes_unchanged": {
+    "1.1.1.zip": "6726b67fa6df4c7225653ffac203b44fe7bbbca651b36d697f2a47f1beb7c195",
+    "1.1.11.zip": "5852816db489ceaf74cf6dc74a07222588c8bab2122c093560d79389a6698b9e",
+    "1.1.14.zip": "02920fcb0b69d321daf36b6c7fdbc317943256b87a58fbda2cab3bca1ac13d4b",
+    "1.1.19.zip": "a8b6d6f95d4b1386818568294cd153e56ad2833fc8e52fd2e69755bf2ef80fe7",
+    "1.1.4.zip": "593d9ecfeee127e0eb37e6c04db60862f9aef5d06eb1851d7fd28958194be27b",
+    "1.1.7.zip": "89f4b08300ca31ece7bca6d5ba225b4e481ccbe8ab09f9f4b37cbcd3c265742e"
+  },
+  "full_local_success": [
+    "1.1.1",
+    "1.1.7",
+    "1.1.11",
+    "1.1.14",
+    "1.1.19"
+  ],
+  "full_local_blocked": {
+    "1.1.4": [
+      {
+        "code": "absolute_transfer_source_missing",
+        "index": 16,
+        "address": 19373,
+        "size": 2
+      },
+      {
+        "code": "native_background_parameter_context_unresolved",
+        "index": 16,
+        "address": 19373,
+        "size": 2
+      }
+    ]
+  },
+  "source_cil_checks": 47,
+  "implementation_test_sha256": {
+    "src/knxplain/native_system_b.py": "b6bec00ab9a4415d6f53518a6f1799cc995d181b4f024f93ce8f726205de260f",
+    "src/knxplain/download_absolute.py": "77b2f07bad53f5c3eb832d8744f85ab37f46734c074c95f21240fded5dc9f70c",
+    "src/knxplain/m112_simulation.py": "e6d75b73e6decd4c243f9816cfd019e57b2a42757d9104ee0dd5cde8e47b5439",
+    "src/knxplain/download_runtime.py": "a90c88a763d717fc532f0456f714aeecef8b68c1b34b0d099a56c4b26f0d939c",
+    "scripts/rehearse_native_archives.py": "edee8d7ff578751ceb39830e3aab23176c3a596c2467ff12efe45be0c96f643c",
+    "tests/test_native_system_b.py": "051e17037ccd75ba3163e40a914ca8f248e47367165c8f02c0c2a539ac7225fd",
+    "tests/test_native_ets_preparation.py": "c6f3f3d81c7d549901bc16ea084d27e62cf2fbbe608aaa17d5b9ef20774a4864"
+  },
+  "execution_core": "existing DownloadWorkflow; no alternate executor or old-behavior fallback",
+  "production_gateway_accessed": false,
+  "real_device_writes": false,
+  "real_device_restarts": false,
+  "servers_unchanged": [
+    {
+      "pid": 98398,
+      "port": 8473
+    },
+    {
+      "pid": 70828,
+      "port": 8474
+    }
+  ],
+  "knowledge": "Project-local integration report and handoff; no confirmed KaGe project mapping, no global fallback write-back"
+}

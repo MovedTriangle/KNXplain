@@ -1,0 +1,33 @@
+{
+  "format": "knxplain-device-profile",
+  "version": 2,
+  "device_id": "2917dbd20f7b5633ba519ca8077600e1",
+  "profile_name": "beispiel_a1_2917dbd20f7b5633ba519ca8077600e1",
+  "device": {
+    "manufacturer_name": "Beispiel",
+    "hardware_name": "Schaltaktor",
+    "order_number": "A1"
+  },
+  "objects": {
+    "switch": {
+      "number": 0,
+      "text": "Kanal A",
+      "function_text": "Schalten",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    }
+  },
+  "checksum": "08652463ff11fcac2a19c1bdaec1aed5894e050f1287a07eec0c1e0e6ac8048a"
+}

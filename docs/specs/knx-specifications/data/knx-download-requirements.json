@@ -1,0 +1,1034 @@
+{
+  "format": "knxplain-source-requirements",
+  "version": 1,
+  "scope": "Schneider 1.1.7, 07B0, unchanged full-restore candidate; offline compiler, APCI codec and simulator; since 2026-11-15 also group object table flags, priorities and size codes of all supported masks. This is a bounded requirement set, not an exhaustive review of every KNX/ETS chapter.",
+  "whole_corpus_review_complete": false,
+  "all_applicable_rules_verified": false,
+  "sources": {
+    "MP": {
+      "path": "docs/specs/knx-specifications/sources/03_05_02 Management Procedures v02.01.02 AS.txt",
+      "sha256": "6df9a1e61a77089eef671ae9c0d0872ceaa83dd5f526f222875671e075fb96ec",
+      "kind": "normative_standard",
+      "review_extent": "only the requirement locations listed below; no whole-document completeness claim",
+      "pdf": {
+        "path": "docs/specs/knx-specifications/sources/03_05_02 Management Procedures v02.01.02 AS.pdf",
+        "sha256": "a59e8ad58a4a0a0b0b755d5be255fbf03268afc1dbf684792da035a168ff92fe"
+      }
+    },
+    "RES": {
+      "path": "docs/specs/knx-specifications/sources/03_05_01 Resources v01.10.01 AS.txt",
+      "sha256": "d02898d18e92096b2762542d578ba6103d13b4dd5044ebe244c655c303a70edd",
+      "kind": "normative_standard",
+      "review_extent": "only the requirement locations listed below; no whole-document completeness claim",
+      "pdf": {
+        "path": "docs/specs/knx-specifications/sources/03_05_01 Resources v01.10.01 AS.pdf",
+        "sha256": "1142650dd3f9a820a47a4c710b9de829b00f145d62091423b1f69349ef138fe7"
+      }
+    },
+    "CFG": {
+      "path": "docs/specs/knx-specifications/sources/03_05_03 Configuration Procedures v02.01.01 AS.txt",
+      "sha256": "f60cf55338f384c5552546bf928b10cd8b67febc63cc4f7f24a75a8434fac5ba",
+      "kind": "normative_standard",
+      "review_extent": "only the requirement locations listed below; no whole-document completeness claim",
+      "pdf": {
+        "path": "docs/specs/knx-specifications/sources/03_05_03 Configuration Procedures v02.01.01 AS.pdf",
+        "sha256": "aad2ecbc1341f1fb249a33025cd91c24bf32b62ba646126ec8c82740673fd7e0"
+      }
+    },
+    "AL": {
+      "path": "docs/specs/knx-specifications/sources/03_03_07 Application Layer v02.01.01 AS.txt",
+      "sha256": "3bbef860f1058b0fc069bf58b0f907e6f4bc1916e8ba53b7461421bc21ed8d9a",
+      "kind": "normative_standard",
+      "review_extent": "only the requirement locations listed below; no whole-document completeness claim",
+      "pdf": {
+        "path": "docs/specs/knx-specifications/sources/03_03_07 Application Layer v02.01.01 AS.pdf",
+        "sha256": "34047bffc9d1ebc13778da6bf3b0b3f15e71625fa64940f7856d535b50c3fa5d"
+      }
+    },
+    "ID": {
+      "path": "docs/specs/knx-specifications/sources/03_07_03 Standardized Identifier Tables v01.04.01 AS.txt",
+      "sha256": "8c06d66d8a5a16733a171038df74d18e5790bc98a113dba90fc88cb15137f842",
+      "kind": "normative_standard",
+      "review_extent": "only the requirement locations listed below; no whole-document completeness claim",
+      "pdf": {
+        "path": "docs/specs/knx-specifications/sources/03_07_03 Standardized Identifier Tables v01.04.01 AS.pdf",
+        "sha256": "b77823a7399c59d3aca8a5d145460458c9a6ea173562d42168cc85f3194f900d"
+      }
+    },
+    "TSSG": {
+      "path": "docs/specs/knx-specifications/sources/08_TSSG System Conformance Testing - Load State Machines Tests v01.02.01 AS.txt",
+      "sha256": "01100f3d945dcc9d5b94b828147c9abeafffac7d8f9f33baf00b6b690efa8f95",
+      "kind": "normative_standard",
+      "review_extent": "only the requirement locations listed below; no whole-document completeness claim",
+      "pdf": {
+        "path": "docs/specs/knx-specifications/sources/08_TSSG System Conformance Testing - Load State Machines Tests v01.02.01 AS.pdf",
+        "sha256": "95600338828dc980cf69b27e2c89fad491b2d0a7fbdb24442f53540e01e03f3e"
+      }
+    },
+    "SDK": {
+      "path": "docs/specs/knx-specifications/sources/ets6-sdk-6.4.0/Knx.Ets.Sdk.xml",
+      "sha256": "7c2a970d768aa168460fcd859de2e5fc786da83c91a50fad4493c66606cec239",
+      "kind": "sdk_documentation",
+      "review_extent": "only the requirement locations listed below; no whole-document completeness claim"
+    }
+  },
+  "inventory": [
+    {
+      "path": "docs/specs/knx-specifications/sources/02_03_01 Load Controls v01.00.02.pdf",
+      "sha256": "55e630a170c64ed1945c88b209d1ace22755568235ebe5438654d7489d99237e",
+      "disposition": "not exhaustively reviewed; relevance recorded in audit narrative"
+    },
+    {
+      "path": "docs/specs/knx-specifications/sources/02_04_01 Manufacturer Tool v01.00.01.pdf",
+      "sha256": "f3009ddf95ab7896a232842267ea46dceccb1e463be579009a917655fe3c0efa",
+      "disposition": "not exhaustively reviewed; relevance recorded in audit narrative"
+    },
+    {
+      "path": "docs/specs/knx-specifications/sources/03_01_01 Architecture v03.00.02 AS.pdf",
+      "sha256": "eb72fb234c537d1fada2c9630db6cbeb00d9435842a0dbb3869869a0d3b53896",
+      "disposition": "not exhaustively reviewed; relevance recorded in audit narrative"
+    },
+    {
+      "path": "docs/specs/knx-specifications/sources/03_01_02 Glossary v01.05.03 AS.pdf",
+      "sha256": "375f0d9f9283cee87f06a3dc89b71a516f01b46c51534f345d56610890dad3cc",
+      "disposition": "not exhaustively reviewed; relevance recorded in audit narrative"
+    },
+    {
+      "path": "docs/specs/knx-specifications/sources/03_03_07 Application Layer v02.01.01 AS.pdf",
+      "sha256": "34047bffc9d1ebc13778da6bf3b0b3f15e71625fa64940f7856d535b50c3fa5d",
+      "disposition": "selected sections traced"
+    },
+    {
+      "path": "docs/specs/knx-specifications/sources/03_05 Management v01.01.01 AS.pdf",
+      "sha256": "af4c52111ab512d6e766213a3a295b0909987c26948c76ce1293fd5c227b848e",
+      "disposition": "not exhaustively reviewed; relevance recorded in audit narrative"
+    },
+    {
+      "path": "docs/specs/knx-specifications/sources/03_05_01 Resources v01.10.01 AS.pdf",
+      "sha256": "1142650dd3f9a820a47a4c710b9de829b00f145d62091423b1f69349ef138fe7",
+      "disposition": "selected sections traced"
+    },
+    {
+      "path": "docs/specs/knx-specifications/sources/03_05_02 Management Procedures v02.01.02 AS.pdf",
+      "sha256": "a59e8ad58a4a0a0b0b755d5be255fbf03268afc1dbf684792da035a168ff92fe",
+      "disposition": "selected sections traced"
+    },
+    {
+      "path": "docs/specs/knx-specifications/sources/03_05_03 Configuration Procedures v02.01.01 AS.pdf",
+      "sha256": "aad2ecbc1341f1fb249a33025cd91c24bf32b62ba646126ec8c82740673fd7e0",
+      "disposition": "selected sections traced"
+    },
+    {
+      "path": "docs/specs/knx-specifications/sources/03_07_03 Standardized Identifier Tables v01.04.01 AS.pdf",
+      "sha256": "b77823a7399c59d3aca8a5d145460458c9a6ea173562d42168cc85f3194f900d",
+      "disposition": "selected sections traced"
+    },
+    {
+      "path": "docs/specs/knx-specifications/sources/03_08_03 Management v01.07.03 AS.pdf",
+      "sha256": "50615e705bc2c4156f68e2093941436e72b176574dc4663055e25459456ac2ed",
+      "disposition": "not exhaustively reviewed; relevance recorded in audit narrative"
+    },
+    {
+      "path": "docs/specs/knx-specifications/sources/03_08_10 XML Data Encoding v01.01.01 AS.pdf",
+      "sha256": "8587bac20f638fdbe48721d19703f953089288fd2267229a0c0c1d5c489536dd",
+      "disposition": "not exhaustively reviewed; relevance recorded in audit narrative"
+    },
+    {
+      "path": "docs/specs/knx-specifications/sources/06 Profiles v02.01.01.pdf",
+      "sha256": "39d1258c1d9177178ad6e7f597adef8c9e0696c112ade54ad27d604adf1d8d14",
+      "disposition": "not exhaustively reviewed; relevance recorded in audit narrative"
+    },
+    {
+      "path": "docs/specs/knx-specifications/sources/06_01_33 mask 2705h v01.01.02.pdf",
+      "sha256": "31f3e9fe1d85c93f0dbaee1a143ad0bc1876dd36d5bea81b76f0fc79b70fb8ae",
+      "disposition": "not exhaustively reviewed; relevance recorded in audit narrative"
+    },
+    {
+      "path": "docs/specs/knx-specifications/sources/06_01_35 mask 27B0h v01.01.02.pdf",
+      "sha256": "d71ba4e6415ecbfe67359650ba0276ccf3150787cd966e13ea2b2b428c7bd841",
+      "disposition": "not exhaustively reviewed; relevance recorded in audit narrative"
+    },
+    {
+      "path": "docs/specs/knx-specifications/sources/08_TSSG System Conformance Testing - Load State Machines Tests v01.02.01 AS.pdf",
+      "sha256": "95600338828dc980cf69b27e2c89fad491b2d0a7fbdb24442f53540e01e03f3e",
+      "disposition": "selected sections traced"
+    },
+    {
+      "path": "docs/specs/knx-specifications/sources/09_04_01 Basic and System Components - BCUs v01.02.01 AS.pdf",
+      "sha256": "f38d12975a5fab0d4dbf313492609ce13c43dff9aa8af0de5f20e0e80dd57269",
+      "disposition": "not exhaustively reviewed; relevance recorded in audit narrative"
+    },
+    {
+      "path": "docs/specs/knx-specifications/sources/09_04_02 Basic and System Components - BIMs v01.01.01 AS.pdf",
+      "sha256": "08af52b775013d5ada0cb4a0f3583b97d742431360958ca46048c59fcbc25f8e",
+      "disposition": "not exhaustively reviewed; relevance recorded in audit narrative"
+    },
+    {
+      "path": "docs/specs/knx-specifications/sources/Project Scheme20 v01.00.00.pdf",
+      "sha256": "0cae24dbe795633c6d77acac189f211936011f76e8b6371888642fee1a1f73ec",
+      "disposition": "not exhaustively reviewed; relevance recorded in audit narrative"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "LSM-UNLOAD-001",
+      "requirement": "Unload consists of event 04h plus nine zero octets.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "MP",
+        "section": "3.31.3.1",
+        "anchor": "3.31.3.1 LoadEvent: Unload",
+        "line": 7591,
+        "pdf_page": 138
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/downloads/plan.py",
+      "test": "tests/specification/test_requirements.py::test_lsm_unload_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "LSM-START-001",
+      "requirement": "Start Loading consists of event 01h plus nine zero octets.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "MP",
+        "section": "3.31.3.2",
+        "anchor": "3.31.3.2 LoadEvent: Start Loading",
+        "line": 7603,
+        "pdf_page": 139
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/downloads/plan.py",
+      "test": "tests/specification/test_requirements.py::test_lsm_start_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "LSM-COMPLETE-001",
+      "requirement": "LoadCompleted consists of event 02h plus nine zero octets.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "MP",
+        "section": "3.31.3.3",
+        "anchor": "3.31.3.3 LoadEvent: LoadCompleted",
+        "line": 7611,
+        "pdf_page": 139
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/downloads/plan.py",
+      "test": "tests/specification/test_requirements.py::test_lsm_complete_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "LSM-CONTROL-001",
+      "requirement": "PDT_CONTROL has one read octet and ten write octets.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "ID",
+        "section": "4.1 Table 6",
+        "anchor": "00h PDT_CONTROL Usage dependent.",
+        "line": 682,
+        "pdf_page": 18
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/downloads/runtime.py",
+      "test": "tests/specification/test_requirements.py::test_lsm_control_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "LSM-REPLY-001",
+      "requirement": "The load-event property response contains a single current state octet.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "MP",
+        "section": "3.31.3.5",
+        "anchor": "3.31.3.5 Load State",
+        "line": 7737,
+        "pdf_page": 142
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/transport/apdu.py",
+      "test": "tests/specification/test_requirements.py::test_lsm_reply_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "LSM-TIME-001",
+      "requirement": "The client waits at least 30 seconds before declaring an expected transition failed.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "RES",
+        "section": "4.23.2.1",
+        "anchor": "The transitions between the states shall be less than 30 seconds.",
+        "line": 13868,
+        "pdf_page": 293
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/downloads/runtime.py",
+      "test": "tests/specification/test_requirements.py::test_lsm_time_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "LSM-TIME-002",
+      "requirement": "A local poll budget must not shorten the normative transition-failure deadline.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "RES",
+        "section": "4.23.2.1",
+        "anchor": "This time shall be the minimum delay",
+        "line": 13868,
+        "pdf_page": 293
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/simulation/download.py",
+      "test": "tests/specification/test_requirements.py::test_lsm_time_002",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "LSM-STATES-001",
+      "requirement": "An Unload may expose intermediate state Unloading=4 before Unloaded=0.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "RES",
+        "section": "4.23.2.3.1",
+        "anchor": "Unloading 4",
+        "line": 13900,
+        "pdf_page": 294
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/simulation/download.py",
+      "test": "tests/specification/test_requirements.py::test_lsm_states_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "LSM-STATES-002",
+      "requirement": "LoadCompleted may expose LoadCompleting=5 before Loaded=1.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "RES",
+        "section": "4.23.2.3.1",
+        "anchor": "LoadCompleting 5",
+        "line": 13901,
+        "pdf_page": 294
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/simulation/download.py",
+      "test": "tests/specification/test_requirements.py::test_lsm_states_002",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "LSM-ERROR-001",
+      "requirement": "Error=3 is terminal for the attempted client transition, not success.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "RES",
+        "section": "4.23.2.3.1",
+        "anchor": "Error 3",
+        "line": 13899,
+        "pdf_page": 294
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/simulation/download.py",
+      "test": "tests/specification/test_requirements.py::test_lsm_error_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "ALLOC-ENCODING-001",
+      "requirement": "Data Relative Allocation is subtype 0Bh, 32-bit size, mode, fill, two reserved zero octets; mode bits1..7 zero.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "MP",
+        "section": "3.31.3.4",
+        "anchor": "Load Event Data Relative Allocation",
+        "line": 7717,
+        "pdf_page": 141
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/downloads/plan.py",
+      "test": "tests/specification/test_requirements.py::test_alloc_encoding_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "ALLOC-PRESERVE-001",
+      "requirement": "Mode0 preserves existing physical memory; fill is used only with mode bit0 set.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "MP",
+        "section": "3.31.3.4",
+        "anchor": "keep the existing memory contents",
+        "line": 7729,
+        "pdf_page": 142
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/simulation/download.py",
+      "test": "tests/specification/test_requirements.py::test_alloc_preserve_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "ALLOC-FILL-001",
+      "requirement": "Mode1 fills the allocated region with the supplied fill octet.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "MP",
+        "section": "3.31.3.4",
+        "anchor": "specified in the field fill.",
+        "line": 7731,
+        "pdf_page": 142
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/simulation/download.py",
+      "test": "tests/specification/test_requirements.py::test_alloc_fill_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "ALLOC-LOADING-001",
+      "requirement": "Allocation only occurs in Loading; other states ignore allocation.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "CFG",
+        "section": "3.5.1.2",
+        "anchor": "In all other states the memory",
+        "line": 1795,
+        "pdf_page": 39
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/simulation/download.py",
+      "test": "tests/specification/test_requirements.py::test_alloc_loading_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "ALLOC-UNLOAD-001",
+      "requirement": "Unload frees the segment and sets PID_TABLE_REFERENCE to zero.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "CFG",
+        "section": "3.5.1.2",
+        "anchor": "shall free the allo-",
+        "line": 1790,
+        "pdf_page": 39
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/simulation/download.py",
+      "test": "tests/specification/test_requirements.py::test_alloc_unload_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "ALLOC-FAILURE-001",
+      "requirement": "Failed allocation sets the reference pointer to zero, including failure after an earlier allocation.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "CFG",
+        "section": "3.5.1.2",
+        "anchor": "when a memory allocation failed.",
+        "line": 1799,
+        "pdf_page": 39
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/simulation/download.py",
+      "test": "tests/specification/test_requirements.py::test_alloc_failure_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "ALLOC-REPEAT-001",
+      "requirement": "Reallocation releases the old segment and attempts the requested size at the original base.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "CFG",
+        "section": "3.5.1.2",
+        "anchor": "If a Management Client allocates the same segment memory more than once",
+        "line": 1812,
+        "pdf_page": 40
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/simulation/download.py",
+      "test": "tests/specification/test_requirements.py::test_alloc_repeat_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "PROPERTY-HEADER-001",
+      "requirement": "PropertyValue_Read encodes object/PID, four-bit count and twelve-bit start index.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "AL",
+        "section": "3.4.4.1",
+        "anchor": "3.4.4.1 A_PropertyValue_Read-service",
+        "line": 3538,
+        "pdf_page": 63
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/transport/apdu.py",
+      "test": "tests/specification/test_requirements.py::test_property_header_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "PROPERTY-REPLY-001",
+      "requirement": "Property reply target, PID, count and start must match the operation.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "MP",
+        "section": "3.25.2",
+        "anchor": "3.25.2 Procedure: DMP_InterfaceObjectWrite_R",
+        "line": 6429,
+        "pdf_page": 117
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/transport/apdu.py",
+      "test": "tests/specification/test_requirements.py::test_property_reply_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "PROPERTY-ZERO-001",
+      "requirement": "An element-zero read returns one two-byte array length even when more elements were requested; client planner emits only one.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "AL",
+        "section": "3.4.4.1",
+        "anchor": "but with a nr_of_elem greater than 1",
+        "line": 3607,
+        "pdf_page": 64
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/transport/apdu.py",
+      "test": "tests/specification/test_requirements.py::test_property_zero_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "PROPERTY-CHUNKS-001",
+      "requirement": "Transfers split at whole Property elements and preserve the logical range.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "MP",
+        "section": "3.25.2",
+        "anchor": "for each data block, until all data are transmitted",
+        "line": 6458,
+        "pdf_page": 118
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/transport/apdu.py",
+      "test": "tests/specification/test_requirements.py::test_property_chunks_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "PROPERTY-COUNTS-001",
+      "requirement": "Property count is a four-bit field; larger logical reads use multiple legal requests.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "AL",
+        "section": "3.4.4.1",
+        "anchor": "nr_of_elem:",
+        "line": 3618,
+        "pdf_page": 64
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/transport/apdu.py",
+      "test": "tests/specification/test_requirements.py::test_property_counts_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "DESCRIPTION-TARGET-001",
+      "requirement": "Description lookup by PID ignores the requested index; lookup by index requires returned index equality.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "AL",
+        "section": "3.4.3.1",
+        "anchor": "If the property_id in the A_PropertyDescription_Read-PDU is not zero",
+        "line": 3146,
+        "pdf_page": 56
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/transport/apdu.py",
+      "test": "tests/specification/test_requirements.py::test_description_target_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "DESCRIPTION-LEGACY-001",
+      "requirement": "The client ignores legacy array marker bit6 and uses max_nr_of_elem.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "AL",
+        "section": "3.4.3.1 footnote 4",
+        "anchor": "This bit shall not be evaluated by a management client",
+        "line": 3243,
+        "pdf_page": 57
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/transport/apdu.py",
+      "test": "tests/specification/test_requirements.py::test_description_legacy_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "DESCRIPTION-MISSING-001",
+      "requirement": "Zero maximum element count means a missing/problematic Property, not a valid control Property.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "AL",
+        "section": "3.4.3.1",
+        "anchor": "fields write_enable, type, max_nr_of_elem and access",
+        "line": 3153,
+        "pdf_page": 56
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/transport/apdu.py",
+      "test": "tests/specification/test_requirements.py::test_description_missing_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "PDT-WIDTH-001",
+      "requirement": "Supported PDTs have the lengths in Table6, including GENERIC_08=8 and GENERIC_10=10.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "ID",
+        "section": "4.1 Table 6",
+        "anchor": "Table 6 - Overview Property Datatypes",
+        "line": 734,
+        "pdf_page": 19
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/downloads/runtime.py",
+      "test": "tests/specification/test_requirements.py::test_pdt_width_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "PROPERTY-ACCESS-001",
+      "requirement": "The client enforces described writable flag, access levels and Property capacity.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "AL",
+        "section": "3.4.3.1",
+        "anchor": "write_enable: specifies whether the Property value can be written",
+        "line": 3257,
+        "pdf_page": 58
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/downloads/runtime.py",
+      "test": "tests/specification/test_requirements.py::test_property_access_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "IO-LIST-001",
+      "requirement": "PID71 element0 counts objects; elements1..n enumerate object types in increasing actual object-index order.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "RES",
+        "section": "4.3.22",
+        "anchor": "The array element with index 0 shall contain the number",
+        "line": 3254,
+        "pdf_page": 72
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/simulation/download.py",
+      "test": "tests/specification/test_requirements.py::test_io_list_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "MEMORY-HEADER-001",
+      "requirement": "Memory uses sixteen-bit addresses, UserMemory packs a twenty-bit address and four-bit count.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "AL",
+        "section": "3.5.3,3.5.6.2",
+        "anchor": "3.5.6.2 A_UserMemory_Read-service",
+        "line": 6416,
+        "pdf_page": 117
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/transport/apdu.py",
+      "test": "tests/specification/test_requirements.py::test_memory_header_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "MEMORY-NEGATIVE-001",
+      "requirement": "A zero-count Memory response is failure rather than successful data.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "AL",
+        "section": "3.5.3",
+        "anchor": "A_Memory_Response-PDU shall be zero and shall contain no data.",
+        "line": 6055,
+        "pdf_page": 109
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/transport/apdu.py",
+      "test": "tests/specification/test_requirements.py::test_memory_negative_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "MEMORY-VERIFY-001",
+      "requirement": "Inactive Verify Mode has no application response; active mode returns explicit readback through MemoryResponse.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "AL",
+        "section": "3.5.4",
+        "anchor": "With inactive Verify Mode the remote application process shall not respond.",
+        "line": 6158,
+        "pdf_page": 112
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/transport/apdu.py",
+      "test": "tests/specification/test_requirements.py::test_memory_verify_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "MEMORY-SERVICES-001",
+      "requirement": "Client uses Memory below64KiB and UserMemory above64KiB, splitting a boundary-crossing block.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "CFG",
+        "section": "3.5.1.4 Table5",
+        "anchor": "The client shall use A_User-",
+        "line": 1915,
+        "pdf_page": 42
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/downloads/resources.py",
+      "test": "tests/specification/test_requirements.py::test_memory_services_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "REFERENCE-BITS-001",
+      "requirement": "PID7 pointer is four bytes, nonzero after allocation, with the upper twelve bits zero.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "CFG",
+        "section": "3.5.1.4",
+        "anchor": "the higher 12 bits shall be marked as",
+        "line": 1895,
+        "pdf_page": 41
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/downloads/resources.py",
+      "test": "tests/specification/test_requirements.py::test_reference_bits_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "MCB-001",
+      "requirement": "MCB elements are eight bytes; ten-byte manufacturer recipe data must not redefine this PDT.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "RES",
+        "section": "4.2.27",
+        "anchor": "Property Datatype: PDT_GENERIC_08[]",
+        "line": 1681,
+        "pdf_page": 39
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/downloads/runtime.py",
+      "test": "tests/specification/test_requirements.py::test_mcb_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Eight-byte wire PDT remains strict. Explicit recipe-prefix preparation is supported by ETS6.4.8718.0 static IL (GetSizeAsync/Splice). This is a build-specific local implementation proof, not hardware or universal KNX conformance.",
+      "implementation_evidence": {
+        "assembly_sha256": "98358825322e75667c8b77ff148ccdad0c78b9ad2f694f93ce02c323399f8aba"
+      }
+    },
+    {
+      "id": "CRC-001",
+      "requirement": "Distinguish direct FALSE (FFFF/29B1) from serially augmented FFFF (E5CC), and retain explicit capture/profile scope.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "RES",
+        "section": "4.2.27.1.2",
+        "anchor": "EXAMPLE The correct CRC16-CCITT",
+        "line": 1731,
+        "pdf_page": 40
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/configuration/layout.py",
+      "test": "tests/specification/test_requirements.py::test_crc_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Algorithm conventions are resolved locally. Captured Gira0705 stamps require FALSE; System-B device-generated stamps remain separate. No universal device CRC or hardware conformance claim."
+    },
+    {
+      "id": "CONNECTION-001",
+      "requirement": "LSM writes require connection-oriented management with actual connection handling.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "MP",
+        "section": "3.31.3",
+        "anchor": "This Management Procedure shall use the connection oriented communication mode.",
+        "line": 7546,
+        "pdf_page": 138
+      },
+      "status": "blocked",
+      "implementation": "src/knxplain/simulation/download.py",
+      "test": "tests/specification/test_requirements.py::test_connection_001",
+      "evidence_kind": "blocking_test",
+      "limitation": "Model Connect is semantic; actual T-Connect, sequence/ack, descriptor/manufacturer/hardware checks and disconnect timing are not implemented here."
+    },
+    {
+      "id": "APDU-CAP-001",
+      "requirement": "Determine usable APDU length from local/target/path capabilities before extended management.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "CFG",
+        "section": "2.6",
+        "anchor": "PID_MAX_APDU_LENGTH.Value > 15",
+        "line": 1500,
+        "pdf_page": 33
+      },
+      "status": "blocked",
+      "implementation": "src/knxplain/transport/apdu.py",
+      "test": "tests/specification/test_requirements.py::test_apdu_cap_001",
+      "evidence_kind": "blocking_test",
+      "limitation": "Pure PID-to-codec budget adapter and service-specific planner tested separately in the management extension. No actual local/target/coupler capability discovery or real transport; simulator budgets remain explicitly configured."
+    },
+    {
+      "id": "IMAGE-001",
+      "requirement": "Full ETS image creation uses the documented device/plugin context and includes required image preparation.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "SDK",
+        "section": "DownloadPluginBase.CreateStandardImage",
+        "anchor": "M:Knx.Ets.Sdk.PlugIn.DownloadPluginBase.CreateStandardImage",
+        "line": 26916
+      },
+      "status": "blocked",
+      "implementation": "src/knxplain/configuration/image.py",
+      "test": "tests/specification/test_requirements.py::test_image_001",
+      "evidence_kind": "blocking_test",
+      "limitation": "SDK method has not been executed; calculations, active object/table generation for changes and real device equivalence remain unverified. Scope restricts simulation to unchanged snapshots."
+    },
+    {
+      "id": "SDK-LOAD-IMAGE-001",
+      "requirement": "LoadImageProp reads from the device into image metadata; it must not be treated as a write.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "SDK",
+        "section": "LoadControls.LoadImageProp",
+        "anchor": "Reads the specified interface object property and stores the value in the image data.",
+        "line": 22188
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/simulation/download.py",
+      "test": "tests/specification/test_requirements.py::test_sdk_load_image_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "SDK-WRITE-PROP-001",
+      "requirement": "InlineData is preserved as recipe data; explicit source-backed preparation selects the PDT/count-sized prefix. Raw property wire payloads remain strictly length-validated.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "SDK",
+        "section": "LoadControls.WriteProp constructor",
+        "anchor": "<param name=\"inlineData\">The data to be written may be given here or in a segment created by property-mapped parameters or by a plugin",
+        "line": 23398
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/downloads/runtime.py",
+      "test": "tests/specification/test_requirements.py::test_sdk_write_prop_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Eight-byte wire PDT remains strict. Explicit recipe-prefix preparation is supported by ETS6.4.8718.0 static IL (GetSizeAsync/Splice). This is a build-specific local implementation proof, not hardware or universal KNX conformance.",
+      "implementation_evidence": {
+        "assembly_sha256": "98358825322e75667c8b77ff148ccdad0c78b9ad2f694f93ce02c323399f8aba"
+      }
+    },
+    {
+      "id": "LSM-IGNORE-001",
+      "requirement": "New implementations ignore unknown events; NoOperation and unknown event preserve states0..3.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "TSSG",
+        "section": "1.1 note3;2.2.1,2.3.1,2.4.1,2.5.1",
+        "anchor": "ignoring of unknown events.",
+        "line": 107,
+        "pdf_page": 4
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/simulation/download.py",
+      "test": "tests/specification/test_requirements.py::test_lsm_ignore_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "LSM-RESTARTLOAD-001",
+      "requirement": "StartLoading moves Unloaded/Loaded to Loading, keeps Loading, and leaves Error in Error.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "TSSG",
+        "section": "2.2.2,2.3.2,2.4.2,2.5.2",
+        "anchor": "2.5.2 Event: START LOADING",
+        "line": 1416,
+        "pdf_page": 34
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/simulation/download.py",
+      "test": "tests/specification/test_requirements.py::test_lsm_restartload_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "LSM-COMPLETE-002",
+      "requirement": "LoadCompleted only completes Loading; outside Loading it does not mark data newly valid.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "RES",
+        "section": "4.23.2.3.2 Table93",
+        "anchor": "if this event occurs during the state Loading.",
+        "line": 13936,
+        "pdf_page": 295
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/simulation/download.py",
+      "test": "tests/specification/test_requirements.py::test_lsm_complete_002",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "MCB-LOADING-001",
+      "requirement": "MCB writes only have effect while Loading.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "RES",
+        "section": "4.2.27",
+        "anchor": "Writing the Memory Control Block Table shall only have effect",
+        "line": 1685,
+        "pdf_page": 39
+      },
+      "status": "verified_local",
+      "implementation": "src/knxplain/simulation/download.py",
+      "test": "tests/specification/test_requirements.py::test_mcb_loading_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local behavior proof; not a transport, device or full ETS certification."
+    },
+    {
+      "id": "MEMORY-MODE-001",
+      "requirement": "Establish actual device Verify Mode before choosing write-response semantics.",
+      "scope": "Schneider 1.1.7 unchanged full-restore downloader, System B 07B0; simulator/codec only",
+      "source": {
+        "source": "AL",
+        "section": "3.5.4",
+        "anchor": "The service shall be a confirmed service if Verify Mode is active",
+        "line": 6131,
+        "pdf_page": 111
+      },
+      "status": "blocked",
+      "implementation": "src/knxplain/simulation/download.py",
+      "test": "tests/specification/test_requirements.py::test_memory_mode_001",
+      "evidence_kind": "blocking_test",
+      "limitation": "PID14 read/modify/write, fresh confirmation, drift refusal and connection reset are tested in the independent in-memory model (management extension). No actual device/transport evidence; the existing blocking status and test remain unchanged."
+    },
+    {
+      "id": "OBJTAB-SIZE-001",
+      "requirement": "Value field type of 15 to 248 octets is octets + 6, 252 octets is 255 (decision K1; ETS writes 0 for 15 to 49 octets, System B warns when the device still holds 0).",
+      "scope": "Group object tables of all supported masks; offline formatter only",
+      "source": {"source": "RES", "section": "4.18.6.2.4.1.4 Table 88", "anchor": "21 Octet 15 15 octets", "line": 12915, "pdf_page": 272},
+      "status": "verified_local",
+      "implementation": "src/knxplain/configuration/object_size.py",
+      "test": "tests/specification/test_requirements.py::test_objtab_size_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "No device proof that a System B device accepts codes 21 to 55."
+    },
+    {
+      "id": "OBJTAB-SIZE-002",
+      "requirement": "The Realisation Type 1/2 type octet knows codes 0 to 14 and no VARDATA; memory masks refuse larger codes (decision K4).",
+      "scope": "System 1, System 2 and System 300 Legacy object tables; offline formatter only",
+      "source": {"source": "RES", "section": "4.18.3.1.2.1 footnote 58", "anchor": "size is no longer allowed", "line": 12540, "pdf_page": 264},
+      "status": "verified_local",
+      "implementation": "src/knxplain/configuration/table_formats/base.py",
+      "test": "tests/specification/test_requirements.py::test_objtab_size_002",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "System 7 (E-Mode Type 3 layout) is not covered by this rule."
+    },
+    {
+      "id": "OBJTAB-PRIO-001",
+      "requirement": "Transmission priority 00 is system priority; it is read as such and written back unchanged (decision K2; ETS reads Alert).",
+      "scope": "Group object tables of all supported masks; offline formatter only",
+      "source": {"source": "RES", "section": "4.18.3.1.2.1 Config Octet", "anchor": "00 system priority", "line": 12469, "pdf_page": 263},
+      "status": "verified_local",
+      "implementation": "src/knxplain/configuration/table_formats/base.py",
+      "test": "tests/specification/test_requirements.py::test_objtab_prio_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local formatter behaviour only."
+    },
+    {
+      "id": "OBJTAB-SEGMENT-001",
+      "requirement": "Bit 5 of the Realisation Type 1/2 config octet is the segment selector: not read as Read on Init and kept from the device.",
+      "scope": "System 1, System 2, System 7 and System 300 Legacy object tables; offline formatter only",
+      "source": {"source": "RES", "section": "4.18.3.1.2.1 Config Octet", "anchor": "5 Segment Selector Type", "line": 12459, "pdf_page": 263},
+      "status": "verified_local",
+      "implementation": "src/knxplain/configuration/table_formats/base.py",
+      "test": "tests/specification/test_requirements.py::test_objtab_segment_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Local formatter behaviour only."
+    },
+    {
+      "id": "OBJTAB-SEGMENT-002",
+      "requirement": "Bit 5 of the System 300 configuration is the device's memory segment selector and stays as the device holds it (decision K3; ETS clears it, CommunicationTableFormatterSystem300.cs:1788).",
+      "scope": "System 300 property object tables; offline formatter only",
+      "source": {"source": "RES", "section": "4.18.5.2.4", "anchor": "5 Memory segment 0 / 1 device internal memory segment selector", "line": 12674, "pdf_page": 267},
+      "status": "verified_local",
+      "implementation": "src/knxplain/configuration/table_formats/system300.py",
+      "test": "tests/specification/test_requirements.py::test_objtab_segment_002",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "No real System 300 bytes exist; hand-computed vectors."
+    },
+    {
+      "id": "OBJTAB-FIXED-001",
+      "requirement": "Read on Init exists only in System B; flags a mask sets or keeps from the device cannot be changed in the project.",
+      "scope": "Project flag edits for all supported masks; web API and dialog",
+      "source": {"source": "RES", "section": "4.18.6.2.4.1.3 NOTE 85", "anchor": "is a new feature introduced with System B", "line": 12884, "pdf_page": 271},
+      "status": "verified_local",
+      "implementation": "src/knxplain/configuration/table_formats/__init__.py",
+      "test": "tests/specification/test_requirements.py::test_objtab_fixed_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Endpoint coverage in tests/cross_cutting/test_object_flag_editing.py; the dialog is not browser-tested."
+    },
+    {
+      "id": "OBJTAB-TYPE-RESERVED-001",
+      "requirement": "Type octet bits 7 and 6 shall be 0; knxplain keeps them from the device like ETS (decision K5).",
+      "scope": "Memory object tables; offline formatter only",
+      "source": {"source": "RES", "section": "4.18.3.1.2.1 Type Octet", "anchor": "Shall be 0.", "line": 12518, "pdf_page": 264},
+      "status": "conflict",
+      "implementation": "src/knxplain/configuration/table_formats/base.py",
+      "test": "tests/specification/test_requirements.py::test_objtab_type_reserved_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Documented deviation kept by user decision; the test pins the ETS behaviour."
+    },
+    {
+      "id": "SYSB-ORDER-001",
+      "requirement": "Complete System B download loads the address table before the association table; the ETS mask procedure completes the association table first and is executed unchanged (decision K6, CFG 1.1).",
+      "scope": "System B mask load procedures",
+      "source": {"source": "CFG", "section": "3.5.2 step 10", "anchor": "10 Loading the Association-Table", "line": 2043, "pdf_page": 44},
+      "status": "conflict",
+      "implementation": "src/knxplain/devices/masks/system_b/mask_07b0.py",
+      "test": "tests/specification/test_requirements.py::test_sysb_order_001",
+      "evidence_kind": "isolated_behavior_test",
+      "limitation": "Documented deviation kept by user decision; the test pins the ETS mask procedure order."
+    }
+  ],
+  "sample_archive": {
+    "path": "tests/fixtures/specification/1.1.7.zip",
+    "sha256": "9d30a27fc16a84468123a6ce6fec575e99893a6b860e64ea9d00c54e2cb722a2"
+  }
+}

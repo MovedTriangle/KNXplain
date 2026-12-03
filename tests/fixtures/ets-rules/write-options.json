@@ -1,0 +1,868 @@
+{
+ "cases": [
+  {
+   "auto": null,
+   "optimistic": false,
+   "verify": false,
+   "space": 0,
+   "relative": false,
+   "supports": false,
+   "option": 0
+  },
+  {
+   "auto": null,
+   "optimistic": false,
+   "verify": false,
+   "space": 0,
+   "relative": true,
+   "supports": false,
+   "option": 0
+  },
+  {
+   "auto": null,
+   "optimistic": false,
+   "verify": false,
+   "space": 3,
+   "relative": false,
+   "supports": false,
+   "option": 0
+  },
+  {
+   "auto": null,
+   "optimistic": false,
+   "verify": false,
+   "space": 3,
+   "relative": true,
+   "supports": false,
+   "option": 0
+  },
+  {
+   "auto": null,
+   "optimistic": false,
+   "verify": false,
+   "space": 0,
+   "relative": false,
+   "supports": true,
+   "option": 0
+  },
+  {
+   "auto": null,
+   "optimistic": false,
+   "verify": false,
+   "space": 0,
+   "relative": true,
+   "supports": true,
+   "option": 0
+  },
+  {
+   "auto": null,
+   "optimistic": false,
+   "verify": false,
+   "space": 3,
+   "relative": false,
+   "supports": true,
+   "option": 0
+  },
+  {
+   "auto": null,
+   "optimistic": false,
+   "verify": false,
+   "space": 3,
+   "relative": true,
+   "supports": true,
+   "option": 0
+  },
+  {
+   "auto": null,
+   "optimistic": true,
+   "verify": false,
+   "space": 0,
+   "relative": false,
+   "supports": false,
+   "option": 0
+  },
+  {
+   "auto": null,
+   "optimistic": true,
+   "verify": false,
+   "space": 0,
+   "relative": true,
+   "supports": false,
+   "option": 0
+  },
+  {
+   "auto": null,
+   "optimistic": true,
+   "verify": false,
+   "space": 3,
+   "relative": false,
+   "supports": false,
+   "option": 0
+  },
+  {
+   "auto": null,
+   "optimistic": true,
+   "verify": false,
+   "space": 3,
+   "relative": true,
+   "supports": false,
+   "option": 0
+  },
+  {
+   "auto": null,
+   "optimistic": true,
+   "verify": false,
+   "space": 0,
+   "relative": false,
+   "supports": true,
+   "option": 0
+  },
+  {
+   "auto": null,
+   "optimistic": true,
+   "verify": false,
+   "space": 0,
+   "relative": true,
+   "supports": true,
+   "option": 0
+  },
+  {
+   "auto": null,
+   "optimistic": true,
+   "verify": false,
+   "space": 3,
+   "relative": false,
+   "supports": true,
+   "option": 0
+  },
+  {
+   "auto": null,
+   "optimistic": true,
+   "verify": false,
+   "space": 3,
+   "relative": true,
+   "supports": true,
+   "option": 0
+  },
+  {
+   "auto": false,
+   "optimistic": false,
+   "verify": false,
+   "space": 0,
+   "relative": false,
+   "supports": false,
+   "option": 0
+  },
+  {
+   "auto": false,
+   "optimistic": false,
+   "verify": false,
+   "space": 0,
+   "relative": true,
+   "supports": false,
+   "option": 0
+  },
+  {
+   "auto": false,
+   "optimistic": false,
+   "verify": false,
+   "space": 3,
+   "relative": false,
+   "supports": false,
+   "option": 0
+  },
+  {
+   "auto": false,
+   "optimistic": false,
+   "verify": false,
+   "space": 3,
+   "relative": true,
+   "supports": false,
+   "option": 0
+  },
+  {
+   "auto": false,
+   "optimistic": false,
+   "verify": false,
+   "space": 0,
+   "relative": false,
+   "supports": true,
+   "option": 0
+  },
+  {
+   "auto": false,
+   "optimistic": false,
+   "verify": false,
+   "space": 0,
+   "relative": true,
+   "supports": true,
+   "option": 0
+  },
+  {
+   "auto": false,
+   "optimistic": false,
+   "verify": false,
+   "space": 3,
+   "relative": false,
+   "supports": true,
+   "option": 0
+  },
+  {
+   "auto": false,
+   "optimistic": false,
+   "verify": false,
+   "space": 3,
+   "relative": true,
+   "supports": true,
+   "option": 0
+  },
+  {
+   "auto": false,
+   "optimistic": true,
+   "verify": false,
+   "space": 0,
+   "relative": false,
+   "supports": false,
+   "option": 0
+  },
+  {
+   "auto": false,
+   "optimistic": true,
+   "verify": false,
+   "space": 0,
+   "relative": true,
+   "supports": false,
+   "option": 0
+  },
+  {
+   "auto": false,
+   "optimistic": true,
+   "verify": false,
+   "space": 3,
+   "relative": false,
+   "supports": false,
+   "option": 0
+  },
+  {
+   "auto": false,
+   "optimistic": true,
+   "verify": false,
+   "space": 3,
+   "relative": true,
+   "supports": false,
+   "option": 0
+  },
+  {
+   "auto": false,
+   "optimistic": true,
+   "verify": false,
+   "space": 0,
+   "relative": false,
+   "supports": true,
+   "option": 0
+  },
+  {
+   "auto": false,
+   "optimistic": true,
+   "verify": false,
+   "space": 0,
+   "relative": true,
+   "supports": true,
+   "option": 0
+  },
+  {
+   "auto": false,
+   "optimistic": true,
+   "verify": false,
+   "space": 3,
+   "relative": false,
+   "supports": true,
+   "option": 0
+  },
+  {
+   "auto": false,
+   "optimistic": true,
+   "verify": false,
+   "space": 3,
+   "relative": true,
+   "supports": true,
+   "option": 0
+  },
+  {
+   "auto": true,
+   "optimistic": false,
+   "verify": false,
+   "space": 0,
+   "relative": false,
+   "supports": false,
+   "option": 0
+  },
+  {
+   "auto": true,
+   "optimistic": false,
+   "verify": false,
+   "space": 0,
+   "relative": true,
+   "supports": false,
+   "option": 0
+  },
+  {
+   "auto": true,
+   "optimistic": false,
+   "verify": false,
+   "space": 3,
+   "relative": false,
+   "supports": false,
+   "option": 0
+  },
+  {
+   "auto": true,
+   "optimistic": false,
+   "verify": false,
+   "space": 3,
+   "relative": true,
+   "supports": false,
+   "option": 0
+  },
+  {
+   "auto": true,
+   "optimistic": false,
+   "verify": false,
+   "space": 0,
+   "relative": false,
+   "supports": true,
+   "option": 0
+  },
+  {
+   "auto": true,
+   "optimistic": false,
+   "verify": false,
+   "space": 0,
+   "relative": true,
+   "supports": true,
+   "option": 0
+  },
+  {
+   "auto": true,
+   "optimistic": false,
+   "verify": false,
+   "space": 3,
+   "relative": false,
+   "supports": true,
+   "option": 0
+  },
+  {
+   "auto": true,
+   "optimistic": false,
+   "verify": false,
+   "space": 3,
+   "relative": true,
+   "supports": true,
+   "option": 0
+  },
+  {
+   "auto": true,
+   "optimistic": true,
+   "verify": false,
+   "space": 0,
+   "relative": false,
+   "supports": false,
+   "option": 0
+  },
+  {
+   "auto": true,
+   "optimistic": true,
+   "verify": false,
+   "space": 0,
+   "relative": true,
+   "supports": false,
+   "option": 0
+  },
+  {
+   "auto": true,
+   "optimistic": true,
+   "verify": false,
+   "space": 3,
+   "relative": false,
+   "supports": false,
+   "option": 0
+  },
+  {
+   "auto": true,
+   "optimistic": true,
+   "verify": false,
+   "space": 3,
+   "relative": true,
+   "supports": false,
+   "option": 0
+  },
+  {
+   "auto": true,
+   "optimistic": true,
+   "verify": false,
+   "space": 0,
+   "relative": false,
+   "supports": true,
+   "option": 0
+  },
+  {
+   "auto": true,
+   "optimistic": true,
+   "verify": false,
+   "space": 0,
+   "relative": true,
+   "supports": true,
+   "option": 0
+  },
+  {
+   "auto": true,
+   "optimistic": true,
+   "verify": false,
+   "space": 3,
+   "relative": false,
+   "supports": true,
+   "option": 0
+  },
+  {
+   "auto": true,
+   "optimistic": true,
+   "verify": false,
+   "space": 3,
+   "relative": true,
+   "supports": true,
+   "option": 0
+  },
+  {
+   "auto": null,
+   "optimistic": false,
+   "verify": true,
+   "space": 0,
+   "relative": false,
+   "supports": false,
+   "option": 1
+  },
+  {
+   "auto": null,
+   "optimistic": false,
+   "verify": true,
+   "space": 0,
+   "relative": true,
+   "supports": false,
+   "option": 1
+  },
+  {
+   "auto": null,
+   "optimistic": false,
+   "verify": true,
+   "space": 3,
+   "relative": false,
+   "supports": false,
+   "option": 1
+  },
+  {
+   "auto": null,
+   "optimistic": false,
+   "verify": true,
+   "space": 3,
+   "relative": true,
+   "supports": false,
+   "option": 1
+  },
+  {
+   "auto": null,
+   "optimistic": false,
+   "verify": true,
+   "space": 0,
+   "relative": false,
+   "supports": true,
+   "option": 3
+  },
+  {
+   "auto": null,
+   "optimistic": false,
+   "verify": true,
+   "space": 0,
+   "relative": true,
+   "supports": true,
+   "option": 3
+  },
+  {
+   "auto": null,
+   "optimistic": false,
+   "verify": true,
+   "space": 3,
+   "relative": false,
+   "supports": true,
+   "option": 3
+  },
+  {
+   "auto": null,
+   "optimistic": false,
+   "verify": true,
+   "space": 3,
+   "relative": true,
+   "supports": true,
+   "option": 3
+  },
+  {
+   "auto": null,
+   "optimistic": true,
+   "verify": true,
+   "space": 0,
+   "relative": false,
+   "supports": false,
+   "option": 2
+  },
+  {
+   "auto": null,
+   "optimistic": true,
+   "verify": true,
+   "space": 0,
+   "relative": true,
+   "supports": false,
+   "option": 1
+  },
+  {
+   "auto": null,
+   "optimistic": true,
+   "verify": true,
+   "space": 3,
+   "relative": false,
+   "supports": false,
+   "option": 1
+  },
+  {
+   "auto": null,
+   "optimistic": true,
+   "verify": true,
+   "space": 3,
+   "relative": true,
+   "supports": false,
+   "option": 1
+  },
+  {
+   "auto": null,
+   "optimistic": true,
+   "verify": true,
+   "space": 0,
+   "relative": false,
+   "supports": true,
+   "option": 3
+  },
+  {
+   "auto": null,
+   "optimistic": true,
+   "verify": true,
+   "space": 0,
+   "relative": true,
+   "supports": true,
+   "option": 3
+  },
+  {
+   "auto": null,
+   "optimistic": true,
+   "verify": true,
+   "space": 3,
+   "relative": false,
+   "supports": true,
+   "option": 3
+  },
+  {
+   "auto": null,
+   "optimistic": true,
+   "verify": true,
+   "space": 3,
+   "relative": true,
+   "supports": true,
+   "option": 3
+  },
+  {
+   "auto": false,
+   "optimistic": false,
+   "verify": true,
+   "space": 0,
+   "relative": false,
+   "supports": false,
+   "option": 1
+  },
+  {
+   "auto": false,
+   "optimistic": false,
+   "verify": true,
+   "space": 0,
+   "relative": true,
+   "supports": false,
+   "option": 1
+  },
+  {
+   "auto": false,
+   "optimistic": false,
+   "verify": true,
+   "space": 3,
+   "relative": false,
+   "supports": false,
+   "option": 1
+  },
+  {
+   "auto": false,
+   "optimistic": false,
+   "verify": true,
+   "space": 3,
+   "relative": true,
+   "supports": false,
+   "option": 1
+  },
+  {
+   "auto": false,
+   "optimistic": false,
+   "verify": true,
+   "space": 0,
+   "relative": false,
+   "supports": true,
+   "option": 1
+  },
+  {
+   "auto": false,
+   "optimistic": false,
+   "verify": true,
+   "space": 0,
+   "relative": true,
+   "supports": true,
+   "option": 1
+  },
+  {
+   "auto": false,
+   "optimistic": false,
+   "verify": true,
+   "space": 3,
+   "relative": false,
+   "supports": true,
+   "option": 1
+  },
+  {
+   "auto": false,
+   "optimistic": false,
+   "verify": true,
+   "space": 3,
+   "relative": true,
+   "supports": true,
+   "option": 1
+  },
+  {
+   "auto": false,
+   "optimistic": true,
+   "verify": true,
+   "space": 0,
+   "relative": false,
+   "supports": false,
+   "option": 2
+  },
+  {
+   "auto": false,
+   "optimistic": true,
+   "verify": true,
+   "space": 0,
+   "relative": true,
+   "supports": false,
+   "option": 1
+  },
+  {
+   "auto": false,
+   "optimistic": true,
+   "verify": true,
+   "space": 3,
+   "relative": false,
+   "supports": false,
+   "option": 1
+  },
+  {
+   "auto": false,
+   "optimistic": true,
+   "verify": true,
+   "space": 3,
+   "relative": true,
+   "supports": false,
+   "option": 1
+  },
+  {
+   "auto": false,
+   "optimistic": true,
+   "verify": true,
+   "space": 0,
+   "relative": false,
+   "supports": true,
+   "option": 2
+  },
+  {
+   "auto": false,
+   "optimistic": true,
+   "verify": true,
+   "space": 0,
+   "relative": true,
+   "supports": true,
+   "option": 1
+  },
+  {
+   "auto": false,
+   "optimistic": true,
+   "verify": true,
+   "space": 3,
+   "relative": false,
+   "supports": true,
+   "option": 1
+  },
+  {
+   "auto": false,
+   "optimistic": true,
+   "verify": true,
+   "space": 3,
+   "relative": true,
+   "supports": true,
+   "option": 1
+  },
+  {
+   "auto": true,
+   "optimistic": false,
+   "verify": true,
+   "space": 0,
+   "relative": false,
+   "supports": false,
+   "option": 3
+  },
+  {
+   "auto": true,
+   "optimistic": false,
+   "verify": true,
+   "space": 0,
+   "relative": true,
+   "supports": false,
+   "option": 3
+  },
+  {
+   "auto": true,
+   "optimistic": false,
+   "verify": true,
+   "space": 3,
+   "relative": false,
+   "supports": false,
+   "option": 3
+  },
+  {
+   "auto": true,
+   "optimistic": false,
+   "verify": true,
+   "space": 3,
+   "relative": true,
+   "supports": false,
+   "option": 3
+  },
+  {
+   "auto": true,
+   "optimistic": false,
+   "verify": true,
+   "space": 0,
+   "relative": false,
+   "supports": true,
+   "option": 3
+  },
+  {
+   "auto": true,
+   "optimistic": false,
+   "verify": true,
+   "space": 0,
+   "relative": true,
+   "supports": true,
+   "option": 3
+  },
+  {
+   "auto": true,
+   "optimistic": false,
+   "verify": true,
+   "space": 3,
+   "relative": false,
+   "supports": true,
+   "option": 3
+  },
+  {
+   "auto": true,
+   "optimistic": false,
+   "verify": true,
+   "space": 3,
+   "relative": true,
+   "supports": true,
+   "option": 3
+  },
+  {
+   "auto": true,
+   "optimistic": true,
+   "verify": true,
+   "space": 0,
+   "relative": false,
+   "supports": false,
+   "option": 3
+  },
+  {
+   "auto": true,
+   "optimistic": true,
+   "verify": true,
+   "space": 0,
+   "relative": true,
+   "supports": false,
+   "option": 3
+  },
+  {
+   "auto": true,
+   "optimistic": true,
+   "verify": true,
+   "space": 3,
+   "relative": false,
+   "supports": false,
+   "option": 3
+  },
+  {
+   "auto": true,
+   "optimistic": true,
+   "verify": true,
+   "space": 3,
+   "relative": true,
+   "supports": false,
+   "option": 3
+  },
+  {
+   "auto": true,
+   "optimistic": true,
+   "verify": true,
+   "space": 0,
+   "relative": false,
+   "supports": true,
+   "option": 3
+  },
+  {
+   "auto": true,
+   "optimistic": true,
+   "verify": true,
+   "space": 0,
+   "relative": true,
+   "supports": true,
+   "option": 3
+  },
+  {
+   "auto": true,
+   "optimistic": true,
+   "verify": true,
+   "space": 3,
+   "relative": false,
+   "supports": true,
+   "option": 3
+  },
+  {
+   "auto": true,
+   "optimistic": true,
+   "verify": true,
+   "space": 3,
+   "relative": true,
+   "supports": true,
+   "option": 3
+  }
+ ]
+}

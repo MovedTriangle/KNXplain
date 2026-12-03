@@ -1,0 +1,8 @@
+﻿"Main";"Middle";"Sub";"Address";"Central";"Unfiltered";"Description";"DatapointType";"Security"
+"Licht";"";"";"1/-/-";"";"";"";"";"Auto"
+"";"EG";"";"1/1/-";"";"";"";"";"Auto"
+"";"";"Küche-Licht";"1/1/1";"";"";"";"DPST-1-1";"Auto"
+"";"";"Anderes-Licht";"1/1/7";"";"";"";"DPST-1-1";"Auto"
+"Hauptgruppe 9";"";"";"9/-/-";"";"";"";"";"Auto"
+"";"Mittelgruppe 9";"";"9/9/-";"";"";"";"";"Auto"
+"";"";"Unbenutzt";"9/9/9";"";"";"";"";"Auto"

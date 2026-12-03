@@ -1,0 +1,250 @@
+{
+  "format": "knxplain-device-profile",
+  "version": 2,
+  "device_id": "28b87d921d045e4fb406711d983768ff",
+  "profile_name": "gira_giersiepen_2160_00_28b87d921d045e4fb406711d983768ff",
+  "device": {
+    "manufacturer_name": "GIRA Giersiepen",
+    "hardware_name": "Rollladenaktor 4fach 230 V AC",
+    "order_number": "2160 00",
+    "application": "M-0008_A-20CD-11-67E4-O000A",
+    "table_capacity": {
+      "address_max": 254,
+      "association_max": 255
+    }
+  },
+  "objects": {
+    "O-10_R-2288": {
+      "number": 10,
+      "text": "Ausgang 1",
+      "function_text": "Langzeitbetrieb",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 8
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-11_R-2287": {
+      "number": 11,
+      "text": "Ausgang 1",
+      "function_text": "Kurzzeitbetrieb",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 10
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-36_R-611": {
+      "number": 36,
+      "text": "Ausgang 2",
+      "function_text": "Langzeitbetrieb",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 8
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-37_R-612": {
+      "number": 37,
+      "text": "Ausgang 2",
+      "function_text": "Kurzzeitbetrieb",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 10
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-28_R-2285": {
+      "number": 28,
+      "text": "Ausgang 1",
+      "function_text": "Position Rolllade/Markise",
+      "dpts": [
+        {
+          "main": 5,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-54_R-693": {
+      "number": 54,
+      "text": "Ausgang 2",
+      "function_text": "Position Rolllade/Markise",
+      "dpts": [
+        {
+          "main": 5,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-50_R-622": {
+      "number": 50,
+      "text": "Ausgang 2",
+      "function_text": "Rückmeldung Rollladenposition",
+      "dpts": [],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-24_R-2281": {
+      "number": 24,
+      "text": "Ausgang 1",
+      "function_text": "Rückmeldung Rollladenposition",
+      "dpts": [
+        {
+          "main": 21,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-106_R-1225": {
+      "number": 106,
+      "text": "Ausgang 4",
+      "function_text": "Position Rolllade/Markise",
+      "dpts": [],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-62_R-2369": {
+      "number": 62,
+      "text": "Ausgang 3",
+      "function_text": "Langzeitbetrieb",
+      "dpts": [],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-63_R-2370": {
+      "number": 63,
+      "text": "Ausgang 3",
+      "function_text": "Kurzzeitbetrieb",
+      "dpts": [],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-80_R-2368": {
+      "number": 80,
+      "text": "Ausgang 3",
+      "function_text": "Position Rolllade/Markise",
+      "dpts": [],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-88_R-1148": {
+      "number": 88,
+      "text": "Ausgang 4",
+      "function_text": "Langzeitbetrieb",
+      "dpts": [],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-89_R-1149": {
+      "number": 89,
+      "text": "Ausgang 4",
+      "function_text": "Kurzzeitbetrieb",
+      "dpts": [],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    }
+  },
+  "checksum": "e0e728cdb4b4effe7ab8fa0d8876dee295ce3f72db2746c8bcc1e0cd8d3dd98e"
+}

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<GroupAddress-Export xmlns="http://knx.org/xml/ga-export/01">
+  <GroupRange Name="Licht" RangeStart="2048" RangeEnd="4095">
+    <GroupRange Name="EG" RangeStart="2304" RangeEnd="2559">
+      <GroupAddress Name="Küche-Licht" Address="1/1/1" DPTs="DPST-1-1" />
+      <GroupAddress Name="Anderes-Licht" Address="1/1/7" DPTs="DPST-1-1" />
+    </GroupRange>
+  </GroupRange>
+  <GroupRange Name="Hauptgruppe 9" RangeStart="18432" RangeEnd="20479">
+    <GroupRange Name="Mittelgruppe 9" RangeStart="20736" RangeEnd="20991">
+      <GroupAddress Name="Unbenutzt" Address="9/9/9" />
+    </GroupRange>
+  </GroupRange>
+</GroupAddress-Export>

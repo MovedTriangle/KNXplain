@@ -1,0 +1,29 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+.idea/
+# Local installation data and generated runs; required frozen sources are tracked explicitly.
+/projects/
+/catalog/
+/samples/
+/out/
+
+# Python build outputs
+/build/
+/dist/
+*.egg-info/
+
+# Editor swap files
+*.swp
+
+# Local settings of KNXplain (template: knxplain.example.toml)
+knxplain.toml
+AGENTS.md
+
+/.ai/
+/.claude/
+/.superpowers/
+/.worktrees/
+/docs/ai/

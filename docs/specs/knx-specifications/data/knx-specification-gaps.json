@@ -1,0 +1,762 @@
+{
+  "format": "knxplain-specification-gap-register",
+  "version": 1,
+  "date": "2026-11-08",
+  "scope": "Ten reviewed KNX/ETS questions; research register, not an extension or modification of the frozen45-rule catalog.",
+  "classification_semantics": {
+    "MUSS": "Normative requirement or explicit documented SDK contract, with authority separately identified.",
+    "SOLL": "Documented ETS reference/recommendation only; not an invented normative SHOULD. Empty if no original reference is established.",
+    "OFFEN": "Not established by the cited available sources; does not imply the standard as a whole lacks a rule.",
+    "IMPLEMENTIERUNGSREGEL": "Explicitly derived local code/design rule; may be stricter than the norm and is labelled as such."
+  },
+  "sources": {
+    "MP": {
+      "path": "docs/specs/knx-specifications/sources/03_05_02 Management Procedures v02.01.02 AS.txt",
+      "sha256": "6df9a1e61a77089eef671ae9c0d0872ceaa83dd5f526f222875671e075fb96ec",
+      "authority": "normative_standard"
+    },
+    "RES": {
+      "path": "docs/specs/knx-specifications/sources/03_05_01 Resources v01.10.01 AS.txt",
+      "sha256": "d02898d18e92096b2762542d578ba6103d13b4dd5044ebe244c655c303a70edd",
+      "authority": "normative_standard"
+    },
+    "CFG": {
+      "path": "docs/specs/knx-specifications/sources/03_05_03 Configuration Procedures v02.01.01 AS.txt",
+      "sha256": "f60cf55338f384c5552546bf928b10cd8b67febc63cc4f7f24a75a8434fac5ba",
+      "authority": "normative_standard"
+    },
+    "AL": {
+      "path": "docs/specs/knx-specifications/sources/03_03_07 Application Layer v02.01.01 AS.txt",
+      "sha256": "3bbef860f1058b0fc069bf58b0f907e6f4bc1916e8ba53b7461421bc21ed8d9a",
+      "authority": "normative_standard"
+    },
+    "SDK": {
+      "path": "docs/specs/knx-specifications/sources/ets6-sdk-6.4.0/Knx.Ets.Sdk.xml",
+      "sha256": "7c2a970d768aa168460fcd859de2e5fc786da83c91a50fad4493c66606cec239",
+      "authority": "sdk_contract"
+    },
+    "EVID": {
+      "path": "docs/specs/knx-specifications/evidence/knx-open-questions-evidence/comparison.json",
+      "sha256": "015131f302f56532637307ba6f2bc0c3a681372163844246eac29720a430f804",
+      "authority": "manufacturer_and_capture_evidence"
+    }
+  },
+  "entries": [
+    {
+      "id": "GAP-01",
+      "subject": "Schneider PID27: zehn Rezeptbytes gegenüber acht Standardbytes",
+      "mask": "07B0",
+      "status": "TEILWEISE_GEKLAERT",
+      "MUSS": [
+        "PID_MCB_TABLE uses PDT_GENERIC_08 array elements. MCB writes only take effect in Loading."
+      ],
+      "SOLL": [],
+      "OFFEN": [
+        "Fresh device/product binding and actual hardware execution for the selected Schneider profile remain unproven."
+      ],
+      "IMPLEMENTIERUNGSREGEL": [
+        "Do not truncate, pad or redefine the Property datatype to make a recipe fit. Refuse this plan before connection unless explicitly running a marked synthetic experiment."
+      ],
+      "references": [
+        {
+          "source": "RES",
+          "section": "4.2.27",
+          "anchor": "Writing the Memory Control Block Table shall only have effect",
+          "line": 1685,
+          "pdf_page": 39
+        },
+        {
+          "source": "SDK",
+          "section": "LoadControls.WriteProp constructor",
+          "anchor": "<member name=\"M:Knx.Ets.Sdk.LoadControls.WriteProp.#ctor(System.Byte,System.Byte,System.UInt16,System.UInt16,System.Boolean,System.Byte[])\">",
+          "line": 23347
+        }
+      ],
+      "ets_reference": {
+        "status": "OFFEN",
+        "note": "No original ETS trace/internal-image comparison established for this point."
+      },
+      "test_links": [
+        "tests/specification/test_requirements.py::test_mcb_001",
+        "tests/specification/test_requirements.py::test_sdk_write_prop_001"
+      ],
+      "expected_result": "Normal simulation refuses before any model request; the ten original bytes stay unchanged.",
+      "test_coverage_note": "Links are existing supporting or blocking tests, not a claim that every new statement is already frozen/tested.",
+      "next_action": "Fresh device/product binding and actual hardware execution for the selected Schneider profile remain unproven.",
+      "observed_evidence": {
+        "source": "EVID",
+        "json_pointer": "/schneider",
+        "authority": "observed source/capture; not a normative ETS transformation"
+      },
+      "historical_status": "OFFEN",
+      "historical_next_action": "Obtain/reproduce an ETS import/model/telegram comparison for the exact Schneider product; retain the observed sum207 without inferring a byte conversion.",
+      "current_assessment": {
+        "date": "2026-11-10",
+        "implemented_offline": "PID27 recipe preparation is implemented: the ETS build-specific eight-byte prefix is separate from the unchanged ten-byte recipe; the wire PDT remains eight bytes.",
+        "remaining_evidence": "Fresh device/product binding and actual hardware execution for the selected Schneider profile remain unproven.",
+        "evidence": [
+          "src/knxplain/downloads/system_b.py",
+          "docs/specs/knx-specifications/pid27-recipe-trace.md"
+        ],
+        "hardware_verified": false
+      },
+      "historical_open_questions": [
+        "What documented ETS/import/plugin handling explains Count1 with ten InlineData bytes?"
+      ]
+    },
+    {
+      "id": "GAP-02",
+      "subject": "Manufacturer/OriginalManufacturer und fehlendes Legacy-Flag",
+      "mask": "0705",
+      "status": "TEILWEISE_GEKLAERT",
+      "MUSS": [
+        "The SDK flag documents whether a manufacturer identifier must be patched; its existence alone does not specify the missing-attribute selection rule."
+      ],
+      "SOLL": [],
+      "OFFEN": [
+        "Whole-product equivalence and real device/firmware compatibility cannot be inferred from a compatible manufacturer group."
+      ],
+      "IMPLEMENTIERUNGSREGEL": [
+        "Do not infer a default or choose between0008 and000A without explicit evidence for this product."
+      ],
+      "references": [
+        {
+          "source": "SDK",
+          "section": "ApplicationOptions.LegacyPatchManufacturerIdInTaskSegment",
+          "anchor": "<member name=\"P:Knx.Ets.Sdk.Product.ApplicationOptions.LegacyPatchManufacturerIdInTaskSegment\">",
+          "line": 3568
+        }
+      ],
+      "ets_reference": {
+        "status": "OFFEN",
+        "note": "No original ETS trace/internal-image comparison established for this point."
+      },
+      "test_links": [
+        "tests/downloads/test_download_tasks.py::test_task_identity_needs_a_verified_management_style_even_with_legacy_patch",
+        "tests/downloads/test_download_tasks.py::test_mask_file_style_two_keeps_the_own_identity_despite_legacy_patch"
+      ],
+      "expected_result": "Divergent identity with no proven option remains a blocker; an explicitly supported patch is handled separately.",
+      "test_coverage_note": "Links are existing supporting or blocking tests, not a claim that every new statement is already frozen/tested.",
+      "next_action": "Whole-product equivalence and real device/firmware compatibility cannot be inferred from a compatible manufacturer group.",
+      "observed_evidence": {
+        "source": "EVID",
+        "json_pointer": "/manufacturer_choice",
+        "authority": "observed source/capture; not a normative ETS transformation"
+      },
+      "historical_status": "OFFEN",
+      "historical_next_action": "Compare the exact product against an original ETS TaskSegment; release notes alone do not close the rule.",
+      "current_assessment": {
+        "date": "2026-11-10",
+        "implemented_offline": "Exact manufacturer identity or an explicit product master-data compatibility group drives task preparation; fresh task context is checked before mutation in the local workflow.",
+        "remaining_evidence": "Whole-product equivalence and real device/firmware compatibility cannot be inferred from a compatible manufacturer group.",
+        "evidence": [
+          "src/knxplain/products/compatibility.py",
+          "docs/evidence/archive/legacy-ets-completion.md"
+        ],
+        "hardware_verified": false
+      },
+      "historical_open_questions": [
+        "Which manufacturer field applies when the two values differ and the flag is absent?"
+      ]
+    },
+    {
+      "id": "GAP-03",
+      "subject": "Dynamische Tabellenaufteilung bei Maske0705",
+      "mask": "0705",
+      "status": "TEILWEISE_GEKLAERT",
+      "MUSS": [],
+      "SOLL": [],
+      "OFFEN": [
+        "Other table geometries and real allocation behavior still require case-specific evidence."
+      ],
+      "IMPLEMENTIERUNGSREGEL": [
+        "Do not transfer5705 redistribution rules to0705. Captured memory geometry is evidence of the current layout, not an ETS allocation algorithm."
+      ],
+      "references": [
+        {
+          "source": "CFG",
+          "section": "3.9.2 mask5705",
+          "anchor": "3.9.2 Configuration Procedures for mask 5705h",
+          "line": 3126,
+          "pdf_page": 66
+        }
+      ],
+      "ets_reference": {
+        "status": "OFFEN",
+        "note": "No original ETS trace/internal-image comparison established for this point."
+      },
+      "test_links": [
+        "tests/downloads/test_download_resources.py::test_product_literal_allocations_and_identity_are_never_rewritten"
+      ],
+      "expected_result": "Literal allocations and captured geometry are retained; unresolved geometry cannot be silently rewritten.",
+      "test_coverage_note": "Links are existing supporting or blocking tests, not a claim that every new statement is already frozen/tested.",
+      "next_action": "Other table geometries and real allocation behavior still require case-specific evidence.",
+      "observed_evidence": {
+        "source": "EVID",
+        "json_pointer": "/legacy_0705",
+        "authority": "observed source/capture; not a normative ETS transformation"
+      },
+      "historical_status": "OFFEN",
+      "historical_next_action": "Locate the earlier configuration edition or a manufacturer/ETS reference for0705; TI/KAIstack table sizing is only technical context.",
+      "current_assessment": {
+        "date": "2026-11-10",
+        "implemented_offline": "Resource-bound native preparation and complete captured table extents are implemented for the covered 0705 archives.",
+        "remaining_evidence": "Other table geometries and real allocation behavior still require case-specific evidence.",
+        "evidence": [
+          "src/knxplain/devices/masks/system7/table_capture.py",
+          "docs/evidence/archive/table-and-selector-completion.md"
+        ],
+        "hardware_verified": false
+      },
+      "historical_open_questions": [
+        "Where is the applicable legacy procedure equivalent to the missing sections3.2/3.3?",
+        "How is the target address/association-table split derived for the concrete Gira product?"
+      ]
+    },
+    {
+      "id": "GAP-04",
+      "subject": "Gira ETS_Download_I/II bei0x4BAD",
+      "mask": "0705",
+      "status": "TEILWEISE_GEKLAERT",
+      "MUSS": [],
+      "SOLL": [],
+      "OFFEN": [
+        "Real device effects, retention and whole-device restore suitability remain unproven."
+      ],
+      "IMPLEMENTIERUNGSREGEL": [
+        "Preserve manufacturer background0101 and captured0001 as separate evidence. Neither is automatically the download target."
+      ],
+      "references": [
+        {
+          "source": "SDK",
+          "section": "ApplicationProgram.PreEts4Style",
+          "anchor": "<member name=\"P:Knx.Ets.Sdk.Product.ApplicationProgram.PreEts4Style\">",
+          "line": 4086
+        }
+      ],
+      "ets_reference": {
+        "status": "OFFEN",
+        "note": "No original ETS trace/internal-image comparison established for this point."
+      },
+      "test_links": [
+        "tests/configuration/test_legacy_parameter_image.py::test_unknown_visibility_is_local_and_preserves_the_affected_capture",
+        "tests/configuration/test_legacy_parameter_image.py::test_pre_ets4_inactive_background_changes_only_the_parameter_bits_in_separate_candidate"
+      ],
+      "expected_result": "No normalisation or inferred target value; existing archived bytes remain unchanged.",
+      "test_coverage_note": "Links are existing supporting or blocking tests, not a claim that every new statement is already frozen/tested.",
+      "next_action": "Real device effects, retention and whole-device restore suitability remain unproven.",
+      "observed_evidence": {
+        "source": "EVID",
+        "json_pointer": "/gira",
+        "authority": "observed source/capture; not a normative ETS transformation"
+      },
+      "historical_status": "OFFEN",
+      "historical_next_action": "Compare an original ETS image for this application and parameter state; do not equate invisibility with inactivity.",
+      "current_assessment": {
+        "date": "2026-11-10",
+        "implemented_offline": "Gira policy bytes are prepared from explicit product/project policy and verified in fresh model reads; captured values and derived bytes retain separate provenance.",
+        "remaining_evidence": "Real device effects, retention and whole-device restore suitability remain unproven.",
+        "evidence": [
+          "src/knxplain/configuration/legacy_image.py",
+          "docs/evidence/archive/legacy-ets-completion.md",
+          "docs/developer/configuration/project-image-policy.md"
+        ],
+        "hardware_verified": false
+      },
+      "historical_open_questions": [
+        "Which image-generation rule chooses the values for these fields, including their inactive/invisible/legacy context?"
+      ]
+    },
+    {
+      "id": "GAP-05",
+      "subject": "PID_MAX_APDU_LENGTH, Dienstbudget und Pfad",
+      "mask": "07B0 / allgemeines Management",
+      "status": "TEILWEISE_GEKLAERT",
+      "MUSS": [
+        "PID56 reports a management APDU capacity from15 to254;255 is an escape code. Missing DeviceObject PID56 implies standard frames, at most15 in the property convention.",
+        "Extended-frame management must consider the local device, target and in-between couplers; a target value alone is insufficient.",
+        "DMP_MemWrite_RCo/RCoV standard ASDU capacity is12 bytes; DMP_UserMemWrite_RCo/RCoV is11 bytes."
+      ],
+      "SOLL": [],
+      "OFFEN": [
+        "Automatic complete active-path discovery and actual local/target/coupler capacity evidence remain missing."
+      ],
+      "IMPLEMENTIERUNGSREGEL": [
+        "Keep the configured raw codec byte budget separate from PID units. For the current representation, standard memory header4+data12 and user-memory header5+data11 each occupy16 serialised bytes.",
+        "The correspondence PID15 to16 raw codec bytes is a representation mapping derived from the service layouts/budgets; do not add link/network headers to it.",
+        "Before real extended use, discover local/target/path capacity and respect the specified fallback; a failed write must not be blindly replayed.",
+        "Calculate data budgets per service; a common conservative minimum is a local policy, not proof of the specified maximal-block transfer sequence."
+      ],
+      "references": [
+        {
+          "source": "RES",
+          "section": "4.3.7",
+          "anchor": "The value of PID_MAX_APDU_LENGTH may be in the range between 15 and 254",
+          "line": 2063,
+          "pdf_page": 46
+        },
+        {
+          "source": "CFG",
+          "section": "2.6.2",
+          "anchor": "MaxFrameLength(local) = 15",
+          "line": 1430,
+          "pdf_page": 32
+        },
+        {
+          "source": "MP",
+          "section": "3.16.2",
+          "anchor": "maximal size shall be 12 octets.",
+          "line": 5545,
+          "pdf_page": 100
+        },
+        {
+          "source": "MP",
+          "section": "3.19.2",
+          "anchor": "maximal size shall be 11 octets.",
+          "line": 5997,
+          "pdf_page": 109
+        },
+        {
+          "source": "AL",
+          "section": "3.4.3.1",
+          "line": 3152,
+          "anchor": "If the remote application process has a problem, e.g., Interface Object or Property does not exist, then the",
+          "pdf_page": 56
+        },
+        {
+          "source": "AL",
+          "section": "3.4.3.1",
+          "line": 3155,
+          "anchor": "The service shall not be confirmed negative for authorization reasons",
+          "pdf_page": 56
+        },
+        {
+          "source": "RES",
+          "section": "4.5.9",
+          "line": 4671,
+          "anchor": "In the Router Object, this Property shall contain the maximal APDU-length of the messages that it can",
+          "pdf_page": 100
+        },
+        {
+          "source": "RES",
+          "section": "4.7.17.1",
+          "line": 5769,
+          "anchor": "This Management Server shall hold in PID_MAX_LOCAL_APDU_LENGTH the maximal length of the",
+          "pdf_page": 124
+        },
+        {
+          "source": "CFG",
+          "section": "2.6.2.3",
+          "line": 1474,
+          "anchor": "2.6.2.3 3rd step: in all in-between couplers",
+          "pdf_page": 33
+        },
+        {
+          "source": "CFG",
+          "section": "2.6.3",
+          "line": 1520,
+          "anchor": "Failure of management with APDU-length > 55 shall firstly fall back to management with",
+          "pdf_page": 33
+        },
+        {
+          "source": "CFG",
+          "section": "2.6.3 note",
+          "line": 1530,
+          "anchor": "NOTE Bridges and Repeaters are not considered by the procedure according clause 2.6.2.",
+          "pdf_page": 34
+        }
+      ],
+      "ets_reference": {
+        "status": "OFFEN",
+        "note": "No original ETS trace/internal-image comparison established for this point."
+      },
+      "test_links": [
+        "tests/specification/test_requirements.py::test_apdu_cap_001",
+        "tests/specification/test_requirements.py::test_memory_header_001",
+        "tests/simulation/test_download_capacity.py::test_full_rehearsal_obeys_both_directional_limits",
+        "tests/simulation/test_download_capacity.py::test_full_rehearsal_preserves_all_data_and_writes_nothing",
+        "tests/cross_cutting/test_management_specification_extensions.py::test_pid56_path_budget",
+        "tests/cross_cutting/test_management_specification_extensions.py::test_pid56_invalid_or_escape_is_not_a_normal_budget",
+        "tests/cross_cutting/test_management_specification_extensions.py::test_standard_memory_service_budget_and_bytes",
+        "tests/cross_cutting/test_management_specification_extensions.py::test_extended_memory_count_field_limits",
+        "tests/cross_cutting/test_management_specification_extensions.py::test_relative_plan_uses_service_budget_across_64k_and_binding_boundaries",
+        "tests/simulation/test_capacity_property_detection.py::test_cancelled_probe_propagates_cancellation",
+        "tests/simulation/test_capacity_property_detection.py::test_communication_and_protocol_failures_never_become_absent_or_standard_limit",
+        "tests/simulation/test_capacity_property_detection.py::test_incorrect_pid56_shape_blocks_value_read",
+        "tests/simulation/test_capacity_property_detection.py::test_malformed_or_mismatched_negative_is_protocol_error",
+        "tests/simulation/test_capacity_property_detection.py::test_negative_description_has_unspecified_cause",
+        "tests/simulation/test_capacity_property_detection.py::test_negative_description_of_known_device_still_is_not_absence_proof",
+        "tests/simulation/test_capacity_property_detection.py::test_non_normal_pid56_values_are_not_standard_fallback",
+        "tests/simulation/test_capacity_property_detection.py::test_present_pid56_is_read_only_after_description_and_access_check",
+        "tests/simulation/test_capacity_property_detection.py::test_read_access_denied_preserves_present_property_and_skips_value_read"
+      ],
+      "expected_result": "Default raw16/16 fits standard Memory/UserMemory payload budgets; no claim of negotiated capacity.",
+      "test_coverage_note": "Links are existing supporting or blocking tests, not a claim that every new statement is already frozen/tested.",
+      "next_action": "Automatic complete active-path discovery and actual local/target/coupler capacity evidence remain missing.",
+      "implementation_update": "Offline adapter uses PID minimum across explicit path values; None means absent property, never a communication failure. Standard blocks are Memory12/UserMemory11; extended counts capped63/15. Replanning spans binding and64KiB boundaries. Configured simulator budgets remain explicitly labelled.",
+      "diagnostic_update": {
+        "implementation": "src/knxplain/downloads/runtime.py::probe_pid56",
+        "model_entry": "_Rehearsal.probe_target_capacity",
+        "matrix": "docs/specs/knx-specifications/data/knx-capacity-detection-requirements.json",
+        "cases": 37,
+        "rule": "No error result authorizes absent-PID fallback; negative Description cause is unspecified under AL3.4.3.1. PID69 is own-interface management; routing PID58 belongs to Router Object type6.",
+        "path_status": "CFG2.6 algorithm found and documented, actual path identification/readout still absent."
+      },
+      "historical_status": "TEILWEISE_GEKLAERT",
+      "historical_next_action": "Implement and independently validate capability/path discovery before any real extended transport. Pure budget adapter and per-service simulator planning are tested.",
+      "current_assessment": {
+        "date": "2026-11-10",
+        "implemented_offline": "PID56 classification, request/response budgets and local transport checks exist.",
+        "remaining_evidence": "Automatic complete active-path discovery and actual local/target/coupler capacity evidence remain missing.",
+        "evidence": [
+          "src/knxplain/downloads/path.py",
+          "docs/specs/knx-specifications/knx-capacity-property-detection.md"
+        ],
+        "hardware_verified": false
+      },
+      "historical_open_questions": [
+        "Actual local/target/coupler capability discovery is not implemented; the adapter requires explicitly supplied complete path evidence.",
+        "Keep the wording14/15 in Configuration Procedures visible until its layer/counting convention is fully reconciled; do not treat15 as free payload."
+      ]
+    },
+    {
+      "id": "GAP-06",
+      "subject": "Verify Mode: Zustand, Aktivierung und Verfahrenswahl",
+      "mask": "07B0 / SystemB",
+      "status": "TEILWEISE_GEKLAERT",
+      "MUSS": [
+        "PID_DEVICE_CONTROL14 bit2 is Verify Mode; detailed RCoV procedures read the byte and write it with bit2 set.",
+        "DMP_MemWrite_RCo and DMP_UserMemWrite_RCo SHALL NOT use device Verify Mode; verify=true in these procedures drives an explicit client MemoryRead/UserMemoryRead.",
+        "DMP_MemWrite_RCoV and DMP_UserMemWrite_RCoV use device Verify Mode; the receiver returns readback data.",
+        "Verify Mode defaults off, requires a transport connection to enable, and is cleared by the server on connection closure."
+      ],
+      "SOLL": [],
+      "OFFEN": [
+        "Actual behavior for additional device profiles remains to be demonstrated."
+      ],
+      "IMPLEMENTIERUNGSREGEL": [
+        "Select RCo versus RCoV explicitly; do not interpret every Verify=true as a request to enable device Verify Mode.",
+        "For RCoV, preserve other DeviceControl bits with read/modify/write. A fresh mode readback is an additional conservative client rule, not an inferred requirement of all RCo procedures.",
+        "Do not apply DeviceControl bit2 to PID_SERVICE_CONTROL8: PID8 bit2 is IndividualAddress_Write enable, not the required Verify bit."
+      ],
+      "references": [
+        {
+          "source": "RES",
+          "section": "4.2.14.7",
+          "anchor": "When opening a Transport Layer connection to the Management Server",
+          "line": 1557,
+          "pdf_page": 36
+        },
+        {
+          "source": "MP",
+          "section": "3.16.2",
+          "anchor": "The Verify Mode of the Management Server shall not be used.",
+          "line": 5537,
+          "pdf_page": 100
+        },
+        {
+          "source": "MP",
+          "section": "3.16.3",
+          "anchor": "In the data (DD) bit 2",
+          "line": 5651,
+          "pdf_page": 102
+        },
+        {
+          "source": "RES",
+          "section": "4.2.8",
+          "anchor": "2 Individual Address Write Enable 0 = disable (d)",
+          "line": 1362,
+          "pdf_page": 32
+        },
+        {
+          "source": "RES",
+          "section": "4.3.36 Table16",
+          "anchor": "0/4 4 Verify Mode PID_SERVICE_CONTROL",
+          "line": 3906,
+          "pdf_page": 84
+        }
+      ],
+      "ets_reference": {
+        "status": "OFFEN",
+        "note": "No original ETS trace/internal-image comparison established for this point."
+      },
+      "test_links": [
+        "tests/specification/test_requirements.py::test_memory_verify_001",
+        "tests/specification/test_requirements.py::test_memory_mode_001",
+        "tests/cross_cutting/test_management_specification_extensions.py::test_device_control_datatypes",
+        "tests/cross_cutting/test_management_specification_extensions.py::test_verify_mode_established_per_connection_and_other_bits_preserved",
+        "tests/cross_cutting/test_management_specification_extensions.py::test_connection_close_clears_only_verify_bit",
+        "tests/cross_cutting/test_management_specification_extensions.py::test_read_only_device_control_blocks_rcov_before_load",
+        "tests/cross_cutting/test_management_specification_extensions.py::test_unconfirmed_verify_activation_blocks_all_load_events",
+        "tests/cross_cutting/test_management_specification_extensions.py::test_verify_mode_drift_blocks_next_memory_write"
+      ],
+      "expected_result": "Both byte-response branches are supported; configured mode is not reported as established hardware state.",
+      "test_coverage_note": "Links are existing supporting or blocking tests, not a claim that every new statement is already frozen/tested.",
+      "next_action": "Actual behavior for additional device profiles remains to be demonstrated.",
+      "implementation_update": "RCo requires PID14 bit2 clear; RCoV read/modify/writes bit2 and confirms with a fresh read per connection. Every memory block checks current mode. Device closes clear only bit2; PID8 is never substituted. Confirmation/drift refusal are local stricter rules.",
+      "historical_status": "TEILWEISE_GEKLAERT",
+      "historical_next_action": "Retain the model-only status; establish transport/target identity and supported properties before real device verification. No hardware action is authorised.",
+      "current_assessment": {
+        "date": "2026-11-10",
+        "implemented_offline": "Verify-mode observation and write-response semantics are tested locally; the M112 real boundary forbids memory Verify Mode.",
+        "remaining_evidence": "Actual behavior for additional device profiles remains to be demonstrated.",
+        "evidence": [
+          "src/knxplain/downloads/engine.py",
+          "src/knxplain/programming/m112.py"
+        ],
+        "hardware_verified": false
+      },
+      "historical_open_questions": [
+        "Real device/transport confirmation is not implemented. PID14 establishment, preservation, fresh confirmation, drift refusal and session reset are implemented only in the independent in-memory model.",
+        "Reconcile the feature-summary reference to PID_SERVICE_CONTROL with the detailed PID14 procedures; do not use the summary as a write recipe."
+      ]
+    },
+    {
+      "id": "GAP-07",
+      "subject": "Offline während LoadCompleting und Abschlussnachweis",
+      "mask": "07B0 / Property-LSM",
+      "status": "TEILWEISE_GEKLAERT",
+      "MUSS": [
+        "LoadCompleted is the sent event; LoadCompleting5 is an intermediate state reported by the server.",
+        "If the server goes offline during LoadCompleting, it shall send LoadCompleting at least once beforehand in the response to LoadCompleted.",
+        "The client must allow at least30 seconds before treating an expected LSM transition as failed; this is not a universal reboot or reconnect timeout."
+      ],
+      "SOLL": [],
+      "OFFEN": [
+        "Hardware completion for additional profiles and real transport failures remains unproven."
+      ],
+      "IMPLEMENTIERUNGSREGEL": [
+        "Loss of connection during observed completion must not be promoted to success or trigger automatic download/write replay.",
+        "CompletionUnknown is a proposed client result state. Reconnect/read-only identity, load-state and content checks may establish a later result only under a separately specified policy."
+      ],
+      "references": [
+        {
+          "source": "RES",
+          "section": "4.23.2.3.2",
+          "anchor": "If the Management Server (MaS) goes offline during the state LoadCompleting",
+          "line": 13920,
+          "pdf_page": 294
+        },
+        {
+          "source": "RES",
+          "section": "4.23.2.1",
+          "anchor": "This time shall be the minimum delay",
+          "line": 13868,
+          "pdf_page": 293
+        }
+      ],
+      "ets_reference": {
+        "status": "OFFEN",
+        "note": "No original ETS trace/internal-image comparison established for this point."
+      },
+      "test_links": [
+        "tests/specification/test_requirements.py::test_lsm_states_002",
+        "tests/specification/test_requirements.py::test_lsm_time_001",
+        "tests/downloads/test_download_runtime.py::test_stuck_transition_has_one_bounded_wait_and_no_write_replay"
+      ],
+      "expected_result": "Never infer completed download from a timeout or successful reconnect alone.",
+      "test_coverage_note": "Links are existing supporting or blocking tests, not a claim that every new statement is already frozen/tested.",
+      "next_action": "Hardware completion for additional profiles and real transport failures remains unproven.",
+      "historical_status": "TEILWEISE_GEKLAERT",
+      "historical_next_action": "Add a separate read-only completion recovery design; keep actual writes and restarts unauthorised.",
+      "current_assessment": {
+        "date": "2026-11-10",
+        "implemented_offline": "Local completion, restart-dispatch intent and read-only reconciliation distinguish completed, uncertain and completion-pending jobs.",
+        "remaining_evidence": "Hardware completion for additional profiles and real transport failures remains unproven.",
+        "evidence": [
+          "src/knxplain/programming/job.py",
+          "docs/developer/programming/service.md"
+        ],
+        "hardware_verified": false
+      },
+      "historical_open_questions": [
+        "What mask/product-specific restart timing and stable identity/content evidence is required for a recovery check?",
+        "The existing simulator aborts with uncertain-state reporting; automatic completion recovery is not implemented."
+      ]
+    },
+    {
+      "id": "GAP-08",
+      "subject": "Veränderliche Speicherbereiche und MCB-CRC",
+      "mask": "07B0 / MCB",
+      "status": "TEILWEISE_GEKLAERT",
+      "MUSS": [
+        "CRC-Control bit0=0 marks an area that will not change after download; bit0=1 permits application changes after loading.",
+        "The device calculates CRC on Loading-to-Loaded using segment contents from the beginning; the CRC value is valid in Loaded only."
+      ],
+      "SOLL": [],
+      "OFFEN": [
+        "Binding the CRC input and retention behavior to additional real devices remains open."
+      ],
+      "IMPLEMENTIERUNGSREGEL": [
+        "Do not assume a captured CRC proves the later current contents of an application-mutable segment.",
+        "Do not infer that mutable segments are excluded from CRC or may be skipped during differential download.",
+        "Require a documented preservation/differential policy before overwriting any application-mutated bytes."
+      ],
+      "references": [
+        {
+          "source": "RES",
+          "section": "4.2.27.1.1",
+          "anchor": "If the CRC Control Byte, Bit 0 is set to 1",
+          "line": 1711,
+          "pdf_page": 39
+        },
+        {
+          "source": "RES",
+          "section": "4.2.27.1.2",
+          "anchor": "The CRC shall be calculated properly by the Management Server",
+          "line": 1715,
+          "pdf_page": 39
+        }
+      ],
+      "ets_reference": {
+        "status": "OFFEN",
+        "note": "No original ETS trace/internal-image comparison established for this point."
+      },
+      "test_links": [
+        "tests/specification/test_requirements.py::test_crc_001",
+        "tests/specification/test_requirements.py::test_mcb_001"
+      ],
+      "expected_result": "No unconditional CRC exception or differential-download enablement for mutable areas.",
+      "test_coverage_note": "Links are existing supporting or blocking tests, not a claim that every new statement is already frozen/tested.",
+      "next_action": "Binding the CRC input and retention behavior to additional real devices remains open.",
+      "historical_status": "TEILWEISE_GEKLAERT",
+      "historical_next_action": "Define and independently validate a segment preservation policy; do not remove the current CRC conflict blocker.",
+      "current_assessment": {
+        "date": "2026-11-10",
+        "implemented_offline": "Device-generated MCB CRCs, range/descriptor checks and retained versus mutable stamps are implemented in the local lifecycle.",
+        "remaining_evidence": "Binding the CRC input and retention behavior to additional real devices remains open.",
+        "evidence": [
+          "src/knxplain/downloads/system_b.py",
+          "docs/developer/downloads/crc-algorithm-conventions.md"
+        ],
+        "hardware_verified": false
+      },
+      "historical_open_questions": [
+        "How does ETS choose full/differential transfer and preservation for bit0=1 in the applicable profile?",
+        "The parameter/example CRC discrepancy remains separate: initFFFF gives29B1, whereas the example printsE5CC."
+      ]
+    },
+    {
+      "id": "GAP-09",
+      "subject": "ETS-Abbilderzeugung und CreateStandardImage",
+      "mask": "anwendungs-/profilabhängig",
+      "status": "TEILWEISE_GEKLAERT",
+      "MUSS": [
+        "The SDK method returns both load controls and image segments.",
+        "CreateStandardImage requires a Device-initialised download plugin; ApplicationProgram-only initialisation is not supported."
+      ],
+      "SOLL": [],
+      "OFFEN": [
+        "Complete equivalence to arbitrary ETS image-generation/plugin behavior is not established."
+      ],
+      "IMPLEMENTIERUNGSREGEL": [
+        "Treat parameter calculations, assignments, active modules/objects and table generation as dependencies requiring evidence, not as a proven ETS call order.",
+        "Do not reduce CreateStandardImage to buffer serialisation, and do not assume it performs every upstream calculation."
+      ],
+      "references": [
+        {
+          "source": "SDK",
+          "section": "DownloadPluginBase.CreateStandardImage",
+          "anchor": "<member name=\"M:Knx.Ets.Sdk.PlugIn.DownloadPluginBase.CreateStandardImage(Knx.Ets.Sdk.Network.DeviceAccessType,Knx.Ets.Sdk.PlugIn.LoadDeviceOptions)\">",
+          "line": 26916
+        },
+        {
+          "source": "SDK",
+          "section": "ApplicationProgram.PreEts4Style",
+          "anchor": "<member name=\"P:Knx.Ets.Sdk.Product.ApplicationProgram.PreEts4Style\">",
+          "line": 4086
+        }
+      ],
+      "ets_reference": {
+        "status": "OFFEN",
+        "note": "No original ETS trace/internal-image comparison established for this point."
+      },
+      "test_links": [
+        "tests/specification/test_requirements.py::test_image_001"
+      ],
+      "expected_result": "Unchanged snapshot simulation remains distinct from a complete ETS-equivalent changed-parameter image.",
+      "test_coverage_note": "Links are existing supporting or blocking tests, not a claim that every new statement is already frozen/tested.",
+      "next_action": "Complete equivalence to arbitrary ETS image-generation/plugin behavior is not established.",
+      "historical_status": "TEILWEISE_GEKLAERT",
+      "historical_next_action": "Obtain an authorised ETS device/plugin context and reference-image workflow without claiming undocumented SDK behavior.",
+      "current_assessment": {
+        "date": "2026-11-10",
+        "implemented_offline": "Native image version 7, product/project policies and bounded source-derived preparation are implemented and reproduced from archived inputs.",
+        "remaining_evidence": "Complete equivalence to arbitrary ETS image-generation/plugin behavior is not established.",
+        "evidence": [
+          "src/knxplain/configuration/image.py",
+          "docs/evidence/archive/legacy-ets-completion.md"
+        ],
+        "hardware_verified": false
+      },
+      "historical_open_questions": [
+        "Which computations are performed before the method and which within it for the applicable ETS/product versions?",
+        "No SDK execution or same-input original ETS reference image exists in our evidence."
+      ]
+    },
+    {
+      "id": "GAP-10",
+      "subject": "Quellenvorrang und Konfliktauflösung",
+      "mask": "alle unterstützten Profile",
+      "status": "OFFEN",
+      "MUSS": [],
+      "SOLL": [],
+      "OFFEN": [
+        "No universal official precedence rule or complete corpus conformance is claimed."
+      ],
+      "IMPLEMENTIERUNGSREGEL": [
+        "Record source version, profile, rule scope and explicit option activation for each decision.",
+        "Read general resource rules together with the profile. An SDK option name or manufacturer recipe alone does not establish a permitted override.",
+        "Keep unresolved source contradictions blocked; do not invent a universal hierarchy."
+      ],
+      "references": [
+        {
+          "source": "CFG",
+          "section": "1.1",
+          "anchor": "1.1 Management Procedure flexibility in the Configuration Procedures",
+          "line": 267,
+          "pdf_page": 8
+        },
+        {
+          "source": "SDK",
+          "section": "ApplicationOptions.LegacyPatchManufacturerIdInTaskSegment",
+          "anchor": "<member name=\"P:Knx.Ets.Sdk.Product.ApplicationOptions.LegacyPatchManufacturerIdInTaskSegment\">",
+          "line": 3568
+        }
+      ],
+      "ets_reference": {
+        "status": "OFFEN",
+        "note": "No original ETS trace/internal-image comparison established for this point."
+      },
+      "test_links": [
+        "tests/specification/test_requirements.py::test_mcb_001",
+        "tests/downloads/test_download_tasks.py::test_task_identity_needs_a_verified_management_style_even_with_legacy_patch",
+        "tests/downloads/test_download_tasks.py::test_mask_file_style_two_keeps_the_own_identity_despite_legacy_patch"
+      ],
+      "expected_result": "No silent exception or source substitution; a blocker stays a blocker until documented evidence closes it.",
+      "test_coverage_note": "Links are existing supporting or blocking tests, not a claim that every new statement is already frozen/tested.",
+      "next_action": "No universal official precedence rule or complete corpus conformance is claimed.",
+      "historical_status": "OFFEN",
+      "historical_next_action": "Establish case-specific applicability records rather than promoting the working methodology to an official precedence rule.",
+      "current_assessment": {
+        "date": "2026-11-10",
+        "implemented_offline": "Normative rules, build-specific ETS evidence and conservative local gates remain separately identified.",
+        "remaining_evidence": "No universal official precedence rule or complete corpus conformance is claimed.",
+        "evidence": [
+          "docs/specs/knx-specifications/knx-specification-audit.md",
+          "AGENTS.md"
+        ],
+        "hardware_verified": false
+      },
+      "historical_open_questions": [
+        "No general published total ordering of System Specification, Profile, manufacturer controls and SDK options has been established.",
+        "Resolve conflicts individually, including eight-byte MCB versus recipe data and detailed PID14 control versus the feature-table shorthand."
+      ]
+    }
+  ],
+  "protected_artifacts_changed": false,
+  "specification_test_coverage_complete": false,
+  "written": false,
+  "updated": "2026-11-10",
+  "assessment_policy": "Current assessments supplement the dated research observations. Frozen source/test catalogs and their statuses are unchanged."
+}

@@ -1,0 +1,133 @@
+{
+  "format": "knxplain-device-profile",
+  "version": 2,
+  "device_id": "b9e3271e24e05c96ab5977b80df8fccd",
+  "profile_name": "busch_jaeger_elektro_6131_20_b9e3271e24e05c96ab5977b80df8fccd",
+  "device": {
+    "manufacturer_name": "Busch-Jaeger Elektro",
+    "hardware_name": "6131/20 Busch-Präsenzmelder Mini",
+    "order_number": "6131/20",
+    "application": "M-0007_A-3120-32-269B",
+    "table_capacity": {
+      "address_max": 2047,
+      "association_max": 4096
+    }
+  },
+  "objects": {
+    "O-17_R-66": {
+      "number": 17,
+      "text": "P2: Ausgang 1",
+      "function_text": "Ausgang",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": true,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-33_R-91": {
+      "number": 33,
+      "text": "BR: Helligkeit",
+      "function_text": "Ausgang",
+      "dpts": [
+        {
+          "main": 9,
+          "sub": 4
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-1_R-21": {
+      "number": 1,
+      "text": "P1: Ausgang 1",
+      "function_text": "Ausgang",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": true,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-6_R-33": {
+      "number": 6,
+      "text": "P1: Freigabe Präsenz",
+      "function_text": "Eingang",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": true,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-22_R-78": {
+      "number": 22,
+      "text": "P2: Freigabe Präsenz",
+      "function_text": "Eingang",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": true,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-34_R-92": {
+      "number": 34,
+      "text": "BR: Alarm",
+      "function_text": "Ausgang",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 5
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    }
+  },
+  "checksum": "80b81dea55dddecd3196aecec39acc80d216256d444d0a7f57d5ccb97382b7c2"
+}

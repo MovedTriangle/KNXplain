@@ -1,0 +1,399 @@
+{
+  "format": "knxplain-offline-test-fixtures",
+  "version": 1,
+  "captured_on": "2026-11-10",
+  "hardware_verified_by_copy": false,
+  "policy": "Historical inputs copied byte-for-byte; not fresh hardware evidence. Protected tests and their sources unchanged.",
+  "files": [
+    {
+      "path": "tests/fixtures/evidence/archives/download-compiler-v5/1.1.1.zip",
+      "source": "archives/download-compiler-v5/1.1.1.zip",
+      "sha256": "6726b67fa6df4c7225653ffac203b44fe7bbbca651b36d697f2a47f1beb7c195",
+      "bytes": 1000512
+    },
+    {
+      "path": "tests/fixtures/evidence/archives/download-compiler-v5/1.1.7.json",
+      "source": "archives/download-compiler-v5/1.1.7.json",
+      "sha256": "0e3d8ba5fee7af6963d7ae6c8810f6aaf7f0085defba8e3a59b8c4027c7d3fd2",
+      "bytes": 630008
+    },
+    {
+      "path": "tests/fixtures/evidence/archives/download-compiler-v5/summary.json",
+      "source": "archives/download-compiler-v5/summary.json",
+      "sha256": "12461fa7ed3b3f2cecea6412110222a938d88c4ccb7f9ed0a5056552778aa10a",
+      "bytes": 7155
+    },
+    {
+      "path": "tests/fixtures/evidence/archives/download-compiler-v5/1.1.7.zip",
+      "source": "archives/download-compiler-v5/1.1.7.zip",
+      "sha256": "a34ff481b94a405a7b8511379a96a042575ae44e4d8dabfa3429a4bbddcaeed6",
+      "bytes": 592110
+    },
+    {
+      "path": "tests/fixtures/evidence/archives/download-compiler-v5/1.1.4.zip",
+      "source": "archives/download-compiler-v5/1.1.4.zip",
+      "sha256": "153534cead47edb29e8333e44397e3c1e5be53ad22194df5b51156b258f680ac",
+      "bytes": 209640
+    },
+    {
+      "path": "tests/fixtures/evidence/archives/download-compiler-v5/1.1.1.json",
+      "source": "archives/download-compiler-v5/1.1.1.json",
+      "sha256": "89fc4b98b87fec18d7842943fcc8a6b202a678dff23d2c1f1d39d5df840bda40",
+      "bytes": 646274
+    },
+    {
+      "path": "tests/fixtures/evidence/archives/download-compiler-v5/1.1.19.zip",
+      "source": "archives/download-compiler-v5/1.1.19.zip",
+      "sha256": "d5ad1fcc82869251c094f935441352f6810db5ba9ec980efb18f07c6904100f1",
+      "bytes": 374654
+    },
+    {
+      "path": "tests/fixtures/evidence/archives/download-compiler-v5/1.1.11.json",
+      "source": "archives/download-compiler-v5/1.1.11.json",
+      "sha256": "5798a8f7f76af72224881989c415f36e2b3a41fb82358b6caa1797b570f44edd",
+      "bytes": 521259
+    },
+    {
+      "path": "tests/fixtures/evidence/archives/download-compiler-v5/1.1.14.zip",
+      "source": "archives/download-compiler-v5/1.1.14.zip",
+      "sha256": "02920fcb0b69d321daf36b6c7fdbc317943256b87a58fbda2cab3bca1ac13d4b",
+      "bytes": 173138
+    },
+    {
+      "path": "tests/fixtures/evidence/archives/download-compiler-v5/1.1.11.zip",
+      "source": "archives/download-compiler-v5/1.1.11.zip",
+      "sha256": "d550541cffa4c5212b5ff5b4d2cd47ec8c34ca4ef8c8089bb7f984b2bb803251",
+      "bytes": 241268
+    },
+    {
+      "path": "tests/fixtures/evidence/archives/download-compiler-v5/1.1.14.json",
+      "source": "archives/download-compiler-v5/1.1.14.json",
+      "sha256": "f91db06fcd6edaff4c892869579c202fad56da83510feffbc8540d769bb106a7",
+      "bytes": 78170
+    },
+    {
+      "path": "tests/fixtures/evidence/archives/download-compiler-v5/1.1.4.json",
+      "source": "archives/download-compiler-v5/1.1.4.json",
+      "sha256": "3cbab5739671417a1c098c90610ae70c7ecc1cf1eef44b092f2dcb1343aa8ba4",
+      "bytes": 343236
+    },
+    {
+      "path": "tests/fixtures/evidence/archives/download-compiler-v5/1.1.19.json",
+      "source": "archives/download-compiler-v5/1.1.19.json",
+      "sha256": "aae6b9da3ebc2d246cf8ccfb1c241123851d7eb29add69e79a25fe3643f5d0fe",
+      "bytes": 1191899
+    },
+    {
+      "path": "tests/fixtures/evidence/archives/decoding-survey/1.1.11-response.json",
+      "source": "archives/decoding-survey/1.1.11-response.json",
+      "sha256": "a0e305863bb51693d3dd04951c8bbe505eb78f2305acb0046134b04aab2ecb5c",
+      "bytes": 350884
+    },
+    {
+      "path": "tests/fixtures/evidence/archives/decoding-survey/1.1.1-decoder-v3.json",
+      "source": "archives/decoding-survey/1.1.1-decoder-v3.json",
+      "sha256": "49eec57cd692ef27696bc1989a76fd37b9c719d5a03a6af45d1ea0a7b4ef6984",
+      "bytes": 435403
+    },
+    {
+      "path": "tests/fixtures/evidence/archives/decoding-survey/1.1.19-decoder-v3.json",
+      "source": "archives/decoding-survey/1.1.19-decoder-v3.json",
+      "sha256": "1a87e4800a7a1dcbdf3d7ae57713cc26448a191dad58fe385bb30ad55d9f7864",
+      "bytes": 595253
+    },
+    {
+      "path": "tests/fixtures/evidence/archives/decoding-survey/1.1.11-decoder-v3.json",
+      "source": "archives/decoding-survey/1.1.11-decoder-v3.json",
+      "sha256": "59e4e255d8cced949878c7d10aea6a8083b9c692a46fc63543abddf8751e5ebc",
+      "bytes": 314538
+    },
+    {
+      "path": "tests/fixtures/evidence/archives/decoding-survey/1.1.4-error.json",
+      "source": "archives/decoding-survey/1.1.4-error.json",
+      "sha256": "a7916398a33189fa5b13c41df424d7584440d640269754eb2102198e5dcd9212",
+      "bytes": 167
+    },
+    {
+      "path": "tests/fixtures/evidence/archives/decoding-survey/1.1.1-response.json",
+      "source": "archives/decoding-survey/1.1.1-response.json",
+      "sha256": "f6c0c2045b196d5903f6ed710ebffab4f67cac17bc849ef23460a39fc0826f6f",
+      "bytes": 301784
+    },
+    {
+      "path": "tests/fixtures/evidence/archives/decoding-survey/1.1.19-response.json",
+      "source": "archives/decoding-survey/1.1.19-response.json",
+      "sha256": "5aa2fe4646cd783e468276c2fd00db231fc84da5cee021c5d1ef6c4e21db4f4d",
+      "bytes": 666401
+    },
+    {
+      "path": "tests/fixtures/evidence/archives/decoding-survey/1.1.4-layout-error.json",
+      "source": "archives/decoding-survey/1.1.4-layout-error.json",
+      "sha256": "7a9e00259558fe280202d0867cd336c6c337ac400cc57285d477e7c602fa0fad",
+      "bytes": 240
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/products/Gira_ETS6_product_data.provenance.json",
+      "source": "projects/haus/products/Gira_ETS6_product_data.provenance.json",
+      "sha256": "961baf0fa9ebb8014c8058e87c329c2369484c59cd0dd162d2d1c7458feb1505",
+      "bytes": 1440
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/products/BJE_6131_20_V32.knxprod",
+      "source": "projects/haus/products/BJE_6131_20_V32.knxprod",
+      "sha256": "968888aa2a65b8188cc3a08c1c73e5d4fe603736fe6cd93ab53ed18cfc971fd6",
+      "bytes": 169875
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/products/KnxPowerSupply_v1.003.knxprod",
+      "source": "projects/haus/products/KnxPowerSupply_v1.003.knxprod",
+      "sha256": "82d918e0f1c6c0f54c4dc3efcd6e57c34b737b0bcb7e23aec351e1d043a50918",
+      "bytes": 261953
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/products/MDT_KP_AKI_AKS_03_Switch_Actuator_V32d.knxprod",
+      "source": "projects/haus/products/MDT_KP_AKI_AKS_03_Switch_Actuator_V32d.knxprod",
+      "sha256": "c9d0cf54ebc1dad47b680f574da3004913e8c9d2d8e24281a3e6246d2f4cccd5",
+      "bytes": 1002017
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/products/MDT_Reference_Motion_V43.knxprod",
+      "source": "projects/haus/products/MDT_Reference_Motion_V43.knxprod",
+      "sha256": "6cbc0128a94ee60cb6f7634fe4ce8a43b9735a785a3665b134bc866558834fde",
+      "bytes": 162680
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/products/MDT_Reference_Motion_V43.provenance.json",
+      "source": "projects/haus/products/MDT_Reference_Motion_V43.provenance.json",
+      "sha256": "d46382aa248f9ec418685d14aa99b64695e9f142cc10f925a177f72733ac75fc",
+      "bytes": 1281
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/products/MDT_KP_SCN_02_Time_Switch_V21.knxprod",
+      "source": "projects/haus/products/MDT_KP_SCN_02_Time_Switch_V21.knxprod",
+      "sha256": "4591c0881559e1197aaaef3988bc6352f66ee7fbec1dc558932c366ffdd2cd89",
+      "bytes": 308371
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/products/MDT_KP_SCN_03_Email_Function_IP_Router_Interface_Secure_V20c.knxprod",
+      "source": "projects/haus/products/MDT_KP_SCN_03_Email_Function_IP_Router_Interface_Secure_V20c.knxprod",
+      "sha256": "8f9785c0178f60e3f92653215303b5c3ec9eceb0745f3d5ab54d6b6c6a74b61e",
+      "bytes": 176372
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/products/MDT_KP_SCN_02_Motion_Detector_V44a.knxprod",
+      "source": "projects/haus/products/MDT_KP_SCN_02_Motion_Detector_V44a.knxprod",
+      "sha256": "fae41c7a48c9135a5b39854480a7399c8dfd82b5dc7389164e093707087a0321",
+      "bytes": 289051
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/products/Gira_ETS6_product_data.knxprod",
+      "source": "projects/haus/products/Gira_ETS6_product_data.knxprod",
+      "sha256": "951e3ba8c1a065d10b07fc5e92ff97180a6f8a940f49d91b491a0e2f4ffe91e4",
+      "bytes": 165503
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/products/MTN6185-xxxx_10_ETS5_2021_12_ALL9.knxprod",
+      "source": "projects/haus/products/MTN6185-xxxx_10_ETS5_2021_12_ALL9.knxprod",
+      "sha256": "3858366345fe67e5b67fa0926de7cf29fe9a2591250510a0d83a9ee526ed3668",
+      "bytes": 487804
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/products/ABB_BE_S_8_230_2_1_V13_ETS4.knxprod",
+      "source": "projects/haus/products/ABB_BE_S_8_230_2_1_V13_ETS4.knxprod",
+      "sha256": "31c7d135c68d0f1ad323b998539162334ff7c302159fa357e283f3861f28cc3a",
+      "bytes": 2058468
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/device-readings/1.1.7.json",
+      "source": "projects/haus/device-readings/1.1.7.json",
+      "sha256": "41448d2d226215a1bf9bb75c8fc982989202334d6a784b03a4bc3bc3c8ed37a7",
+      "bytes": 1325882
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/device-readings/1.1.17.json",
+      "source": "projects/haus/device-readings/1.1.17.json",
+      "sha256": "f742dc40e9afe8dc70e100d80b67a416d21809eef95cc1e8d3d50885944c4097",
+      "bytes": 35222
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/device-readings/1.1.6.json",
+      "source": "projects/haus/device-readings/1.1.6.json",
+      "sha256": "70f5f8f467c2f88b7b9b0c85061a02592f77b500c087e3c3b47d4e384b5a65e9",
+      "bytes": 1326045
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/device-readings/1.1.10.json",
+      "source": "projects/haus/device-readings/1.1.10.json",
+      "sha256": "a118e8ad99c97f1fd28930e602a2d6a96cf4829a750d1243a22fdeae8d07b2ef",
+      "bytes": 558300
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/device-readings/1.1.26.json",
+      "source": "projects/haus/device-readings/1.1.26.json",
+      "sha256": "b0f65feb900ae0cd06813bb78b6c67b6d1ace0236368480519541854e7bd2b49",
+      "bytes": 309172
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/device-readings/1.1.1.json",
+      "source": "projects/haus/device-readings/1.1.1.json",
+      "sha256": "5fc58246471cc635c497f4a6494672b2af50a26f992b4411ae4cef28b6204b9f",
+      "bytes": 1136521
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/device-readings/1.1.11.json",
+      "source": "projects/haus/device-readings/1.1.11.json",
+      "sha256": "34479578147fa98bc00f487854f9d6473f11035a47e28e879fd18732a273111b",
+      "bytes": 654714
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/device-readings/1.1.12.json",
+      "source": "projects/haus/device-readings/1.1.12.json",
+      "sha256": "f4a573af5cce0fe9ab260559d0286c30a2ca1e7b610e629a9e44383bd8b838c6",
+      "bytes": 548066
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/device-readings/1.1.28.json",
+      "source": "projects/haus/device-readings/1.1.28.json",
+      "sha256": "85ef3dc1c3f49ad1c13eccf97a6fb87713be14cc66f155b1e2bff7abbfe9c6d4",
+      "bytes": 1135749
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/device-readings/1.1.3.json",
+      "source": "projects/haus/device-readings/1.1.3.json",
+      "sha256": "336e9b32a61465e414458d22039136ece045df6c386364aeaa14e53685e71630",
+      "bytes": 572009
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/device-readings/1.1.24.json",
+      "source": "projects/haus/device-readings/1.1.24.json",
+      "sha256": "f2096a7cf4de38ab17af02439d86abe4486e8ffd3c232ae2ddf2ece3a2f873fb",
+      "bytes": 1326002
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/device-readings/1.1.25.json",
+      "source": "projects/haus/device-readings/1.1.25.json",
+      "sha256": "244ffa1b599354a4acf29ba377bf5715870c2977ed8d0d1d3ffa4f4b165afe9d",
+      "bytes": 35225
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/device-readings/1.1.2.json",
+      "source": "projects/haus/device-readings/1.1.2.json",
+      "sha256": "bc5ed1f0e360418192b7d4294c533b3fbd51943f4005f9ef3de7d9d791fcf921",
+      "bytes": 1701834
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/device-readings/1.1.13.json",
+      "source": "projects/haus/device-readings/1.1.13.json",
+      "sha256": "a620aea9c5d2e4634a68bcac6d8efcc03be1a03502bbc442ff9768fa0d0ff8f2",
+      "bytes": 547679
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/device-readings/1.1.18.json",
+      "source": "projects/haus/device-readings/1.1.18.json",
+      "sha256": "9205843df2bbd8b4e55860dcb67e5f6c81b1f76a46f58057e3ead269bbecdcd1",
+      "bytes": 35222
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/device-readings/1.1.22.json",
+      "source": "projects/haus/device-readings/1.1.22.json",
+      "sha256": "1367ce0ce1e814aaa204ed541ed161a6499d52c06e8a637fec46686d529bcfa4",
+      "bytes": 9562936
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/device-readings/1.1.14.json",
+      "source": "projects/haus/device-readings/1.1.14.json",
+      "sha256": "25966d354f823abae2666412cfd849145b30fe398e00339b4497cf8fc37847ab",
+      "bytes": 35222
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/device-readings/1.1.9.json",
+      "source": "projects/haus/device-readings/1.1.9.json",
+      "sha256": "d82669753dfd177bc1bf8d72109a8bf216ca7e1c0d1c13b9e6fef0bf342267c6",
+      "bytes": 558103
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/device-readings/1.1.8.json",
+      "source": "projects/haus/device-readings/1.1.8.json",
+      "sha256": "4048ee96174a4ff3c752357f3a386450ae18917dc106980b357ca5cf5aca77a0",
+      "bytes": 558010
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/device-readings/1.1.23.json",
+      "source": "projects/haus/device-readings/1.1.23.json",
+      "sha256": "9ff51389f87d8f92b869c9ea4ba8d3b3d4d2b585ca50417a50fca1a9aabe3832",
+      "bytes": 1326002
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/device-readings/1.1.4.json",
+      "source": "projects/haus/device-readings/1.1.4.json",
+      "sha256": "e10a7386acef2829817ddbc6cb9f86b976b870c9185d8197981069d107e97a13",
+      "bytes": 309791
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/device-readings/1.1.19.json",
+      "source": "projects/haus/device-readings/1.1.19.json",
+      "sha256": "22a37ff2afb1886b862c5552f327dc1ffb5abbeeeaf46ad58e26547cf0cfaad2",
+      "bytes": 1385586
+    },
+    {
+      "path": "tests/fixtures/evidence/projects/haus/project.json",
+      "source": "projects/haus/project.json",
+      "sha256": "929f6841a0dfc1a74441657e0439668f6522ceaaac86d21825f1505a13052cd5",
+      "bytes": 319766
+    },
+    {
+      "path": "tests/fixtures/evidence/samples/home.knxproj",
+      "source": "samples/home.knxproj",
+      "sha256": "184a6a87b171c59ea3547b075557666083daf2326d73acb17810452497c75540",
+      "bytes": 35844205
+    },
+    {
+      "path": "tests/fixtures/evidence/archives/led-parameter-write/corrected-task-candidate.zip",
+      "source": "archives/led-parameter-write/corrected-task-candidate.zip",
+      "sha256": "7f3a43c2c5626320329df49baa06cc9b3038e824400e1cd2299d0fe5cdd59edc",
+      "bytes": 201442
+    },
+    {
+      "path": "tests/fixtures/evidence/archives/led-parameter-write/return-led-candidate.zip",
+      "source": "archives/led-parameter-write/return-led-candidate.zip",
+      "sha256": "60d1466cd84d41f9dadd38ac3011110686a0dc0812f34e03c0be4f641f548423",
+      "bytes": 201445
+    },
+    {
+      "path": "tests/fixtures/evidence/archives/download-apdu-simulation/success.json",
+      "source": "archives/download-apdu-simulation/success.json",
+      "sha256": "470835dd487f4c89294d6ee4a96bda1f09f13e14a43379616e8fc66b1fb8f600",
+      "bytes": 94091
+    },
+    {
+      "path": "tests/fixtures/evidence/archives/ets-native-integration/verification.json",
+      "source": "archives/ets-native-integration/verification.json",
+      "sha256": "4a82bc212ce1888e123e2835bd72edf71d48d41fe5abde4e5ca42e46162136c7",
+      "bytes": 2896
+    },
+    {
+      "path": "tests/fixtures/evidence/archives/project-policy-correction/final-1.1.7.zip",
+      "source": "archives/project-policy-correction/final-1.1.7.zip",
+      "sha256": "4eeeb4ec892f60d682b495df8575187de7b1317529a47645e609098959f5c505",
+      "bytes": 782371
+    },
+    {
+      "path": "tests/fixtures/evidence/archives/device-snapshots/1.1.14-20261106T224822Z.json",
+      "source": "archives/device-snapshots/1.1.14-20261106T224822Z.json",
+      "sha256": "f9ebc4eaf7dbc325942c38e8202658e0cd4fabea7deca8f0f5b772bafa34701d",
+      "bytes": 16004
+    },
+    {
+      "path": "tests/fixtures/evidence/archives/product-research/Gira_21609110.vd4",
+      "source": "archives/product-research/Gira_21609110.vd4",
+      "sha256": "fc4937f7b31bf4d2399d3dc8bae5f8f9d0d5ceebd33333fe9870245e9198a4bf",
+      "bytes": 59707
+    },
+    {
+      "path": "tests/fixtures/evidence/archives/product-research/Gira_23439100.vd5",
+      "source": "archives/product-research/Gira_23439100.vd5",
+      "sha256": "b6438abb86a8e4d1cfeeabeabc6c911f7bebb0a17a83a2fc9819b3fbdf1bba0f",
+      "bytes": 33642
+    }
+  ]
+}

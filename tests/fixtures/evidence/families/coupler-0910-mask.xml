@@ -1,0 +1,19 @@
+<ns0:MaskVersion xmlns:ns0="http://knx.org/xml/project/23" Id="MV-0910" MaskVersion="2320" Name="Coupler 0910 (synthetisch)" ManagementModel="Bcu1" MediumTypeRefId="MT-0">
+  <ns0:HawkConfigurationData>
+    <ns0:Resources>
+      <ns0:Resource Name="GroupFilterTable" Access="remote">
+        <ns0:Location AddressSpace="LcFilterMemory" StartAddress="512" />
+        <ns0:ResourceType Length="3584" />
+        <ns0:AccessRights Read="Runtime" Write="Configuration" />
+      </ns0:Resource>
+    </ns0:Resources>
+    <ns0:Procedures>
+      <ns0:Procedure ProcedureType="Load" ProcedureSubType="all" Access="remote">
+        <ns0:LdCtrlConnect />
+        <ns0:LdCtrlClearLCFilterTable />
+        <ns0:LdCtrlWriteMem AddressSpace="LcFilter" Address="512" Size="3584" Verify="true" />
+        <ns0:LdCtrlDisconnect />
+      </ns0:Procedure>
+    </ns0:Procedures>
+  </ns0:HawkConfigurationData>
+</ns0:MaskVersion>

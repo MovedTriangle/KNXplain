@@ -1,0 +1,95 @@
+{
+  "format": "knxplain-device-profile",
+  "version": 2,
+  "device_id": "a4ef82fe1bed536f9b1ea348dcfe0e97",
+  "profile_name": "busch_jaeger_elektro_6131_20_a4ef82fe1bed536f9b1ea348dcfe0e97",
+  "device": {
+    "manufacturer_name": "Busch-Jaeger Elektro",
+    "hardware_name": "6131/20 Busch-Präsenzmelder Mini",
+    "order_number": "6131/20",
+    "application": "M-0007_A-3120-32-269B",
+    "table_capacity": {
+      "address_max": 2047,
+      "association_max": 4096
+    }
+  },
+  "objects": {
+    "O-10_R-1": {
+      "number": 10,
+      "text": "P1: Bewegung (Master)",
+      "function_text": "Ausgang",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-4_R-10": {
+      "number": 4,
+      "text": "P1: Aktorstatus",
+      "function_text": "Eingang",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": true,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-33_R-91": {
+      "number": 33,
+      "text": "BR: Helligkeit",
+      "function_text": "Ausgang",
+      "dpts": [
+        {
+          "main": 9,
+          "sub": null
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-40_R-98": {
+      "number": 40,
+      "text": "BR: LED",
+      "function_text": "Eingang",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    }
+  },
+  "checksum": "5f8072e3314e0c7137be4725284622c56b59d1dcb8927fd126916da9d78937c4"
+}

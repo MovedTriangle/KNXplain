@@ -1,0 +1,99 @@
+{
+ "labels": [
+  "None",
+  "Background",
+  "DefaultValue"
+ ],
+ "cases": [
+  {
+   "min_ets_version": "0",
+   "declared": 0,
+   "invisible": 1,
+   "inactive": 1
+  },
+  {
+   "min_ets_version": "0",
+   "declared": 1,
+   "invisible": 1,
+   "inactive": 1
+  },
+  {
+   "min_ets_version": "0",
+   "declared": 2,
+   "invisible": 1,
+   "inactive": 1
+  },
+  {
+   "min_ets_version": "3.0d",
+   "declared": 0,
+   "invisible": 1,
+   "inactive": 1
+  },
+  {
+   "min_ets_version": "3.0d",
+   "declared": 1,
+   "invisible": 1,
+   "inactive": 1
+  },
+  {
+   "min_ets_version": "3.0d",
+   "declared": 2,
+   "invisible": 1,
+   "inactive": 1
+  },
+  {
+   "min_ets_version": "4.0",
+   "declared": 0,
+   "invisible": 1,
+   "inactive": 1
+  },
+  {
+   "min_ets_version": "4.0",
+   "declared": 1,
+   "invisible": 1,
+   "inactive": 1
+  },
+  {
+   "min_ets_version": "4.0",
+   "declared": 2,
+   "invisible": 1,
+   "inactive": 1
+  },
+  {
+   "min_ets_version": "5.0",
+   "declared": 0,
+   "invisible": 0,
+   "inactive": 1
+  },
+  {
+   "min_ets_version": "5.0",
+   "declared": 1,
+   "invisible": 1,
+   "inactive": 1
+  },
+  {
+   "min_ets_version": "5.0",
+   "declared": 2,
+   "invisible": 2,
+   "inactive": 2
+  },
+  {
+   "min_ets_version": "6.0",
+   "declared": 0,
+   "invisible": 0,
+   "inactive": 1
+  },
+  {
+   "min_ets_version": "6.0",
+   "declared": 1,
+   "invisible": 1,
+   "inactive": 1
+  },
+  {
+   "min_ets_version": "6.0",
+   "declared": 2,
+   "invisible": 2,
+   "inactive": 2
+  }
+ ]
+}

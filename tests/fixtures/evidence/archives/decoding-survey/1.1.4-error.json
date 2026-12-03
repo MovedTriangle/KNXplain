@@ -1,0 +1,1 @@
+{"detail":"Auslesen fehlgeschlagen; die bisherige Auslesung bleibt erhalten. ManagementConnectionError: Memory read failed: address 0x4018 requested 12 octets, got 0"}

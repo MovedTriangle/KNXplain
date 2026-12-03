@@ -1,0 +1,243 @@
+{
+  "format": "knxplain-regenerated-fixtures",
+  "version": 1,
+  "plan": "B3 Task 4",
+  "files": [
+    {
+      "path": "evidence/projects/haus/device-readings/1.1.4.json",
+      "sha256": "e10a7386acef2829817ddbc6cb9f86b976b870c9185d8197981069d107e97a13",
+      "source_commit": "897c75b",
+      "generator": "scripts/fixtures/reread_historical_fixtures.py",
+      "source": "simulator re-read of historical capture",
+      "hardware_verified": false,
+      "values_verified": false,
+      "timestamps": "started and finished of the source capture",
+      "model_values": []
+    },
+    {
+      "path": "evidence/projects/haus/device-readings/1.1.6.json",
+      "sha256": "70f5f8f467c2f88b7b9b0c85061a02592f77b500c087e3c3b47d4e384b5a65e9",
+      "source_commit": "897c75b",
+      "generator": "scripts/fixtures/reread_historical_fixtures.py",
+      "source": "simulator re-read of historical capture",
+      "hardware_verified": false,
+      "values_verified": false,
+      "timestamps": "started and finished of the source capture",
+      "model_values": []
+    },
+    {
+      "path": "evidence/projects/haus/device-readings/1.1.7.json",
+      "sha256": "41448d2d226215a1bf9bb75c8fc982989202334d6a784b03a4bc3bc3c8ed37a7",
+      "source_commit": "8690fd5",
+      "generator": "knxplain configuration read, second of two identical captures",
+      "source": "real capture of 1.1.7 (Schneider, mask 07B0), project testone, 24 Nov 2026 (A4 Step 2)",
+      "hardware_verified": true,
+      "values_verified": true,
+      "timestamps": "started and finished of the real capture",
+      "model_values": [],
+      "note": "Values equal the B3 simulator re-read; the real IO list also holds object 50001."
+    },
+    {
+      "path": "evidence/projects/haus/device-readings/1.1.11.json",
+      "sha256": "34479578147fa98bc00f487854f9d6473f11035a47e28e879fd18732a273111b",
+      "source_commit": "5bb8df6",
+      "generator": "knxplain programming job readback (f18d14db, verified)",
+      "source": "real capture of 1.1.11 (Busch-Jaeger 6131/20, mask 07B0), project testone, 25 Nov 2026 (A5 Step 3)",
+      "hardware_verified": true,
+      "values_verified": true,
+      "timestamps": "started and finished of the real capture",
+      "model_values": [],
+      "note": "Memory segments and tables equal the B3 simulator re-read; the real IO list also holds object 50002."
+    },
+    {
+      "path": "evidence/projects/haus/device-readings/1.1.12.json",
+      "sha256": "f4a573af5cce0fe9ab260559d0286c30a2ca1e7b610e629a9e44383bd8b838c6",
+      "source_commit": "897c75b",
+      "generator": "scripts/fixtures/reread_historical_fixtures.py",
+      "source": "simulator re-read of historical capture",
+      "hardware_verified": false,
+      "values_verified": false,
+      "timestamps": "started and finished of the source capture",
+      "model_values": []
+    },
+    {
+      "path": "evidence/projects/haus/device-readings/1.1.13.json",
+      "sha256": "a620aea9c5d2e4634a68bcac6d8efcc03be1a03502bbc442ff9768fa0d0ff8f2",
+      "source_commit": "897c75b",
+      "generator": "scripts/fixtures/reread_historical_fixtures.py",
+      "source": "simulator re-read of historical capture",
+      "hardware_verified": false,
+      "values_verified": false,
+      "timestamps": "started and finished of the source capture",
+      "model_values": []
+    },
+    {
+      "path": "evidence/projects/haus/device-readings/1.1.19.json",
+      "sha256": "22a37ff2afb1886b862c5552f327dc1ffb5abbeeeaf46ad58e26547cf0cfaad2",
+      "source_commit": "897c75b",
+      "generator": "scripts/fixtures/reread_historical_fixtures.py",
+      "source": "simulator re-read of historical capture",
+      "hardware_verified": false,
+      "values_verified": false,
+      "timestamps": "started and finished of the source capture",
+      "model_values": []
+    },
+    {
+      "path": "evidence/projects/haus/device-readings/1.1.22.json",
+      "sha256": "1367ce0ce1e814aaa204ed541ed161a6499d52c06e8a637fec46686d529bcfa4",
+      "source_commit": "897c75b",
+      "generator": "scripts/fixtures/reread_historical_fixtures.py",
+      "source": "simulator re-read of historical capture",
+      "hardware_verified": false,
+      "values_verified": false,
+      "timestamps": "started and finished of the source capture",
+      "model_values": [
+        "table_segments:1/reference_before_hex 2 -> 4 bytes",
+        "table_segments:1/reference_after_hex 2 -> 4 bytes"
+      ]
+    },
+    {
+      "path": "evidence/projects/haus/device-readings/1.1.23.json",
+      "sha256": "9ff51389f87d8f92b869c9ea4ba8d3b3d4d2b585ca50417a50fca1a9aabe3832",
+      "source_commit": "897c75b",
+      "generator": "scripts/fixtures/reread_historical_fixtures.py",
+      "source": "simulator re-read of historical capture",
+      "hardware_verified": false,
+      "values_verified": false,
+      "timestamps": "started and finished of the source capture",
+      "model_values": []
+    },
+    {
+      "path": "evidence/projects/haus/device-readings/1.1.24.json",
+      "sha256": "f2096a7cf4de38ab17af02439d86abe4486e8ffd3c232ae2ddf2ece3a2f873fb",
+      "source_commit": "897c75b",
+      "generator": "scripts/fixtures/reread_historical_fixtures.py",
+      "source": "simulator re-read of historical capture",
+      "hardware_verified": false,
+      "values_verified": false,
+      "timestamps": "started and finished of the source capture",
+      "model_values": []
+    },
+    {
+      "path": "evidence/projects/haus/device-readings/1.1.26.json",
+      "sha256": "b0f65feb900ae0cd06813bb78b6c67b6d1ace0236368480519541854e7bd2b49",
+      "source_commit": "897c75b",
+      "generator": "scripts/fixtures/reread_historical_fixtures.py",
+      "source": "simulator re-read of historical capture",
+      "hardware_verified": false,
+      "values_verified": false,
+      "timestamps": "started and finished of the source capture",
+      "model_values": []
+    },
+    {
+      "path": "evidence/archives/download-compiler-v5/1.1.4.zip",
+      "sha256": "153534cead47edb29e8333e44397e3c1e5be53ad22194df5b51156b258f680ac",
+      "source_commit": "897c75b",
+      "generator": "scripts/fixtures/reread_historical_fixtures.py",
+      "source": "simulator re-read of historical capture",
+      "hardware_verified": false,
+      "values_verified": false,
+      "timestamps": "started and finished of the source capture",
+      "model_values": []
+    },
+    {
+      "path": "evidence/archives/download-compiler-v5/1.1.4.json",
+      "sha256": "3cbab5739671417a1c098c90610ae70c7ecc1cf1eef44b092f2dcb1343aa8ba4",
+      "source_commit": "897c75b",
+      "generator": "scripts/fixtures/reread_historical_fixtures.py",
+      "source": "simulator re-read of historical capture",
+      "hardware_verified": false,
+      "values_verified": false,
+      "timestamps": "started and finished of the source capture",
+      "model_values": []
+    },
+    {
+      "path": "evidence/archives/download-compiler-v5/1.1.7.zip",
+      "sha256": "a34ff481b94a405a7b8511379a96a042575ae44e4d8dabfa3429a4bbddcaeed6",
+      "source_commit": "897c75b",
+      "generator": "scripts/fixtures/reread_historical_fixtures.py",
+      "source": "simulator re-read of historical capture",
+      "hardware_verified": false,
+      "values_verified": false,
+      "timestamps": "started and finished of the source capture",
+      "model_values": []
+    },
+    {
+      "path": "evidence/archives/download-compiler-v5/1.1.7.json",
+      "sha256": "0e3d8ba5fee7af6963d7ae6c8810f6aaf7f0085defba8e3a59b8c4027c7d3fd2",
+      "source_commit": "897c75b",
+      "generator": "scripts/fixtures/reread_historical_fixtures.py",
+      "source": "simulator re-read of historical capture",
+      "hardware_verified": false,
+      "values_verified": false,
+      "timestamps": "started and finished of the source capture",
+      "model_values": []
+    },
+    {
+      "path": "evidence/archives/download-compiler-v5/1.1.11.zip",
+      "sha256": "d550541cffa4c5212b5ff5b4d2cd47ec8c34ca4ef8c8089bb7f984b2bb803251",
+      "source_commit": "897c75b",
+      "generator": "scripts/fixtures/reread_historical_fixtures.py",
+      "source": "simulator re-read of historical capture",
+      "hardware_verified": false,
+      "values_verified": false,
+      "timestamps": "started and finished of the source capture",
+      "model_values": []
+    },
+    {
+      "path": "evidence/archives/download-compiler-v5/1.1.11.json",
+      "sha256": "5798a8f7f76af72224881989c415f36e2b3a41fb82358b6caa1797b570f44edd",
+      "source_commit": "897c75b",
+      "generator": "scripts/fixtures/reread_historical_fixtures.py",
+      "source": "simulator re-read of historical capture",
+      "hardware_verified": false,
+      "values_verified": false,
+      "timestamps": "started and finished of the source capture",
+      "model_values": []
+    },
+    {
+      "path": "evidence/archives/project-policy-correction/final-1.1.7.zip",
+      "sha256": "4eeeb4ec892f60d682b495df8575187de7b1317529a47645e609098959f5c505",
+      "source_commit": "897c75b",
+      "generator": "scripts/fixtures/reread_historical_fixtures.py",
+      "source": "simulator re-read of historical capture",
+      "hardware_verified": false,
+      "values_verified": false,
+      "timestamps": "started and finished of the source capture",
+      "model_values": []
+    },
+    {
+      "path": "specification/1.1.7.zip",
+      "sha256": "9d30a27fc16a84468123a6ce6fec575e99893a6b860e64ea9d00c54e2cb722a2",
+      "source_commit": "897c75b",
+      "generator": "scripts/fixtures/reread_historical_fixtures.py",
+      "source": "simulator re-read of historical capture",
+      "hardware_verified": false,
+      "values_verified": false,
+      "timestamps": "started and finished of the source capture",
+      "model_values": []
+    },
+    {
+      "path": "evidence/archives/download-compiler-v5/1.1.19.zip",
+      "sha256": "d5ad1fcc82869251c094f935441352f6810db5ba9ec980efb18f07c6904100f1",
+      "source_commit": "897c75b",
+      "generator": "scripts/fixtures/reread_historical_fixtures.py",
+      "source": "simulator re-read of historical capture",
+      "hardware_verified": false,
+      "values_verified": false,
+      "timestamps": "started and finished of the source capture",
+      "model_values": []
+    },
+    {
+      "path": "evidence/archives/download-compiler-v5/1.1.19.json",
+      "sha256": "aae6b9da3ebc2d246cf8ccfb1c241123851d7eb29add69e79a25fe3643f5d0fe",
+      "source_commit": "897c75b",
+      "generator": "scripts/fixtures/reread_historical_fixtures.py",
+      "source": "simulator re-read of historical capture",
+      "hardware_verified": false,
+      "values_verified": false,
+      "timestamps": "started and finished of the source capture",
+      "model_values": []
+    }
+  ]
+}

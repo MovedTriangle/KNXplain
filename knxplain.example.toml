@@ -1,0 +1,13 @@
+# Template for the KNXplain settings. To change them, copy it to knxplain.toml in the same folder.
+# The file is read only at startup: restart KNXplain after a change.
+# The environment variables KNXPLAIN_PORT and KNXPLAIN_HOST take precedence over this file.
+
+[server]
+# Port of the user interface. 5697
+port = 5697
+# Host the server listens on. 127.0.0.1 means: this computer only.
+host = "127.0.0.1"
+
+[ui]
+# Language of the user interface: "en" (English, default) or "de" (German).
+language = "en"

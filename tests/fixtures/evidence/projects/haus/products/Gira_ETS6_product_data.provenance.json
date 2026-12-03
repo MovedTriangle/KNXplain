@@ -1,0 +1,32 @@
+{
+  "source": "gira-test.knxproj",
+  "source_sha256": "2afbb5c8a8484f9f678875571f55276c97c78983647af27071a1a20e905b926f",
+  "output_sha256": "951e3ba8c1a065d10b07fc5e92ff97180a6f8a940f49d91b491a0e2f4ffe91e4",
+  "applications": [
+    {
+      "Id": "M-0008_A-20CD-11-777D-O000A",
+      "ApplicationNumber": "8397",
+      "ApplicationVersion": "17",
+      "MaskVersion": "MV-0705",
+      "Name": "Rolllade 20CD11",
+      "Hash": "d1EdYwP/99oPleG9dFNqfQ=="
+    },
+    {
+      "Id": "M-0008_A-C016-02-1019",
+      "ApplicationNumber": "49174",
+      "ApplicationVersion": "2",
+      "MaskVersion": "MV-0705",
+      "Name": "Gira KNX smoke alarm device C01602",
+      "Hash": "EB0yt+IsyuGB+HMRlA11GQ=="
+    }
+  ],
+  "entries_sha256": {
+    "M-0008.signature": "961c823978bf454e3656a6ffcfa603a53a2be5c0fa3ad5cc1192840d13482137",
+    "M-0008/Catalog.xml": "f7b32e97e48ad9def2a21aa6d2a4da0e0eb8ace9f7a85d82c8ce6fef6c85bc3f",
+    "M-0008/Hardware.xml": "60120f3cebf9b55750b5e06a32c7116ce5123652294bf2ff287cf68d3049dcf1",
+    "M-0008/M-0008_A-20CD-11-777D-O000A.xml": "e7ce3795b7c27e962075c5c0f29e8b8aa3e9f2532d7f424d5ed935022cb060f2",
+    "M-0008/M-0008_A-C016-02-1019.xml": "1bad515da3ef3d28817bc947c4e62041930e0fa4fd923b83204a6b2855d62325",
+    "knx_master.xml": "251d9d9d11c5ddd84590ce54e5722ae606f10b3a6fcdc429506cf9d14ad6c7d5"
+  },
+  "note": "Manufacturer entries preserved; project data excluded. No new ETS signature generated or verified."
+}

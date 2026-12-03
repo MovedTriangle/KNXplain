@@ -1,0 +1,18 @@
+/* Print layout of the documents view (#docs): one page per room, the footer with project version and time on every page. Only the print
+   dialog of the browser makes the PDF. Loaded with media="print", so it never changes the screen. */
+@page { size: A4; margin: 15mm 12mm 20mm; }
+body { display: block; min-height: 0; color: #000; background: #fff; }
+.app-header, .skip-link, #change-bar-host, #toast-region, #live-region, .no-print, .page-heading, noscript { display: none !important; }
+main, .workspace, .ws-main { display: block; height: auto; padding: 0; margin: 0; max-width: none; overflow: visible; }
+.ws-sidebar, .ws-aside { display: none !important; }
+.print-footer { position: fixed; right: 0; bottom: 0; left: 0; display: block; padding-top: 4mm; font-size: 9pt; text-align: center; border-top: 1px solid #000; }
+.doc-room { break-after: page; break-inside: avoid-page; }
+.doc-room:last-child { break-after: auto; }
+.doc-room h2 { margin: 0 0 2mm; font-size: 16pt; }
+.doc-room h3 { margin: 4mm 0 1mm; font-size: 12pt; }
+.doc-table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+.doc-table th, .doc-table td { padding: 1mm 2mm; text-align: left; border: 1px solid #666; vertical-align: top; }
+.doc-table thead { display: table-header-group; }
+.doc-table tr { break-inside: avoid; }
+.doc-caption { margin-bottom: 2mm; font-size: 14pt; font-weight: 700; text-align: left; }
+a { color: #000; text-decoration: none; }

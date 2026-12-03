@@ -1,0 +1,128 @@
+{
+  "format": "knxplain-offline-programming-verification",
+  "version": 1,
+  "success": true,
+  "hardware_verified": false,
+  "bus_accessed": false,
+  "limitations": [
+    "Historical captures; no fresh device or active-path evidence",
+    "Partial modes proven only for the local Schneider 1.1.7 model",
+    "No real write or restart authorization; no full KNX conformance claim"
+  ],
+  "cases": [
+    {
+      "address": "1.1.1",
+      "mode": "full",
+      "archive_sha256": "6726b67fa6df4c7225653ffac203b44fe7bbbca651b36d697f2a47f1beb7c195",
+      "success": true,
+      "bytes_verified": 2044,
+      "simulation_only": true,
+      "hardware_verified": false,
+      "written": false,
+      "channel_closed": true,
+      "error": null
+    },
+    {
+      "address": "1.1.4",
+      "mode": "full",
+      "archive_sha256": "593d9ecfeee127e0eb37e6c04db60862f9aef5d06eb1851d7fd28958194be27b",
+      "success": true,
+      "bytes_verified": 3124,
+      "simulation_only": true,
+      "hardware_verified": false,
+      "written": false,
+      "channel_closed": true,
+      "error": null
+    },
+    {
+      "address": "1.1.7",
+      "mode": "full",
+      "archive_sha256": "89f4b08300ca31ece7bca6d5ba225b4e481ccbe8ab09f9f4b37cbcd3c265742e",
+      "success": true,
+      "bytes_verified": 295,
+      "simulation_only": true,
+      "hardware_verified": false,
+      "written": false,
+      "channel_closed": true,
+      "error": null
+    },
+    {
+      "address": "1.1.11",
+      "mode": "full",
+      "archive_sha256": "5852816db489ceaf74cf6dc74a07222588c8bab2122c093560d79389a6698b9e",
+      "success": true,
+      "bytes_verified": 373,
+      "simulation_only": true,
+      "hardware_verified": false,
+      "written": false,
+      "channel_closed": true,
+      "error": null
+    },
+    {
+      "address": "1.1.14",
+      "mode": "full",
+      "archive_sha256": "02920fcb0b69d321daf36b6c7fdbc317943256b87a58fbda2cab3bca1ac13d4b",
+      "success": true,
+      "bytes_verified": 1332,
+      "simulation_only": true,
+      "hardware_verified": false,
+      "written": false,
+      "channel_closed": true,
+      "error": null
+    },
+    {
+      "address": "1.1.19",
+      "mode": "full",
+      "archive_sha256": "a8b6d6f95d4b1386818568294cd153e56ad2833fc8e52fd2e69755bf2ef80fe7",
+      "success": true,
+      "bytes_verified": 8840,
+      "simulation_only": true,
+      "hardware_verified": false,
+      "written": false,
+      "channel_closed": true,
+      "error": null
+    },
+    {
+      "address": "1.1.7",
+      "mode": "par",
+      "archive_sha256": "89f4b08300ca31ece7bca6d5ba225b4e481ccbe8ab09f9f4b37cbcd3c265742e",
+      "success": true,
+      "bytes_verified": 207,
+      "simulation_only": true,
+      "hardware_verified": false,
+      "written": false,
+      "channel_closed": true,
+      "error": null,
+      "retention_checks": 6,
+      "base_comparisons": 2
+    },
+    {
+      "address": "1.1.7",
+      "mode": "grp",
+      "archive_sha256": "89f4b08300ca31ece7bca6d5ba225b4e481ccbe8ab09f9f4b37cbcd3c265742e",
+      "success": true,
+      "bytes_verified": 88,
+      "simulation_only": true,
+      "hardware_verified": false,
+      "written": false,
+      "channel_closed": true,
+      "error": null,
+      "retention_checks": 2,
+      "base_comparisons": 0
+    },
+    {
+      "address": "1.1.7",
+      "mode": "par,grp",
+      "archive_sha256": "89f4b08300ca31ece7bca6d5ba225b4e481ccbe8ab09f9f4b37cbcd3c265742e",
+      "success": true,
+      "bytes_verified": 295,
+      "simulation_only": true,
+      "hardware_verified": false,
+      "written": false,
+      "channel_closed": true,
+      "error": null,
+      "retention_checks": 0,
+      "base_comparisons": 2
+    }
+  ]
+}

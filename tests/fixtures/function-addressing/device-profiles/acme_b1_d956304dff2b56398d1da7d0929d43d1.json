@@ -1,0 +1,92 @@
+{
+  "format": "knxplain-device-profile",
+  "version": 2,
+  "device_id": "d956304dff2b56398d1da7d0929d43d1",
+  "profile_name": "acme_b1_d956304dff2b56398d1da7d0929d43d1",
+  "device": {
+    "manufacturer_name": "Acme",
+    "hardware_name": "BTN",
+    "order_number": "B1"
+  },
+  "objects": {
+    "O-1": {
+      "name": "Switch A",
+      "number": 4,
+      "text": "Switch A",
+      "function_text": "Function 1",
+      "description": "",
+      "device_application": "M-0001_A-0001",
+      "module_def": null,
+      "channel": null,
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "object_size": "1 Bit",
+      "dpas": null,
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-2": {
+      "name": "Switch B",
+      "number": 5,
+      "text": "Switch B",
+      "function_text": "Function 2",
+      "description": "",
+      "device_application": "M-0001_A-0001",
+      "module_def": null,
+      "channel": null,
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "object_size": "1 Bit",
+      "dpas": null,
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-3": {
+      "name": "Temperature",
+      "number": 6,
+      "text": "Temperature",
+      "function_text": "Sensor",
+      "description": "",
+      "device_application": "M-0001_A-0001",
+      "module_def": null,
+      "channel": null,
+      "dpts": [
+        {
+          "main": 9,
+          "sub": 1
+        }
+      ],
+      "object_size": "1 Bit",
+      "dpas": null,
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    }
+  },
+  "checksum": "9f9edd09bc2bfe0f791ecde342ed1b610fb32dba38448ca9adbcda1c5124aa4b"
+}

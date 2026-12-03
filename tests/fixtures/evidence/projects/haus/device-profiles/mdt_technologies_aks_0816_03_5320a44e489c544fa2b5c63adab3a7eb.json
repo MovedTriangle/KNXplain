@@ -1,0 +1,23 @@
+{
+  "format": "knxplain-device-profile",
+  "version": 2,
+  "device_id": "5320a44e489c544fa2b5c63adab3a7eb",
+  "profile_name": "mdt_technologies_aks_0816_03_5320a44e489c544fa2b5c63adab3a7eb",
+  "device": {
+    "manufacturer_name": "MDT technologies",
+    "hardware_name": "Schaltaktoren 8-fach",
+    "order_number": "AKS-0816.03",
+    "application": "M-0083_A-0015-32-D356",
+    "table_capacity": {
+      "address_max": 255,
+      "association_max": 255
+    },
+    "adopted_from_device": {
+      "mask": "0x0705",
+      "application_number": 21,
+      "application_version": 50,
+      "order_info": "0816T"
+    }
+  },
+  "checksum": "20f1d9122422da5ad319a4343c8ae7df447eb6394bb912de6c9f7e0841e99f3c"
+}

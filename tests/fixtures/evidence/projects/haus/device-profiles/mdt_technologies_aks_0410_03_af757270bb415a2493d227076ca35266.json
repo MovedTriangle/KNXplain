@@ -1,0 +1,285 @@
+{
+  "format": "knxplain-device-profile",
+  "version": 2,
+  "device_id": "af757270bb415a2493d227076ca35266",
+  "profile_name": "mdt_technologies_aks_0410_03_af757270bb415a2493d227076ca35266",
+  "device": {
+    "manufacturer_name": "MDT technologies",
+    "hardware_name": "AKS-0410.03 Switch Actuator 4-fold, 4SU, 10A",
+    "order_number": "AKS-0410.03",
+    "application": "M-0083_A-0016-32-22F5",
+    "table_capacity": {
+      "address_max": 255,
+      "association_max": 255
+    }
+  },
+  "objects": {
+    "O-0_R-16": {
+      "number": 0,
+      "text": "Channel A: ",
+      "function_text": "Switch On/Off",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-7_R-18": {
+      "number": 7,
+      "text": "Channel A: ",
+      "function_text": "State",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 11
+        }
+      ],
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "MD-1_M-1_MI-1_O-2-0_R-1": {
+      "number": 12,
+      "text": "Channel B: {{0}}",
+      "function_text": "Switch On/Off",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "MD-1_M-1_MI-1_O-2-7_R-3": {
+      "number": 19,
+      "text": "Channel B: {{0}}",
+      "function_text": "State",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 11
+        }
+      ],
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "MD-1_M-4_MI-1_O-2-0_R-1": {
+      "number": 24,
+      "text": "Channel C: {{0}}",
+      "function_text": "Switch On/Off",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "MD-1_M-4_MI-1_O-2-7_R-3": {
+      "number": 31,
+      "text": "Channel C: {{0}}",
+      "function_text": "State",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 11
+        }
+      ],
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-48_R-1": {
+      "number": 48,
+      "text": "Central function",
+      "function_text": "Switch On/Off",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-50_R-2": {
+      "number": 50,
+      "text": "Central function",
+      "function_text": "Operating",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 11
+        }
+      ],
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "MD-1_M-1_MI-1_O-2-4_R-2": {
+      "number": 16,
+      "text": "Channel B: {{0}}",
+      "function_text": "Lock",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 3
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "MD-1_M-4_MI-1_O-2-4_R-2": {
+      "number": 28,
+      "text": "Channel C: {{0}}",
+      "function_text": "Lock",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 3
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "MD-1_M-7_MI-1_O-2-0_R-1": {
+      "number": 36,
+      "text": "Channel D: {{0}}",
+      "function_text": "Switch On/Off",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "MD-1_M-7_MI-1_O-2-4_R-2": {
+      "number": 40,
+      "text": "Channel D: {{0}}",
+      "function_text": "Lock",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 3
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "MD-1_M-7_MI-1_O-2-7_R-3": {
+      "number": 43,
+      "text": "Channel D: {{0}}",
+      "function_text": "State",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 11
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-4_R-17": {
+      "number": 4,
+      "text": "Channel A: {{0}}",
+      "function_text": "Lock",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 3
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    }
+  },
+  "checksum": "b67d0ff0ac33ccac706d0afd9257c2458dd0bf8080d3b340b375ad7310721249"
+}

@@ -1,0 +1,249 @@
+{
+  "format": "knxplain-device-profile",
+  "version": 2,
+  "device_id": "c359a78287e85f368659f44371a05bdc",
+  "profile_name": "schneider_electric_industries_sas_mtn6185_60xx_c359a78287e85f368659f44371a05bdc",
+  "device": {
+    "manufacturer_name": "Schneider Electric Industries SAS",
+    "hardware_name": "Push-button Pro T, System Design",
+    "order_number": "MTN6185-60xx",
+    "application": "M-0064_A-1841-10-2560",
+    "table_capacity": {
+      "address_max": 250,
+      "association_max": 250
+    }
+  },
+  "objects": {
+    "O-1_R-28": {
+      "number": 1,
+      "text": "Switch object A",
+      "function_text": "Function 1",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": null
+        },
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-4_R-114": {
+      "number": 4,
+      "text": "Switch object A",
+      "function_text": "Function 2",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": null
+        },
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-7_R-200": {
+      "number": 7,
+      "text": "Switch object A",
+      "function_text": "Function 3",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": null
+        },
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-10_R-319": {
+      "number": 10,
+      "text": "Stop/step object",
+      "function_text": "Function 4",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": null
+        },
+        {
+          "main": 1,
+          "sub": 7
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-11_R-320": {
+      "number": 11,
+      "text": "Movement object",
+      "function_text": "Function 4",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": null
+        },
+        {
+          "main": 1,
+          "sub": 8
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-18_R-358": {
+      "number": 18,
+      "text": "Actual temperature Celsius 2B",
+      "function_text": "Temperature sensor",
+      "dpts": [
+        {
+          "main": 9,
+          "sub": null
+        },
+        {
+          "main": 9,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-12_R-323": {
+      "number": 12,
+      "text": "Status feedback object",
+      "function_text": "Function 4",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": null
+        },
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-15_R-355": {
+      "number": 15,
+      "text": "Proximity output",
+      "function_text": "Proximity function",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": null
+        },
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-16_R-361": {
+      "number": 16,
+      "text": "Night mode input",
+      "function_text": "Night mode LEDs",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": null
+        },
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-17_R-362": {
+      "number": 17,
+      "text": "Collected status feedback object",
+      "function_text": "Feedback",
+      "dpts": [
+        {
+          "main": 27,
+          "sub": null
+        },
+        {
+          "main": 27,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    }
+  },
+  "checksum": "a5ca87be919c97ec957db9df21da7947ff6a8d4ce4eaf9770606a038677e09da"
+}

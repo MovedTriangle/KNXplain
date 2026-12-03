@@ -1,0 +1,741 @@
+{
+  "format": "knxplain-device-profile",
+  "version": 2,
+  "device_id": "d956304dff2b56398d1da7d0929d43d1",
+  "profile_name": "mdt_technologies_aks_1210_03_d956304dff2b56398d1da7d0929d43d1",
+  "device": {
+    "manufacturer_name": "MDT technologies",
+    "hardware_name": "AKS-1210.03 Switch Actuator 12-fold, 8SU, 10A",
+    "order_number": "AKS-1210.03",
+    "application": "M-0083_A-0014-32-1A2C",
+    "table_capacity": {
+      "address_max": 255,
+      "association_max": 255
+    }
+  },
+  "objects": {
+    "O-0_R-16": {
+      "number": 0,
+      "text": "Channel A: ",
+      "function_text": "Switch On/Off",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-7_R-18": {
+      "number": 7,
+      "text": "Channel A: ",
+      "function_text": "State",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 11
+        }
+      ],
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "MD-1_M-1_MI-1_O-2-0_R-1": {
+      "number": 12,
+      "text": "Channel B: {{0}}",
+      "function_text": "Switch On/Off",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "MD-1_M-1_MI-1_O-2-7_R-3": {
+      "number": 19,
+      "text": "Channel B: {{0}}",
+      "function_text": "State",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 11
+        }
+      ],
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "MD-1_M-4_MI-1_O-2-0_R-1": {
+      "number": 24,
+      "text": "Channel C: {{0}}",
+      "function_text": "Switch On/Off",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "MD-1_M-4_MI-1_O-2-7_R-3": {
+      "number": 31,
+      "text": "Channel C: {{0}}",
+      "function_text": "State",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 11
+        }
+      ],
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "MD-1_M-7_MI-1_O-2-0_R-1": {
+      "number": 36,
+      "text": "Channel D: {{0}}",
+      "function_text": "Switch On/Off",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "MD-1_M-7_MI-1_O-2-7_R-3": {
+      "number": 43,
+      "text": "Channel D: {{0}}",
+      "function_text": "State",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 11
+        }
+      ],
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "MD-1_M-10_MI-1_O-2-0_R-1": {
+      "number": 48,
+      "text": "Channel E: {{0}}",
+      "function_text": "Switch On/Off",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "MD-1_M-10_MI-1_O-2-7_R-3": {
+      "number": 55,
+      "text": "Channel E: {{0}}",
+      "function_text": "State",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 11
+        }
+      ],
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "MD-1_M-13_MI-1_O-2-0_R-1": {
+      "number": 60,
+      "text": "Channel F: {{0}}",
+      "function_text": "Switch On/Off",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "MD-1_M-13_MI-1_O-2-7_R-3": {
+      "number": 67,
+      "text": "Channel F: {{0}}",
+      "function_text": "State",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 11
+        }
+      ],
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "MD-1_M-19_MI-1_O-2-0_R-1": {
+      "number": 84,
+      "text": "Channel H: {{0}}",
+      "function_text": "Switch On/Off",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "MD-1_M-19_MI-1_O-2-7_R-3": {
+      "number": 91,
+      "text": "Channel H: {{0}}",
+      "function_text": "State",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 11
+        }
+      ],
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "MD-1_M-22_MI-1_O-2-0_R-1": {
+      "number": 96,
+      "text": "Channel I: {{0}}",
+      "function_text": "Switch On/Off",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "MD-1_M-22_MI-1_O-2-7_R-3": {
+      "number": 103,
+      "text": "Channel I: {{0}}",
+      "function_text": "State",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 11
+        }
+      ],
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-144_R-1": {
+      "number": 144,
+      "text": "Central function",
+      "function_text": "Switch On/Off",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-146_R-2": {
+      "number": 146,
+      "text": "Central function",
+      "function_text": "Operating",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 11
+        }
+      ],
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "MD-1_M-10_MI-1_O-2-4_R-2": {
+      "number": 52,
+      "text": "Channel E: {{0}}",
+      "function_text": "Lock",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 3
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "MD-1_M-13_MI-1_O-2-4_R-2": {
+      "number": 64,
+      "text": "Channel F: {{0}}",
+      "function_text": "Lock",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 3
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "MD-1_M-16_MI-1_O-2-0_R-1": {
+      "number": 72,
+      "text": "Channel G: {{0}}",
+      "function_text": "Switch On/Off",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "MD-1_M-16_MI-1_O-2-4_R-2": {
+      "number": 76,
+      "text": "Channel G: {{0}}",
+      "function_text": "Lock",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 3
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "MD-1_M-16_MI-1_O-2-7_R-3": {
+      "number": 79,
+      "text": "Channel G: {{0}}",
+      "function_text": "State",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 11
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "MD-1_M-19_MI-1_O-2-4_R-2": {
+      "number": 88,
+      "text": "Channel H: {{0}}",
+      "function_text": "Lock",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 3
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "MD-1_M-1_MI-1_O-2-4_R-2": {
+      "number": 16,
+      "text": "Channel B: {{0}}",
+      "function_text": "Lock",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 3
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "MD-1_M-22_MI-1_O-2-4_R-2": {
+      "number": 100,
+      "text": "Channel I: {{0}}",
+      "function_text": "Lock",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 3
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "MD-1_M-25_MI-1_O-2-0_R-1": {
+      "number": 108,
+      "text": "Channel J: {{0}}",
+      "function_text": "Switch On/Off",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "MD-1_M-25_MI-1_O-2-4_R-2": {
+      "number": 112,
+      "text": "Channel J: {{0}}",
+      "function_text": "Lock",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 3
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "MD-1_M-25_MI-1_O-2-7_R-3": {
+      "number": 115,
+      "text": "Channel J: {{0}}",
+      "function_text": "State",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 11
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "MD-1_M-28_MI-1_O-2-0_R-1": {
+      "number": 120,
+      "text": "Channel K: {{0}}",
+      "function_text": "Switch On/Off",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "MD-1_M-28_MI-1_O-2-4_R-2": {
+      "number": 124,
+      "text": "Channel K: {{0}}",
+      "function_text": "Lock",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 3
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "MD-1_M-28_MI-1_O-2-7_R-3": {
+      "number": 127,
+      "text": "Channel K: {{0}}",
+      "function_text": "State",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 11
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "MD-1_M-31_MI-1_O-2-0_R-1": {
+      "number": 132,
+      "text": "Channel L: {{0}}",
+      "function_text": "Switch On/Off",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "MD-1_M-31_MI-1_O-2-4_R-2": {
+      "number": 136,
+      "text": "Channel L: {{0}}",
+      "function_text": "Lock",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 3
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "MD-1_M-31_MI-1_O-2-7_R-3": {
+      "number": 139,
+      "text": "Channel L: {{0}}",
+      "function_text": "State",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 11
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "MD-1_M-4_MI-1_O-2-4_R-2": {
+      "number": 28,
+      "text": "Channel C: {{0}}",
+      "function_text": "Lock",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 3
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "MD-1_M-7_MI-1_O-2-4_R-2": {
+      "number": 40,
+      "text": "Channel D: {{0}}",
+      "function_text": "Lock",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 3
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-4_R-17": {
+      "number": 4,
+      "text": "Channel A: {{0}}",
+      "function_text": "Lock",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 3
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    }
+  },
+  "checksum": "2d206977fca669f510fc56788646f4f2f8fae6c7af695ad2b19bf5bd410dcb09"
+}

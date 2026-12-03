@@ -1,0 +1,247 @@
+{
+  "format": "knxplain-device-profile",
+  "version": 2,
+  "device_id": "6344dd037d0552a181134531fb58999a",
+  "profile_name": "mdt_technologies_scn_bwm55_02_6344dd037d0552a181134531fb58999a",
+  "device": {
+    "manufacturer_name": "MDT technologies",
+    "hardware_name": "SCN-BWM55.02/.G2 Motion Detector 55",
+    "order_number": "SCN-BWM55.02",
+    "application": "M-0083_A-006E-43-AEDC",
+    "table_capacity": {
+      "address_max": 254,
+      "association_max": 254
+    }
+  },
+  "objects": {
+    "O-6_R-81": {
+      "number": 6,
+      "text": "Light channel 1 - Input",
+      "function_text": "Status of actuator channel",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 11
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-0_R-90": {
+      "number": 0,
+      "text": "Light channel 1 - Output 1",
+      "function_text": "Switching",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-11_R-86": {
+      "number": 11,
+      "text": "Light channel 1 - Input",
+      "function_text": "Switch dark",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-13_R-83": {
+      "number": 13,
+      "text": "Light channel 1 - Input",
+      "function_text": "Follow-up time 10-65000s",
+      "dpts": [
+        {
+          "main": 7,
+          "sub": 5
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-3_R-84": {
+      "number": 3,
+      "text": "Light channel 1 - Input",
+      "function_text": "External push button short",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-4_R-85": {
+      "number": 4,
+      "text": "Light channel 1 - Input",
+      "function_text": "External push button long",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-5_R-80": {
+      "number": 5,
+      "text": "Light channel 1 - Input",
+      "function_text": "External motion (Slave)",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-7_R-82": {
+      "number": 7,
+      "text": "Light channel 1 - Input",
+      "function_text": "Lock move detection",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 3
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-8_R-88": {
+      "number": 8,
+      "text": "Light channel 1 - Input",
+      "function_text": "lock object",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 3
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-90_R-3": {
+      "number": 90,
+      "text": "Day/Night",
+      "function_text": "Day = 1 / Night = 0",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 2
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-94_R-259": {
+      "number": 94,
+      "text": "Scene",
+      "function_text": "Input",
+      "dpts": [
+        {
+          "main": 17,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-97_R-260": {
+      "number": 97,
+      "text": "Brightness",
+      "function_text": "Measured value",
+      "dpts": [
+        {
+          "main": 9,
+          "sub": 4
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    }
+  },
+  "checksum": "929bd41e810c2aaa9db4a28be9c9ada0e3cfac93d216ddb26a7451945e08002a"
+}

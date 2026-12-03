@@ -1,0 +1,25 @@
+{
+  "source": "home.knxproj",
+  "source_sha256": "184a6a87b171c59ea3547b075557666083daf2326d73acb17810452497c75540",
+  "output_sha256": "6cbc0128a94ee60cb6f7634fe4ce8a43b9735a785a3665b134bc866558834fde",
+  "applications": [
+    {
+      "Id": "M-0083_A-006E-43-AEDC",
+      "ApplicationNumber": "110",
+      "ApplicationVersion": "67",
+      "MaskVersion": "MV-0705",
+      "Name": "Motion Detector 55",
+      "Hash": "ruWGSo7dkoxGgQTbp1Lm3A=="
+    }
+  ],
+  "entries_sha256": {
+    "M-0083.signature": "a41f7749306eeb1790c145c4a1ab758981c0986cc1bb63aa92f44da013d6e60d",
+    "M-0083/Baggages.xml": "378e29c6af67f1ee44fe7a7be1c6449aef4fce9fa64a872683331375ac5b84f3",
+    "M-0083/Baggages/Sensorenzuordnung.png": "5271aa026831e959ce5ce8662ec72e52d5572cf1dc9c4444cd21f9185a3a996d",
+    "M-0083/Catalog.xml": "3dd33e29c14251921d81f82b8cf0730bca8f9bd692b9a1b982d5447b7f903d1b",
+    "M-0083/Hardware.xml": "c2f205301e3f98ec5b3ef208f0f053b85bf19146f8419a7b9aec9c3535de346f",
+    "M-0083/M-0083_A-006E-43-AEDC.xml": "ca28c12b54bb58c60329ed619de32b0a03a941a36cecb9d0b77b14f12156c133",
+    "knx_master.xml": "06c5698f34e0fa5467a72dbfaa8a600b080ffbc307baa80b5f91cdd56d096d3c"
+  },
+  "note": "Manufacturer entries preserved; project data excluded. No new ETS signature generated or verified."
+}

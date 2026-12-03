@@ -1,0 +1,342 @@
+{
+  "format": "knxplain-device-profile",
+  "version": 2,
+  "device_id": "57de4c2678da5fbda891deaa4f333cba",
+  "profile_name": "gira_giersiepen_2343_00_57de4c2678da5fbda891deaa4f333cba",
+  "device": {
+    "manufacturer_name": "GIRA Giersiepen",
+    "hardware_name": "Gira KNX smoke alarm device",
+    "order_number": "2343 00",
+    "application": "M-0008_A-C016-02-1019",
+    "table_capacity": {
+      "address_max": 36,
+      "association_max": 36
+    }
+  },
+  "objects": {
+    "O-6_R-76": {
+      "number": 6,
+      "text": "Status alarm by KNX",
+      "function_text": "Output",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 2
+        }
+      ],
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-11_R-81": {
+      "number": 11,
+      "text": "Temperature",
+      "function_text": "Output",
+      "dpts": [
+        {
+          "main": 9,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-0_R-90": {
+      "number": 0,
+      "text": "Alarm",
+      "function_text": "Output",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 2
+        }
+      ],
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-12_R-82": {
+      "number": 12,
+      "text": "Fault",
+      "function_text": "Output",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 2
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-13_R-83": {
+      "number": 13,
+      "text": "Acknowledge fault",
+      "function_text": "Input",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-14_R-84": {
+      "number": 14,
+      "text": "Fault battery",
+      "function_text": "Output",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 2
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-16_R-80": {
+      "number": 16,
+      "text": "Fault smoke chamber",
+      "function_text": "Output",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 2
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-17_R-87": {
+      "number": 17,
+      "text": "Fault temperature sensor",
+      "function_text": "Output",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 2
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-18_R-88": {
+      "number": 18,
+      "text": "Fault detector mounting",
+      "function_text": "Output",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 2
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-19_R-92": {
+      "number": 19,
+      "text": "Fault communication KNX-detector",
+      "function_text": "Output",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 2
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-2_R-72": {
+      "number": 2,
+      "text": "Status smoke alarm",
+      "function_text": "Output",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 2
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-3_R-73": {
+      "number": 3,
+      "text": "Status heat alarm",
+      "function_text": "Output",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 2
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-4_R-74": {
+      "number": 4,
+      "text": "Status alarm by wire",
+      "function_text": "Output",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 2
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-5_R-75": {
+      "number": 5,
+      "text": "Extension alarm",
+      "function_text": "Input",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 3
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-7_R-77": {
+      "number": 7,
+      "text": "Test alarm",
+      "function_text": "Input",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 3
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-8_R-78": {
+      "number": 8,
+      "text": "Status test alarm",
+      "function_text": "Output",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 2
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-9_R-79": {
+      "number": 9,
+      "text": "Signaler",
+      "function_text": "Input",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    }
+  },
+  "checksum": "ad3d8af27f1dbb46b6ddf32514e98b71f082a7a6089ccec48ea1dbfa1b21d551"
+}

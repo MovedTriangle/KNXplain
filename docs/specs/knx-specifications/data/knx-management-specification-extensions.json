@@ -1,0 +1,189 @@
+{
+  "format": "knxplain-management-specification-extension",
+  "version": 1,
+  "date": "2026-11-08",
+  "scope": "Independent offline codec/model extensions; no full KNX/ETS or real-device conformance claim.",
+  "protection_status": "Enrollment and integrity are determined by the approved lock manifest. Functioning specification tests require explicit prior approval for any subsequent change.",
+  "sources": {
+    "RES": {
+      "path": "docs/specs/knx-specifications/sources/03_05_01 Resources v01.10.01 AS.txt",
+      "sha256": "d02898d18e92096b2762542d578ba6103d13b4dd5044ebe244c655c303a70edd",
+      "authority": "normative_standard"
+    },
+    "MP": {
+      "path": "docs/specs/knx-specifications/sources/03_05_02 Management Procedures v02.01.02 AS.txt",
+      "sha256": "6df9a1e61a77089eef671ae9c0d0872ceaa83dd5f526f222875671e075fb96ec",
+      "authority": "normative_standard"
+    },
+    "AL": {
+      "path": "docs/specs/knx-specifications/sources/03_03_07 Application Layer v02.01.01 AS.txt",
+      "sha256": "3bbef860f1058b0fc069bf58b0f907e6f4bc1916e8ba53b7461421bc21ed8d9a",
+      "authority": "normative_standard"
+    }
+  },
+  "requirements": [
+    {
+      "id": "MGMT-CAP-001",
+      "authority": "normative_with_codec_representation_adapter",
+      "requirement": "Explicit complete path capacities, absent-property standard fallback, reject escape/invalid values.",
+      "references": [
+        {
+          "source": "RES",
+          "section": "4.3.7",
+          "line": 2063,
+          "anchor": "The value of PID_MAX_APDU_LENGTH may be in the range between 15 and 254"
+        }
+      ],
+      "tests": [
+        "tests/cross_cutting/test_management_specification_extensions.py::test_pid56_path_budget",
+        "tests/cross_cutting/test_management_specification_extensions.py::test_pid56_invalid_or_escape_is_not_a_normal_budget"
+      ]
+    },
+    {
+      "id": "MGMT-BUDGET-001",
+      "authority": "normative_with_codec_representation_adapter",
+      "requirement": "Standard data budgets12/11 and exact codec bytes.",
+      "references": [
+        {
+          "source": "MP",
+          "section": "3.16.2",
+          "line": 5545,
+          "anchor": "maximal size shall be 12 octets."
+        },
+        {
+          "source": "MP",
+          "section": "3.19.2",
+          "line": 5997,
+          "anchor": "maximal size shall be 11 octets."
+        }
+      ],
+      "tests": [
+        "tests/cross_cutting/test_management_specification_extensions.py::test_standard_memory_service_budget_and_bytes"
+      ]
+    },
+    {
+      "id": "MGMT-COUNT-001",
+      "authority": "normative",
+      "requirement": "Memory count63 and UserMemory count15 maximum.",
+      "references": [
+        {
+          "source": "AL",
+          "section": "3.5.4",
+          "line": 6128,
+          "anchor": "1 octet and 63 octets in the address space of the remote communication controller."
+        },
+        {
+          "source": "AL",
+          "section": "3.5.6.3",
+          "line": 6604,
+          "anchor": "between 1 octet and 15 octets in the address space of the remote application controller. The parameter"
+        }
+      ],
+      "tests": [
+        "tests/cross_cutting/test_management_specification_extensions.py::test_extended_memory_count_field_limits"
+      ]
+    },
+    {
+      "id": "MGMT-TRANSFER-001",
+      "authority": "derived_local_planner",
+      "requirement": "Use service budget without gaps, lost bytes or crossing64KiB; merge contiguous image bindings.",
+      "references": [
+        {
+          "source": "MP",
+          "section": "3.16.2",
+          "line": 5545,
+          "anchor": "maximal size shall be 12 octets."
+        },
+        {
+          "source": "MP",
+          "section": "3.19.2",
+          "line": 5997,
+          "anchor": "maximal size shall be 11 octets."
+        }
+      ],
+      "tests": [
+        "tests/cross_cutting/test_management_specification_extensions.py::test_relative_plan_uses_service_budget_across_64k_and_binding_boundaries"
+      ]
+    },
+    {
+      "id": "MGMT-VERIFY-001",
+      "authority": "normative_model_only",
+      "requirement": "Supported DeviceControl datatypes; bit2 activation preserves other bits and occurs per connection.",
+      "references": [
+        {
+          "source": "RES",
+          "section": "4.2.14",
+          "line": 1485,
+          "anchor": "Property Datatype: PDT_BITSET8 (alt.: PDT_GENERIC_01)"
+        },
+        {
+          "source": "MP",
+          "section": "3.16.3",
+          "line": 5652,
+          "anchor": "(Verify Mode) has to be set."
+        },
+        {
+          "source": "RES",
+          "section": "4.2.14.7.3",
+          "line": 1555,
+          "anchor": "and clear the Verify Mode Control bit."
+        }
+      ],
+      "tests": [
+        "tests/cross_cutting/test_management_specification_extensions.py::test_device_control_datatypes",
+        "tests/cross_cutting/test_management_specification_extensions.py::test_verify_mode_established_per_connection_and_other_bits_preserved"
+      ]
+    },
+    {
+      "id": "MGMT-SESSION-001",
+      "authority": "normative_model_only",
+      "requirement": "Clear Verify Mode on connection close.",
+      "references": [
+        {
+          "source": "RES",
+          "section": "4.2.14.7.3",
+          "line": 1555,
+          "anchor": "and clear the Verify Mode Control bit."
+        }
+      ],
+      "tests": [
+        "tests/cross_cutting/test_management_specification_extensions.py::test_connection_close_clears_only_verify_bit"
+      ]
+    },
+    {
+      "id": "MGMT-CONFIRM-001",
+      "authority": "stricter_local_implementation_rule",
+      "requirement": "Refuse writes without rights, positive fresh mode confirmation or after mode drift.",
+      "references": [
+        {
+          "source": "MP",
+          "section": "3.16.3",
+          "line": 5652,
+          "anchor": "(Verify Mode) has to be set."
+        },
+        {
+          "source": "RES",
+          "section": "4.2.14.7.3",
+          "line": 1555,
+          "anchor": "and clear the Verify Mode Control bit."
+        }
+      ],
+      "tests": [
+        "tests/cross_cutting/test_management_specification_extensions.py::test_read_only_device_control_blocks_rcov_before_load",
+        "tests/cross_cutting/test_management_specification_extensions.py::test_unconfirmed_verify_activation_blocks_all_load_events",
+        "tests/cross_cutting/test_management_specification_extensions.py::test_verify_mode_drift_blocks_next_memory_write"
+      ]
+    }
+  ],
+  "validation": {
+    "test_cases": 27,
+    "test_file": "tests/cross_cutting/test_management_specification_extensions.py",
+    "junit": "docs/specs/knx-specifications/evidence/knx-specification-audit/management-extension-final-tests.xml"
+  },
+  "remaining_limits": [
+    "No actual PID56/path discovery.",
+    "No TPCI/cEMI transport or device proof.",
+    "Synthetic PID27 exception remains explicit; default rehearsal refuses before connection.",
+    "Original frozen45 catalog remains separate; legacy statuses unchanged."
+  ]
+}

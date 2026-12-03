@@ -1,0 +1,11 @@
+# Preserve the exact bytes covered by specification and fixture hashes.
+/AGENTS.md -text
+/tests/specification/test_requirements.py -text
+/docs/specs/knx-specifications/data/knx-download-requirements.json -text
+/tests/cross_cutting/test_management_specification_extensions.py -text
+/docs/specs/knx-specifications/data/knx-management-specification-extensions.json -text
+/tests/simulation/test_capacity_property_detection.py -text
+/docs/specs/knx-specifications/data/knx-capacity-detection-requirements.json -text
+/docs/specs/knx-specifications/sources/** -text
+/docs/specs/knx-specifications/evidence/** -text
+/tests/fixtures/** -text

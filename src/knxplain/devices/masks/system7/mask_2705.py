@@ -1,0 +1,242 @@
+"""MV-2705: RF 7.5; source-bound definition.
+
+The definition describes schema, features, resources and procedure rules.
+It does not authorize or implement a bus procedure.
+"""
+MASK = 0x2705
+DEFINITION_ID = 'MV-2705'
+FAMILY = 'system7'
+MANAGEMENT_MODEL = 'BimM112'
+MEDIUM = 'MT-2'
+OTHER_MEDIUM = None
+MANAGEMENT_DESCRIPTOR = None
+SOURCE = 'ETS6 Knx.Falcon.dll/Knx.Falcon.knx_master.xml'
+SOURCE_SHA256 = 'c67dda1a80b3da96525fd92aa0628b50e13cc73fcab6c5b81015c1b24084f2f8'
+DEFINITION_XML = (
+    r'<ns0:MaskVersion xmlns:ns0="http://knx.org/xml/project/23" Id="MV-2705" MaskVersion="9989" Name="RF 7.5" '
+    r'ManagementModel="BimM112" MediumTypeRefId="MT-2">'
+    "\n"
+    r'''  <ns0:HawkConfigurationData>
+    <ns0:Features>
+      <ns0:Feature Name="FirstAppObjectIdx" Value="5" />
+      <ns0:Feature Name="AuthorizeLevels" Value="16" />
+      <ns0:Feature Name="PropertyMappedLsms" Value="1" />
+      <ns0:Feature Name="VerifyMode" Value="1" />
+      <ns0:Feature Name="DownloadStamp" Value="1" />
+    </ns0:Features>
+    <ns0:Resources>
+      <ns0:Resource Name="ManagementStyle" Access="remote">
+        <ns0:Location AddressSpace="Constant" StartAddress="2" />
+        <ns0:ResourceType Length="1" />
+        <ns0:AccessRights Read="Runtime" Write="None" />
+      </ns0:Resource>
+      <ns0:Resource Name="DeviceManufacturerId" Access="remote">
+        <ns0:Location AddressSpace="SystemProperty" InterfaceObjectRef="0" PropertyID="12" StartAddress="0" />
+        <ns0:ResourceType Length="2" />
+        <ns0:AccessRights Read="Runtime" Write="Manufacturer" />
+      </ns0:Resource>
+      <ns0:Resource Name="ApplicationId" Access="remote">
+        <ns0:Location AddressSpace="SystemProperty" InterfaceObjectRef="3" PropertyID="13" StartAddress="0" />
+        <ns0:ResourceType Length="5" />
+        <ns0:AccessRights Read="Runtime" Write="Configuration" />
+      </ns0:Resource>
+      <ns0:Resource Name="PeiprogId" Access="remote">
+        <ns0:Location AddressSpace="SystemProperty" InterfaceObjectRef="4" PropertyID="13" StartAddress="0" />
+        <ns0:ResourceType Length="5" />
+        <ns0:AccessRights Read="Runtime" Write="Configuration" />
+      </ns0:Resource>
+      <ns0:Resource Name="GroupAddressTableLoadControl" Access="remote">
+        <ns0:Location AddressSpace="SystemProperty" InterfaceObjectRef="1" PropertyID="5" StartAddress="0" />
+        <ns0:ResourceType Length="10" Flavour="LoadControl_Bcu2" />
+        <ns0:AccessRights Read="None" Write="Configuration" />
+      </ns0:Resource>
+      <ns0:Resource Name="GroupAddressTableLoadStatus" Access="remote">
+        <ns0:Location AddressSpace="SystemProperty" InterfaceObjectRef="1" PropertyID="5" StartAddress="0" />
+        <ns0:ResourceType Length="1" Flavour="LoadControl_Bcu2" />
+        <ns0:AccessRights Read="Runtime" Write="None" />
+      </ns0:Resource>
+      <ns0:Resource Name="GroupAddressTable" Access="remote">
+        <ns0:Location AddressSpace="StandardMemory" StartAddress="16384" />
+        <ns0:ResourceType Length="1" Flavour="AddressTable_Bcu1" />
+        <ns0:AccessRights Read="Runtime" Write="Configuration" />
+      </ns0:Resource>
+      <ns0:Resource Name="GroupAddressTableStamp" Access="remote">
+        <ns0:Location AddressSpace="SystemProperty" InterfaceObjectRef="1" PropertyID="27" StartAddress="0" />
+        <ns0:ResourceType Length="8" Flavour="Stamp_SystemB" />
+        <ns0:AccessRights Read="Runtime" Write="None" />
+      </ns0:Resource>
+      <ns0:Resource Name="GroupAssociationTableLoadControl" Access="remote">
+        <ns0:Location AddressSpace="SystemProperty" InterfaceObjectRef="2" PropertyID="5" StartAddress="0" />
+        <ns0:ResourceType Length="10" Flavour="LoadControl_Bcu2" />
+        <ns0:AccessRights Read="None" Write="Configuration" />
+      </ns0:Resource>
+      <ns0:Resource Name="GroupAssociationTableLoadStatus" Access="remote">
+        <ns0:Location AddressSpace="SystemProperty" InterfaceObjectRef="2" PropertyID="5" StartAddress="0" />
+        <ns0:ResourceType Length="1" Flavour="LoadControl_Bcu2" />
+        <ns0:AccessRights Read="Runtime" Write="None" />
+      </ns0:Resource>
+      <ns0:Resource Name="GroupAssociationTablePtr" Access="remote">
+        <ns0:Location AddressSpace="SystemProperty" InterfaceObjectRef="2" PropertyID="7" StartAddress="0" />
+        <ns0:ResourceType Length="2" Flavour="Ptr_StandardMemory" />
+        <ns0:AccessRights Read="Runtime" Write="None" />
+      </ns0:Resource>
+      <ns0:Resource Name="GroupAssociationTable" Access="remote">
+        <ns0:Location AddressSpace="Pointer" PtrResource="GroupAssociationTablePtr" />
+        <ns0:ResourceType Length="1" Flavour="AssociationTable_M112" />
+        <ns0:AccessRights Read="Runtime" Write="Configuration" />
+      </ns0:Resource>
+      <ns0:Resource Name="GroupAssociationTableStamp" Access="remote">
+        <ns0:Location AddressSpace="SystemProperty" InterfaceObjectRef="2" PropertyID="27" StartAddress="0" />
+        <ns0:ResourceType Length="8" Flavour="Stamp_SystemB" />
+        <ns0:AccessRights Read="Runtime" Write="None" />
+      </ns0:Resource>
+      <ns0:Resource Name="GroupObjectTable" Access="remote">
+        <ns0:Location AddressSpace="None" />
+        <ns0:ResourceType Length="1" Flavour="GroupObjectTable_M112" />
+        <ns0:AccessRights Read="Runtime" Write="Configuration" />
+      </ns0:Resource>
+      <ns0:Resource Name="ApplicationLoadControl" Access="remote">
+        <ns0:Location AddressSpace="SystemProperty" InterfaceObjectRef="3" PropertyID="5" StartAddress="0" />
+        <ns0:ResourceType Length="10" Flavour="LoadControl_Bcu2" />
+        <ns0:AccessRights Read="None" Write="Configuration" />
+      </ns0:Resource>
+      <ns0:Resource Name="ApplicationLoadStatus" Access="remote">
+        <ns0:Location AddressSpace="SystemProperty" InterfaceObjectRef="3" PropertyID="5" StartAddress="0" />
+        <ns0:ResourceType Length="1" Flavour="LoadControl_Bcu2" />
+        <ns0:AccessRights Read="Runtime" Write="None" />
+      </ns0:Resource>
+      <ns0:Resource Name="PeiprogLoadControl" Access="remote">
+        <ns0:Location AddressSpace="SystemProperty" InterfaceObjectRef="4" PropertyID="5" StartAddress="0" />
+        <ns0:ResourceType Length="10" Flavour="LoadControl_Bcu2" />
+        <ns0:AccessRights Read="None" Write="Configuration" />
+      </ns0:Resource>
+      <ns0:Resource Name="PeiprogLoadStatus" Access="remote">
+        <ns0:Location AddressSpace="SystemProperty" InterfaceObjectRef="4" PropertyID="5" StartAddress="0" />
+        <ns0:ResourceType Length="1" Flavour="LoadControl_Bcu2" />
+        <ns0:AccessRights Read="Runtime" Write="None" />
+      </ns0:Resource>
+      <ns0:Resource Name="ApplicationRunControl" Access="remote">
+        <ns0:Location AddressSpace="SystemProperty" InterfaceObjectRef="3" PropertyID="6" StartAddress="0" />
+        <ns0:ResourceType Length="10" Flavour="LoadControl_Bcu2" />
+        <ns0:AccessRights Read="None" Write="Configuration" />
+      </ns0:Resource>
+      <ns0:Resource Name="ApplicationRunStatus" Access="remote">
+        <ns0:Location AddressSpace="SystemProperty" InterfaceObjectRef="3" PropertyID="6" StartAddress="0" />
+        <ns0:ResourceType Length="1" Flavour="LoadControl_Bcu2" />
+        <ns0:AccessRights Read="Runtime" Write="None" />
+      </ns0:Resource>
+      <ns0:Resource Name="PeiprogRunControl" Access="remote">
+        <ns0:Location AddressSpace="SystemProperty" InterfaceObjectRef="4" PropertyID="6" StartAddress="0" />
+        <ns0:ResourceType Length="10" Flavour="LoadControl_Bcu2" />
+        <ns0:AccessRights Read="None" Write="Configuration" />
+      </ns0:Resource>
+      <ns0:Resource Name="PeiprogRunStatus" Access="remote">
+        <ns0:Location AddressSpace="SystemProperty" InterfaceObjectRef="4" PropertyID="6" StartAddress="0" />
+        <ns0:ResourceType Length="1" Flavour="LoadControl_Bcu2" />
+        <ns0:AccessRights Read="Runtime" Write="None" />
+      </ns0:Resource>
+      <ns0:Resource Name="ApplicationStamp" Access="remote">
+        <ns0:Location AddressSpace="SystemProperty" InterfaceObjectRef="3" PropertyID="27" StartAddress="0" />
+        <ns0:ResourceType Length="8" Flavour="Stamp_SystemB" />
+        <ns0:AccessRights Read="Runtime" Write="None" />
+      </ns0:Resource>
+      <ns0:Resource Name="PeiprogStamp" Access="remote">
+        <ns0:Location AddressSpace="SystemProperty" InterfaceObjectRef="4" PropertyID="27" StartAddress="0" />
+        <ns0:ResourceType Length="8" Flavour="Stamp_SystemB" />
+        <ns0:AccessRights Read="Runtime" Write="None" />
+      </ns0:Resource>
+      <ns0:Resource Name="DeviceOrderId" Access="remote">
+        <ns0:Location AddressSpace="SystemProperty" InterfaceObjectRef="0" PropertyID="15" StartAddress="0" />
+        <ns0:ResourceType Length="10" />
+        <ns0:AccessRights Read="Runtime" Write="Manufacturer" />
+      </ns0:Resource>
+      <ns0:Resource Name="DeviceSerialNumber" Access="remote">
+        <ns0:Location AddressSpace="SystemProperty" InterfaceObjectRef="0" PropertyID="11" StartAddress="0" />
+        <ns0:ResourceType Length="6" />
+        <ns0:AccessRights Read="Runtime" Write="Manufacturer" />
+      </ns0:Resource>
+      <ns0:Resource Name="DomainAddress" Access="remote">
+        <ns0:Location AddressSpace="SystemProperty" InterfaceObjectRef="0" PropertyID="82" StartAddress="0" />
+        <ns0:ResourceType Length="6" />
+        <ns0:AccessRights Read="Configuration" Write="None" />
+      </ns0:Resource>
+      <ns0:Resource Name="ProgrammingMode" Access="remote">
+        <ns0:Location AddressSpace="SystemProperty" InterfaceObjectRef="0" PropertyID="54" StartAddress="0" />
+        <ns0:ResourceType Length="1" Flavour="ProgrammingMode_Prop" />
+        <ns0:AccessRights Read="Runtime" Write="Configuration" />
+      </ns0:Resource>
+      <ns0:Resource Name="ReConfig" Access="remote">
+        <ns0:Location AddressSpace="Property" InterfaceObjectRef="19" PropertyID="57" StartAddress="0" />
+        <ns0:ResourceType Length="1" Flavour="ReConfig_Rf" />
+        <ns0:AccessRights Read="Runtime" Write="Configuration" />
+      </ns0:Resource>
+      <ns0:Resource Name="RfDeviceMode" Access="remote">
+        <ns0:Location AddressSpace="Property" InterfaceObjectRef="19" PropertyID="51" StartAddress="0" />
+        <ns0:ResourceType Length="1" />
+        <ns0:AccessRights Read="Runtime" Write="Configuration" />
+      </ns0:Resource>
+      <ns0:Resource Name="HardwareType" Access="remote">
+        <ns0:Location AddressSpace="SystemProperty" InterfaceObjectRef="0" PropertyID="78" StartAddress="0" />
+        <ns0:ResourceType Length="6" Flavour="HardwareConfig_Identical" />
+        <ns0:AccessRights Read="Runtime" Write="Manufacturer" />
+      </ns0:Resource>
+      <ns0:Resource Name="FirmwareVersion" Access="remote">
+        <ns0:Location AddressSpace="SystemProperty" InterfaceObjectRef="0" PropertyID="25" StartAddress="0" />
+        <ns0:ResourceType Length="2" />
+        <ns0:AccessRights Read="Runtime" Write="Manufacturer" />
+      </ns0:Resource>
+      <ns0:Resource Name="HardwareConfig1" Access="remote">
+        <ns0:Location AddressSpace="SystemProperty" InterfaceObjectRef="0" PropertyID="78" StartAddress="0" />
+        <ns0:ResourceType Length="6" Flavour="HardwareConfig_Identical" />
+        <ns0:AccessRights Read="Runtime" Write="Manufacturer" />
+      </ns0:Resource>
+    </ns0:Resources>
+    <ns0:Procedures>
+      <ns0:Procedure ProcedureType="Unload" ProcedureSubType="all" Access="remote">
+        <ns0:LdCtrlConnect />
+        <ns0:LdCtrlUnload LsmIdx="1" />
+        <ns0:LdCtrlUnload LsmIdx="2" />
+        <ns0:LdCtrlUnload LsmIdx="3" />
+        <ns0:LdCtrlUnload LsmIdx="4" />
+        <ns0:LdCtrlDisconnect />
+      </ns0:Procedure>
+    </ns0:Procedures>
+    <ns0:MemorySegments>
+      <ns0:MemorySegment MemoryType="EEPROM" Length="8192">
+        <ns0:Location AddressSpace="StandardMemory" StartAddress="16384" />
+        <ns0:AccessRights Read="Configuration" Write="Configuration" />
+      </ns0:MemorySegment>
+      <ns0:MemorySegment MemoryType="EEPROM" Length="22016" Optional="true">
+        <ns0:Location AddressSpace="StandardMemory" StartAddress="24576" />
+        <ns0:AccessRights Read="Configuration" Write="Configuration" />
+      </ns0:MemorySegment>
+      <ns0:MemorySegment MemoryType="EEPROM" Length="2048" Optional="true">
+        <ns0:Location AddressSpace="StandardMemory" StartAddress="47104" />
+        <ns0:AccessRights Read="Configuration" Write="Configuration" />
+      </ns0:MemorySegment>
+    </ns0:MemorySegments>
+    <ns0:InterfaceObjects>
+      <ns0:InterfaceObject Index="0" ObjectType="0">
+        <ns0:Property PropertyID="25" PropertyDataType="PDT_VERSION" />
+      </ns0:InterfaceObject>
+      <ns0:InterfaceObject Index="1" ObjectType="1">
+        <ns0:Property PropertyID="27" PropertyDataType="PDT_GENERIC_08" />
+      </ns0:InterfaceObject>
+      <ns0:InterfaceObject Index="2" ObjectType="2">
+        <ns0:Property PropertyID="27" PropertyDataType="PDT_GENERIC_08" />
+      </ns0:InterfaceObject>
+      <ns0:InterfaceObject Index="3" ObjectType="3">
+        <ns0:Property PropertyID="27" PropertyDataType="PDT_GENERIC_08" />
+      </ns0:InterfaceObject>
+      <ns0:InterfaceObject Index="4" ObjectType="4">
+        <ns0:Property PropertyID="27" PropertyDataType="PDT_GENERIC_08" />
+      </ns0:InterfaceObject>
+      <ns0:InterfaceObject ObjectType="19">
+        <ns0:Property PropertyID="51" PropertyDataType="PDT_GENERIC_01" />
+        <ns0:Property PropertyID="57" PropertyDataType="PDT_BINARY_INFORMATION" />
+        <ns0:Property PropertyID="60" PropertyDataType="PDT_FUNCTION" />
+      </ns0:InterfaceObject>
+    </ns0:InterfaceObjects>
+  </ns0:HawkConfigurationData>
+</ns0:MaskVersion>'''
+)

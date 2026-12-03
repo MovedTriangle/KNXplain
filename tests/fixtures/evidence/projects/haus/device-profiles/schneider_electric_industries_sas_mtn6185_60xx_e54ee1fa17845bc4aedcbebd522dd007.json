@@ -1,0 +1,203 @@
+{
+  "format": "knxplain-device-profile",
+  "version": 2,
+  "device_id": "e54ee1fa17845bc4aedcbebd522dd007",
+  "profile_name": "schneider_electric_industries_sas_mtn6185_60xx_e54ee1fa17845bc4aedcbebd522dd007",
+  "device": {
+    "manufacturer_name": "Schneider Electric Industries SAS",
+    "hardware_name": "Push-button Pro T, System Design",
+    "order_number": "MTN6185-60xx",
+    "application": "M-0064_A-1841-10-2560",
+    "table_capacity": {
+      "address_max": 250,
+      "association_max": 250
+    }
+  },
+  "objects": {
+    "O-1_R-61": {
+      "number": 1,
+      "text": "Stop/step object",
+      "function_text": "Function 1",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": null
+        },
+        {
+          "main": 1,
+          "sub": 7
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-2_R-62": {
+      "number": 2,
+      "text": "Movement object",
+      "function_text": "Function 1",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": null
+        },
+        {
+          "main": 1,
+          "sub": 8
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-4_R-114": {
+      "number": 4,
+      "text": "Switch object A",
+      "function_text": "Function 2",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": null
+        },
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-18_R-358": {
+      "number": 18,
+      "text": "Actual temperature Celsius 2B",
+      "function_text": "Temperature sensor",
+      "dpts": [
+        {
+          "main": 9,
+          "sub": null
+        },
+        {
+          "main": 9,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-15_R-355": {
+      "number": 15,
+      "text": "Proximity output",
+      "function_text": "Proximity function",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": null
+        },
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-16_R-361": {
+      "number": 16,
+      "text": "Night mode input",
+      "function_text": "Night mode LEDs",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": null
+        },
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-17_R-362": {
+      "number": 17,
+      "text": "Collected status feedback object",
+      "function_text": "Feedback",
+      "dpts": [
+        {
+          "main": 27,
+          "sub": null
+        },
+        {
+          "main": 27,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    },
+    "O-3_R-65": {
+      "number": 3,
+      "text": "Status feedback object",
+      "function_text": "Function 1",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": null
+        },
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      }
+    }
+  },
+  "checksum": "5a806a73eec9c36ce97ea0e2bca0fbc346a5ad57de83c82382569a1c17582b38"
+}

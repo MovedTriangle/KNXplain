@@ -1,0 +1,93 @@
+{
+  "format": "knxplain-synthetic-family-evidence",
+  "version": 1,
+  "synthetic": true,
+  "hardware_verified": false,
+  "bus_accessed": false,
+  "generator": "tests/family_evidence.py",
+  "files": [
+    {
+      "source": "system1-tp-0012.zip",
+      "family": "System 1 TP",
+      "model": "Bcu1",
+      "mask": "MV-0012",
+      "table_change": true,
+      "sha256": "f224b0ae0cd8d700f8d30faa3466713394f6ff2c233b4d71b8cc8bb9c0586a20",
+      "bytes": 7115
+    },
+    {
+      "source": "system1-pl-1012.zip",
+      "family": "System 1 PL",
+      "model": "Bcu1",
+      "mask": "MV-1012",
+      "table_change": true,
+      "sha256": "cb0e2841f13b03c33b4293fbdc3264f94c0411b58bad9616becfec2dcb8aebcd",
+      "bytes": 7131
+    },
+    {
+      "source": "system2-static-0020.zip",
+      "family": "System 2 static tables",
+      "model": "Bcu2",
+      "mask": "MV-0020",
+      "table_change": true,
+      "sha256": "95f023724e43932f8a9c1e46abfd52905bbdb40330b698deb731ebbc89c2bc30",
+      "bytes": 8204
+    },
+    {
+      "source": "system2-dynamic-0021.zip",
+      "family": "System 2 dynamic tables",
+      "model": "Bcu2",
+      "mask": "MV-0021",
+      "table_change": true,
+      "sha256": "44b787e81d6c455eaa77465395f3a50482b3d8ae6698e83e923258846dc16a7c",
+      "bytes": 8531
+    },
+    {
+      "source": "system7-0701.zip",
+      "family": "System 7 memory load controls",
+      "model": "BimM112",
+      "mask": "MV-0701",
+      "table_change": true,
+      "sha256": "291f02eb01c8ed72a0ec8f4fdd14b9bb1e37f4101d06c58bf9f6fb9257134f9d",
+      "bytes": 7394
+    },
+    {
+      "source": "systemb-27b0.zip",
+      "family": "System B sister, mask procedure",
+      "model": "SystemB",
+      "mask": "MV-27B0",
+      "table_change": false,
+      "sha256": "54a3e40cdc29895eb8ee738a7f8cb8ce8a62d9eecf09b392ba91b6461d911b45",
+      "bytes": 7006
+    },
+    {
+      "source": "system300-legacy.zip",
+      "family": "System 300 legacy memory tables",
+      "model": "PropertyBased",
+      "mask": "MV-0300-01000000000000000000",
+      "table_change": true,
+      "sha256": "39bdbc8fa0f6e4e68f02c4c6e7bcbd5d9078a0872a3591c966c6ea07725373d8",
+      "bytes": 7083
+    },
+    {
+      "source": "system300-property.zip",
+      "family": "System 300 property tables",
+      "model": "PropertyBased",
+      "mask": "MV-0300-01000001000000000000",
+      "table_change": true,
+      "sha256": "69dd05c37b7c782b451e428bf7c79d1166e343c40f444efe2542a53b31f32cfc",
+      "bytes": 6270
+    },
+    {
+      "source": "coupler-0910.zip",
+      "family": "Line coupler filter table",
+      "model": "Router",
+      "mask": "MV-0910",
+      "table_change": true,
+      "sha256": "16b168a4bc0df8d82d51d7ce94ebdcc52080b1d3cb1e39256861b7d762312ca3",
+      "bytes": 2803,
+      "mask_file": "coupler-0910-mask.xml",
+      "mask_sha256": "979e9b9b47f757a7228d71c8321fd4c9cd78faffc96e05c4cbf6d4571a1c06e1"
+    }
+  ]
+}

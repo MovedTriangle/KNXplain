@@ -1,0 +1,1330 @@
+{
+  "format": "knxplain-device-reading",
+  "version": 1,
+  "snapshot": {
+    "address": "1.1.14",
+    "application": "M-0008_A-C016-02-1019",
+    "source_sha256": "951e3ba8c1a065d10b07fc5e92ff97180a6f8a940f49d91b491a0e2f4ffe91e4",
+    "started": "2026-11-09T19:21:12.457892+00:00",
+    "complete": true,
+    "written": false,
+    "segments": [
+      {
+        "id": "M-0008_A-C016-02-1019_AS-4094",
+        "kind": "absolute",
+        "address": 16532,
+        "size": 1184,
+        "data_hex": "24070007244f000725d80007264b0007274b0007284b0007291b00072a4f00072b1b00072c4b00072d1b00072ed800072f4f0807314b000732130007334b000734d80007354b0007364b0007374b0007384b000739d80a073dd80a0741d80a0745d8080747d80a074bd80a074fd8080751d8080753d80a0757d80a075bd80a075fd80a0763d80a0767d80a076bd808076dd80a01030000000300000a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "sha256": "714ec0c48dce09e9810c94452aefae28ec1189b70cd27f9ce188538c54b8d90b"
+      }
+    ],
+    "properties": [],
+    "audit": [
+      {
+        "type": "DeviceDescriptorRead"
+      },
+      {
+        "type": "PropertyValueRead",
+        "count": 1,
+        "object_index": 0,
+        "property_id": 1,
+        "start_index": 1
+      },
+      {
+        "type": "PropertyValueRead",
+        "count": 1,
+        "object_index": 1,
+        "property_id": 1,
+        "start_index": 1
+      },
+      {
+        "type": "PropertyValueRead",
+        "count": 1,
+        "object_index": 2,
+        "property_id": 1,
+        "start_index": 1
+      },
+      {
+        "type": "PropertyValueRead",
+        "count": 1,
+        "object_index": 3,
+        "property_id": 1,
+        "start_index": 1
+      },
+      {
+        "type": "PropertyValueRead",
+        "count": 1,
+        "object_index": 3,
+        "property_id": 13,
+        "start_index": 1
+      },
+      {
+        "type": "PropertyValueRead",
+        "count": 1,
+        "object_index": 3,
+        "property_id": 5,
+        "start_index": 1
+      },
+      {
+        "type": "PropertyValueRead",
+        "count": 1,
+        "object_index": 0,
+        "property_id": 56,
+        "start_index": 1
+      },
+      {
+        "type": "PropertyValueRead",
+        "count": 1,
+        "object_index": 1,
+        "property_id": 1,
+        "start_index": 1
+      },
+      {
+        "type": "PropertyValueRead",
+        "count": 1,
+        "object_index": 2,
+        "property_id": 1,
+        "start_index": 1
+      },
+      {
+        "type": "PropertyValueRead",
+        "count": 1,
+        "object_index": 1,
+        "property_id": 5,
+        "start_index": 1
+      },
+      {
+        "type": "PropertyValueRead",
+        "count": 1,
+        "object_index": 2,
+        "property_id": 5,
+        "start_index": 1
+      },
+      {
+        "type": "PropertyValueRead",
+        "count": 1,
+        "object_index": 1,
+        "property_id": 7,
+        "start_index": 1
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16384,
+        "count": 1
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16384,
+        "count": 9
+      },
+      {
+        "type": "PropertyValueRead",
+        "count": 1,
+        "object_index": 2,
+        "property_id": 7,
+        "start_index": 1
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16459,
+        "count": 1
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16459,
+        "count": 7
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16532,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16544,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16556,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16568,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16580,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16592,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16604,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16616,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16628,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16640,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16652,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16664,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16676,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16688,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16700,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16712,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16724,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16736,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16748,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16760,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16772,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16784,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16796,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16808,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16820,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16832,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16844,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16856,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16868,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16880,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16892,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16904,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16916,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16928,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16940,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16952,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16964,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16976,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 16988,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17000,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17012,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17024,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17036,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17048,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17060,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17072,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17084,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17096,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17108,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17120,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17132,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17144,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17156,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17168,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17180,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17192,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17204,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17216,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17228,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17240,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17252,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17264,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17276,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17288,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17300,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17312,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17324,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17336,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17348,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17360,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17372,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17384,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17396,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17408,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17420,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17432,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17444,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17456,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17468,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17480,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17492,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17504,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17516,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17528,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17540,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17552,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17564,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17576,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17588,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17600,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17612,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17624,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17636,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17648,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17660,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17672,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17684,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17696,
+        "count": 12
+      },
+      {
+        "type": "MemoryRead",
+        "address": 17708,
+        "count": 8
+      },
+      {
+        "type": "PropertyValueRead",
+        "count": 1,
+        "object_index": 3,
+        "property_id": 5,
+        "start_index": 1
+      }
+    ],
+    "read_plan": {
+      "segments": [
+        {
+          "id": "M-0008_A-C016-02-1019_AS-4094",
+          "kind": "absolute",
+          "address": 16532,
+          "size": 1184
+        }
+      ],
+      "properties": [],
+      "load_properties": [],
+      "resource_properties": [],
+      "mask": 1797,
+      "program": {
+        "manufacturer": 8,
+        "number": 49174,
+        "version": 2
+      }
+    },
+    "mask": "0x0705",
+    "program": {
+      "manufacturer": 8,
+      "number": 49174,
+      "version": 2
+    },
+    "application_object": 3,
+    "application_load_state_before": "01",
+    "load_properties": [],
+    "resource_properties": [],
+    "metadata_read_errors": [],
+    "tables": {
+      "layout": "memory",
+      "address_hex": "04110e240025003204",
+      "association_hex": "0301000206030b",
+      "address_location": 16384,
+      "association_location": 16459,
+      "links": [
+        [
+          0,
+          "4/4/0"
+        ],
+        [
+          6,
+          "4/5/0"
+        ],
+        [
+          11,
+          "6/2/4"
+        ]
+      ]
+    },
+    "table_segments": [],
+    "application_load_state_after": "01",
+    "coverage_complete": true,
+    "finished": "2026-11-09T19:21:27.862327+00:00",
+    "request_counts": {
+      "DeviceDescriptorRead": 1,
+      "PropertyValueRead": 14,
+      "MemoryRead": 103
+    }
+  },
+  "decoded": {
+    "address": "1.1.14",
+    "application": "M-0008_A-C016-02-1019",
+    "captured_at": "2026-11-09T19:21:27.862327+00:00",
+    "decoder_version": 5,
+    "values": {
+      "M-0008_A-C016-02-1019_P-19_R-19": "2",
+      "M-0008_A-C016-02-1019_P-62_R-62": "1",
+      "M-0008_A-C016-02-1019_UP-21_R-21": "3",
+      "M-0008_A-C016-02-1019_UP-22_R-22": "3",
+      "M-0008_A-C016-02-1019_P-34_R-34": "0",
+      "M-0008_A-C016-02-1019_P-34_R-36": "0",
+      "M-0008_A-C016-02-1019_P-34_R-38": "0",
+      "M-0008_A-C016-02-1019_P-34_R-39": "0",
+      "M-0008_A-C016-02-1019_P-34_R-40": "0",
+      "M-0008_A-C016-02-1019_P-34_R-44": "0",
+      "M-0008_A-C016-02-1019_P-34_R-45": "0",
+      "M-0008_A-C016-02-1019_P-34_R-46": "0",
+      "M-0008_A-C016-02-1019_P-34_R-47": "0",
+      "M-0008_A-C016-02-1019_P-35_R-35": "0",
+      "M-0008_A-C016-02-1019_P-35_R-37": "0",
+      "M-0008_A-C016-02-1019_P-35_R-41": "0",
+      "M-0008_A-C016-02-1019_P-35_R-42": "0",
+      "M-0008_A-C016-02-1019_P-35_R-43": "0",
+      "M-0008_A-C016-02-1019_P-35_R-48": "0",
+      "M-0008_A-C016-02-1019_P-35_R-49": "0",
+      "M-0008_A-C016-02-1019_P-35_R-50": "0",
+      "M-0008_A-C016-02-1019_P-35_R-51": "0",
+      "M-0008_A-C016-02-1019_P-61_R-61": "0",
+      "M-0008_A-C016-02-1019_UP-23_R-23": "0",
+      "M-0008_A-C016-02-1019_UP-24_R-24": "0",
+      "M-0008_A-C016-02-1019_P-29_R-29": "3",
+      "M-0008_A-C016-02-1019_P-63_R-63": "0",
+      "M-0008_A-C016-02-1019_P-7_R-7": "10",
+      "M-0008_A-C016-02-1019_P-12_R-12": "0"
+    },
+    "parameters": [
+      {
+        "parameter_id": "M-0008_A-C016-02-1019_P-19",
+        "value": "2",
+        "status": "decoded",
+        "reason": null,
+        "memory_backed": true,
+        "fixed_selector": false,
+        "size": 2,
+        "size_in_bit": 16,
+        "bit_offset": 0,
+        "raw_hex": "0002",
+        "address": 17202,
+        "code_segment": "M-0008_A-C016-02-1019_AS-4094",
+        "id": "M-0008_A-C016-02-1019_P-19_R-19",
+        "name": "PowerCount",
+        "text": "",
+        "visible": false,
+        "display": "2"
+      },
+      {
+        "parameter_id": "M-0008_A-C016-02-1019_P-1",
+        "value": null,
+        "status": "unknown",
+        "reason": "Keine unterstützte Speicherzuordnung.",
+        "memory_backed": false,
+        "fixed_selector": true,
+        "id": "M-0008_A-C016-02-1019_P-1_R-1",
+        "name": "General",
+        "text": "Gira KNX smoke alarm device",
+        "visible": false
+      },
+      {
+        "parameter_id": "M-0008_A-C016-02-1019_P-62",
+        "value": "1",
+        "status": "decoded",
+        "reason": null,
+        "memory_backed": true,
+        "fixed_selector": false,
+        "size": 1,
+        "size_in_bit": 8,
+        "bit_offset": 0,
+        "raw_hex": "01",
+        "address": 16679,
+        "code_segment": "M-0008_A-C016-02-1019_AS-4094",
+        "id": "M-0008_A-C016-02-1019_P-62_R-62",
+        "name": "CombinedAlarm",
+        "text": "Combine local and wired alarm",
+        "visible": true,
+        "display": "yes"
+      },
+      {
+        "parameter_id": "M-0008_A-C016-02-1019_UP-21",
+        "value": "3",
+        "status": "decoded",
+        "reason": null,
+        "memory_backed": true,
+        "fixed_selector": false,
+        "size": 1,
+        "size_in_bit": 8,
+        "bit_offset": 0,
+        "raw_hex": "03",
+        "address": 16680,
+        "code_segment": "M-0008_A-C016-02-1019_AS-4094",
+        "id": "M-0008_A-C016-02-1019_UP-21_R-21",
+        "name": "AlarmCycle",
+        "text": "Send message cyclically",
+        "visible": true,
+        "display": "per minute"
+      },
+      {
+        "parameter_id": "M-0008_A-C016-02-1019_UP-22",
+        "value": "3",
+        "status": "decoded",
+        "reason": null,
+        "memory_backed": true,
+        "fixed_selector": false,
+        "size": 1,
+        "size_in_bit": 8,
+        "bit_offset": 0,
+        "raw_hex": "03",
+        "address": 16680,
+        "code_segment": "M-0008_A-C016-02-1019_AS-4094",
+        "id": "M-0008_A-C016-02-1019_UP-22_R-22",
+        "name": "AlarmCycle",
+        "text": "Send message cyclically",
+        "visible": false,
+        "display": "per minute"
+      },
+      {
+        "parameter_id": "M-0008_A-C016-02-1019_P-34",
+        "value": "0",
+        "status": "decoded",
+        "reason": null,
+        "memory_backed": true,
+        "fixed_selector": false,
+        "size": 1,
+        "size_in_bit": 8,
+        "bit_offset": 0,
+        "raw_hex": "00",
+        "address": 16681,
+        "code_segment": "M-0008_A-C016-02-1019_AS-4094",
+        "id": "M-0008_A-C016-02-1019_P-34_R-34",
+        "name": "AlarmCyclic",
+        "text": "Send alarm",
+        "visible": false,
+        "display": "only on change"
+      },
+      {
+        "parameter_id": "M-0008_A-C016-02-1019_P-34",
+        "value": "0",
+        "status": "decoded",
+        "reason": null,
+        "memory_backed": true,
+        "fixed_selector": false,
+        "size": 1,
+        "size_in_bit": 8,
+        "bit_offset": 0,
+        "raw_hex": "00",
+        "address": 16681,
+        "code_segment": "M-0008_A-C016-02-1019_AS-4094",
+        "id": "M-0008_A-C016-02-1019_P-34_R-36",
+        "name": "AlarmCyclic",
+        "text": "Send alarm",
+        "visible": false,
+        "display": "only on change"
+      },
+      {
+        "parameter_id": "M-0008_A-C016-02-1019_P-34",
+        "value": "0",
+        "status": "decoded",
+        "reason": null,
+        "memory_backed": true,
+        "fixed_selector": false,
+        "size": 1,
+        "size_in_bit": 8,
+        "bit_offset": 0,
+        "raw_hex": "00",
+        "address": 16681,
+        "code_segment": "M-0008_A-C016-02-1019_AS-4094",
+        "id": "M-0008_A-C016-02-1019_P-34_R-38",
+        "name": "AlarmCyclic",
+        "text": "Send alarm",
+        "visible": true,
+        "display": "only on change"
+      },
+      {
+        "parameter_id": "M-0008_A-C016-02-1019_P-34",
+        "value": "0",
+        "status": "decoded",
+        "reason": null,
+        "memory_backed": true,
+        "fixed_selector": false,
+        "size": 1,
+        "size_in_bit": 8,
+        "bit_offset": 0,
+        "raw_hex": "00",
+        "address": 16681,
+        "code_segment": "M-0008_A-C016-02-1019_AS-4094",
+        "id": "M-0008_A-C016-02-1019_P-34_R-39",
+        "name": "AlarmCyclic",
+        "text": "Send alarm",
+        "visible": false,
+        "display": "only on change"
+      },
+      {
+        "parameter_id": "M-0008_A-C016-02-1019_P-34",
+        "value": "0",
+        "status": "decoded",
+        "reason": null,
+        "memory_backed": true,
+        "fixed_selector": false,
+        "size": 1,
+        "size_in_bit": 8,
+        "bit_offset": 0,
+        "raw_hex": "00",
+        "address": 16681,
+        "code_segment": "M-0008_A-C016-02-1019_AS-4094",
+        "id": "M-0008_A-C016-02-1019_P-34_R-40",
+        "name": "AlarmCyclic",
+        "text": "Send alarm",
+        "visible": false,
+        "display": "only on change"
+      },
+      {
+        "parameter_id": "M-0008_A-C016-02-1019_P-34",
+        "value": "0",
+        "status": "decoded",
+        "reason": null,
+        "memory_backed": true,
+        "fixed_selector": false,
+        "size": 1,
+        "size_in_bit": 8,
+        "bit_offset": 0,
+        "raw_hex": "00",
+        "address": 16681,
+        "code_segment": "M-0008_A-C016-02-1019_AS-4094",
+        "id": "M-0008_A-C016-02-1019_P-34_R-44",
+        "name": "AlarmCyclic",
+        "text": "Send alarm",
+        "visible": false,
+        "display": "only on change"
+      },
+      {
+        "parameter_id": "M-0008_A-C016-02-1019_P-34",
+        "value": "0",
+        "status": "decoded",
+        "reason": null,
+        "memory_backed": true,
+        "fixed_selector": false,
+        "size": 1,
+        "size_in_bit": 8,
+        "bit_offset": 0,
+        "raw_hex": "00",
+        "address": 16681,
+        "code_segment": "M-0008_A-C016-02-1019_AS-4094",
+        "id": "M-0008_A-C016-02-1019_P-34_R-45",
+        "name": "AlarmCyclic",
+        "text": "Send alarm",
+        "visible": false,
+        "display": "only on change"
+      },
+      {
+        "parameter_id": "M-0008_A-C016-02-1019_P-34",
+        "value": "0",
+        "status": "decoded",
+        "reason": null,
+        "memory_backed": true,
+        "fixed_selector": false,
+        "size": 1,
+        "size_in_bit": 8,
+        "bit_offset": 0,
+        "raw_hex": "00",
+        "address": 16681,
+        "code_segment": "M-0008_A-C016-02-1019_AS-4094",
+        "id": "M-0008_A-C016-02-1019_P-34_R-46",
+        "name": "AlarmCyclic",
+        "text": "Send alarm",
+        "visible": false,
+        "display": "only on change"
+      },
+      {
+        "parameter_id": "M-0008_A-C016-02-1019_P-34",
+        "value": "0",
+        "status": "decoded",
+        "reason": null,
+        "memory_backed": true,
+        "fixed_selector": false,
+        "size": 1,
+        "size_in_bit": 8,
+        "bit_offset": 0,
+        "raw_hex": "00",
+        "address": 16681,
+        "code_segment": "M-0008_A-C016-02-1019_AS-4094",
+        "id": "M-0008_A-C016-02-1019_P-34_R-47",
+        "name": "AlarmCyclic",
+        "text": "Send alarm",
+        "visible": false,
+        "display": "only on change"
+      },
+      {
+        "parameter_id": "M-0008_A-C016-02-1019_P-35",
+        "value": "0",
+        "status": "decoded",
+        "reason": null,
+        "memory_backed": true,
+        "fixed_selector": false,
+        "size": 1,
+        "size_in_bit": 8,
+        "bit_offset": 0,
+        "raw_hex": "00",
+        "address": 16682,
+        "code_segment": "M-0008_A-C016-02-1019_AS-4094",
+        "id": "M-0008_A-C016-02-1019_P-35_R-35",
+        "name": "FaultCyclic",
+        "text": "Send fault",
+        "visible": false,
+        "display": "only on change"
+      },
+      {
+        "parameter_id": "M-0008_A-C016-02-1019_P-35",
+        "value": "0",
+        "status": "decoded",
+        "reason": null,
+        "memory_backed": true,
+        "fixed_selector": false,
+        "size": 1,
+        "size_in_bit": 8,
+        "bit_offset": 0,
+        "raw_hex": "00",
+        "address": 16682,
+        "code_segment": "M-0008_A-C016-02-1019_AS-4094",
+        "id": "M-0008_A-C016-02-1019_P-35_R-37",
+        "name": "FaultCyclic",
+        "text": "Send fault",
+        "visible": false,
+        "display": "only on change"
+      },
+      {
+        "parameter_id": "M-0008_A-C016-02-1019_P-35",
+        "value": "0",
+        "status": "decoded",
+        "reason": null,
+        "memory_backed": true,
+        "fixed_selector": false,
+        "size": 1,
+        "size_in_bit": 8,
+        "bit_offset": 0,
+        "raw_hex": "00",
+        "address": 16682,
+        "code_segment": "M-0008_A-C016-02-1019_AS-4094",
+        "id": "M-0008_A-C016-02-1019_P-35_R-41",
+        "name": "FaultCyclic",
+        "text": "Send fault",
+        "visible": true,
+        "display": "only on change"
+      },
+      {
+        "parameter_id": "M-0008_A-C016-02-1019_P-35",
+        "value": "0",
+        "status": "decoded",
+        "reason": null,
+        "memory_backed": true,
+        "fixed_selector": false,
+        "size": 1,
+        "size_in_bit": 8,
+        "bit_offset": 0,
+        "raw_hex": "00",
+        "address": 16682,
+        "code_segment": "M-0008_A-C016-02-1019_AS-4094",
+        "id": "M-0008_A-C016-02-1019_P-35_R-42",
+        "name": "FaultCyclic",
+        "text": "Send fault",
+        "visible": false,
+        "display": "only on change"
+      },
+      {
+        "parameter_id": "M-0008_A-C016-02-1019_P-35",
+        "value": "0",
+        "status": "decoded",
+        "reason": null,
+        "memory_backed": true,
+        "fixed_selector": false,
+        "size": 1,
+        "size_in_bit": 8,
+        "bit_offset": 0,
+        "raw_hex": "00",
+        "address": 16682,
+        "code_segment": "M-0008_A-C016-02-1019_AS-4094",
+        "id": "M-0008_A-C016-02-1019_P-35_R-43",
+        "name": "FaultCyclic",
+        "text": "Send fault",
+        "visible": false,
+        "display": "only on change"
+      },
+      {
+        "parameter_id": "M-0008_A-C016-02-1019_P-35",
+        "value": "0",
+        "status": "decoded",
+        "reason": null,
+        "memory_backed": true,
+        "fixed_selector": false,
+        "size": 1,
+        "size_in_bit": 8,
+        "bit_offset": 0,
+        "raw_hex": "00",
+        "address": 16682,
+        "code_segment": "M-0008_A-C016-02-1019_AS-4094",
+        "id": "M-0008_A-C016-02-1019_P-35_R-48",
+        "name": "FaultCyclic",
+        "text": "Send fault",
+        "visible": false,
+        "display": "only on change"
+      },
+      {
+        "parameter_id": "M-0008_A-C016-02-1019_P-35",
+        "value": "0",
+        "status": "decoded",
+        "reason": null,
+        "memory_backed": true,
+        "fixed_selector": false,
+        "size": 1,
+        "size_in_bit": 8,
+        "bit_offset": 0,
+        "raw_hex": "00",
+        "address": 16682,
+        "code_segment": "M-0008_A-C016-02-1019_AS-4094",
+        "id": "M-0008_A-C016-02-1019_P-35_R-49",
+        "name": "FaultCyclic",
+        "text": "Send fault",
+        "visible": false,
+        "display": "only on change"
+      },
+      {
+        "parameter_id": "M-0008_A-C016-02-1019_P-35",
+        "value": "0",
+        "status": "decoded",
+        "reason": null,
+        "memory_backed": true,
+        "fixed_selector": false,
+        "size": 1,
+        "size_in_bit": 8,
+        "bit_offset": 0,
+        "raw_hex": "00",
+        "address": 16682,
+        "code_segment": "M-0008_A-C016-02-1019_AS-4094",
+        "id": "M-0008_A-C016-02-1019_P-35_R-50",
+        "name": "FaultCyclic",
+        "text": "Send fault",
+        "visible": false,
+        "display": "only on change"
+      },
+      {
+        "parameter_id": "M-0008_A-C016-02-1019_P-35",
+        "value": "0",
+        "status": "decoded",
+        "reason": null,
+        "memory_backed": true,
+        "fixed_selector": false,
+        "size": 1,
+        "size_in_bit": 8,
+        "bit_offset": 0,
+        "raw_hex": "00",
+        "address": 16682,
+        "code_segment": "M-0008_A-C016-02-1019_AS-4094",
+        "id": "M-0008_A-C016-02-1019_P-35_R-51",
+        "name": "FaultCyclic",
+        "text": "Send fault",
+        "visible": false,
+        "display": "only on change"
+      },
+      {
+        "parameter_id": "M-0008_A-C016-02-1019_P-61",
+        "value": "0",
+        "status": "decoded",
+        "reason": null,
+        "memory_backed": true,
+        "fixed_selector": false,
+        "size": 1,
+        "size_in_bit": 8,
+        "bit_offset": 0,
+        "raw_hex": "00",
+        "address": 16688,
+        "code_segment": "M-0008_A-C016-02-1019_AS-4094",
+        "id": "M-0008_A-C016-02-1019_P-61_R-61",
+        "name": "ReportPowerFault",
+        "text": "Report 230V fault",
+        "visible": true,
+        "display": "no"
+      },
+      {
+        "parameter_id": "M-0008_A-C016-02-1019_UP-23",
+        "value": "0",
+        "status": "decoded",
+        "reason": null,
+        "memory_backed": true,
+        "fixed_selector": false,
+        "size": 1,
+        "size_in_bit": 8,
+        "bit_offset": 0,
+        "raw_hex": "00",
+        "address": 16683,
+        "code_segment": "M-0008_A-C016-02-1019_AS-4094",
+        "id": "M-0008_A-C016-02-1019_UP-23_R-23",
+        "name": "TemperatureSending",
+        "text": "Send temperature",
+        "visible": true,
+        "display": "no"
+      },
+      {
+        "parameter_id": "M-0008_A-C016-02-1019_UP-24",
+        "value": "0",
+        "status": "decoded",
+        "reason": null,
+        "memory_backed": true,
+        "fixed_selector": false,
+        "size": 1,
+        "size_in_bit": 8,
+        "bit_offset": 0,
+        "raw_hex": "00",
+        "address": 16683,
+        "code_segment": "M-0008_A-C016-02-1019_AS-4094",
+        "id": "M-0008_A-C016-02-1019_UP-24_R-24",
+        "name": "TemperatureSending",
+        "text": "Send temperature cyclically",
+        "visible": false,
+        "display": "no"
+      },
+      {
+        "parameter_id": "M-0008_A-C016-02-1019_P-29",
+        "value": "3",
+        "status": "decoded",
+        "reason": null,
+        "memory_backed": true,
+        "fixed_selector": false,
+        "size": 1,
+        "size_in_bit": 8,
+        "bit_offset": 0,
+        "raw_hex": "03",
+        "address": 16684,
+        "code_segment": "M-0008_A-C016-02-1019_AS-4094",
+        "id": "M-0008_A-C016-02-1019_P-29_R-29",
+        "name": "TemperatureRequesting",
+        "text": "Measure temperature",
+        "visible": false,
+        "display": "per minute"
+      },
+      {
+        "parameter_id": "M-0008_A-C016-02-1019_P-56",
+        "value": null,
+        "status": "invalid",
+        "reason": "Gelesener Wert ist für diesen Parametertyp nicht definiert.",
+        "memory_backed": true,
+        "fixed_selector": false,
+        "size": 1,
+        "size_in_bit": 8,
+        "bit_offset": 0,
+        "raw_hex": "00",
+        "address": 16685,
+        "code_segment": "M-0008_A-C016-02-1019_AS-4094",
+        "raw_value": "0",
+        "id": "M-0008_A-C016-02-1019_P-56_R-56",
+        "name": "TemperatureDeviation",
+        "text": "Send on temperature change by",
+        "visible": false
+      },
+      {
+        "parameter_id": "M-0008_A-C016-02-1019_P-63",
+        "value": "0",
+        "status": "decoded",
+        "reason": null,
+        "memory_backed": true,
+        "fixed_selector": false,
+        "size": 1,
+        "size_in_bit": 8,
+        "bit_offset": 0,
+        "raw_hex": "00",
+        "address": 16686,
+        "code_segment": "M-0008_A-C016-02-1019_AS-4094",
+        "id": "M-0008_A-C016-02-1019_P-63_R-63",
+        "name": "TemperatureOffset",
+        "text": "Adjust internal temperature sensor",
+        "visible": true,
+        "display": "+0.0°C"
+      },
+      {
+        "parameter_id": "M-0008_A-C016-02-1019_P-7",
+        "value": "10",
+        "status": "decoded",
+        "reason": null,
+        "memory_backed": true,
+        "fixed_selector": false,
+        "size": 1,
+        "size_in_bit": 8,
+        "bit_offset": 0,
+        "raw_hex": "0a",
+        "address": 16687,
+        "code_segment": "M-0008_A-C016-02-1019_AS-4094",
+        "id": "M-0008_A-C016-02-1019_P-7_R-7",
+        "name": "SignalDuration",
+        "text": "Signal duration",
+        "visible": true,
+        "display": "10 s"
+      },
+      {
+        "parameter_id": "M-0008_A-C016-02-1019_P-12",
+        "value": "0",
+        "status": "decoded",
+        "reason": null,
+        "memory_backed": true,
+        "fixed_selector": false,
+        "size": 1,
+        "size_in_bit": 8,
+        "bit_offset": 0,
+        "raw_hex": "00",
+        "address": 16689,
+        "code_segment": "M-0008_A-C016-02-1019_AS-4094",
+        "id": "M-0008_A-C016-02-1019_P-12_R-12",
+        "name": "Diagnostics",
+        "text": "Diagnostic mode",
+        "visible": false,
+        "display": "no"
+      }
+    ],
+    "visible_parameters_complete": true,
+    "visibility_reliable": true,
+    "unverified_selectors": [],
+    "unread_segments": [],
+    "coverage_complete": true,
+    "decoded_count": 29,
+    "reference_count": 31,
+    "written": false
+  }
+}

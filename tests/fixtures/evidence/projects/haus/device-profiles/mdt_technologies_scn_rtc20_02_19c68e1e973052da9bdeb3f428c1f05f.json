@@ -1,0 +1,81 @@
+{
+  "format": "knxplain-device-profile",
+  "version": 2,
+  "device_id": "19c68e1e973052da9bdeb3f428c1f05f",
+  "profile_name": "mdt_technologies_scn_rtc20_02_19c68e1e973052da9bdeb3f428c1f05f",
+  "device": {
+    "manufacturer_name": "MDT technologies",
+    "hardware_name": "Schaltuhr 20-Kanal mit Farbdisplay",
+    "order_number": "SCN-RTC20.02",
+    "application": "M-0083_A-0255-21-0ECA",
+    "table_capacity": {
+      "address_max": 255,
+      "association_max": 255
+    },
+    "adopted_from_device": {
+      "mask": "0x0705",
+      "application_number": 597,
+      "application_version": 33
+    }
+  },
+  "objects": {
+    "O-141_R-129": {
+      "number": 141,
+      "text": "Day/Night",
+      "function_text": "Day = 0 / Night = 1",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 24
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-148_R-39": {
+      "number": 148,
+      "text": "Time",
+      "function_text": "Receive (Send) current value",
+      "dpts": [
+        {
+          "main": 10,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    },
+    "O-149_R-40": {
+      "number": 149,
+      "text": "Date",
+      "function_text": "Receive (Send) current value",
+      "dpts": [
+        {
+          "main": 11,
+          "sub": 1
+        }
+      ],
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      }
+    }
+  },
+  "checksum": "de46da393f0cb920e7dbcef4c0f4523cad96dbb56ba347a22bc78f72a1325180"
+}
