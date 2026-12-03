@@ -30,7 +30,7 @@ build-backend = "setuptools.build_meta"
 where = ["src"]
 
 [tool.setuptools.package-data]
-knxplain = ["web/static/*", "devices/data/*.json", "devices/data/*.pdf", "i18n/*.json"]
+knxplain = ["web/static/*", "web/static/fonts/*", "devices/data/*.json", "devices/data/*.pdf", "i18n/*.json"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src", "tests"]

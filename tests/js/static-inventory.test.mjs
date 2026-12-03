@@ -19,6 +19,7 @@ const NOT_IN_HTML = {
   "landing.html": "the page itself (project list of the launcher)",
   "virtual.html": "the virtual device page, served by web/virtual.py",
   "virtual.js": "loaded by virtual.html, served by web/virtual.py",
+  "fonts": "Open Sans (SIL OFL), loaded by the @font-face rules of style.css",
 };
 
 const loadedBy = (html) => new Set([...html.matchAll(/(?:src|href)="\/([^"?#]+)/g)].map((match) => match[1]));
