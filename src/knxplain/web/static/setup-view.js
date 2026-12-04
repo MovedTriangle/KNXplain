@@ -11,11 +11,8 @@
   const kit = root.Kit;
   const { el, t, tPlural } = kit;
   const { actionButton, stateBox, setEnabled } = root.PanelView;
-  const PAUSED = "knxplain.setup.paused"; // "Continue later" hides the steps in this browser tab; the state in the project stays
   const POLL_MS = 1000;
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-  const paused = () => { try { return root.sessionStorage.getItem(PAUSED) === "1"; } catch { return false; } };
-  const setPaused = (on) => { try { if (on) root.sessionStorage.setItem(PAUSED, "1"); else root.sessionStorage.removeItem(PAUSED); } catch { /* storage off */ } };
 
   // --- the bar ---
 
@@ -31,7 +28,6 @@
   async function goTo(step) {
     const state = await save("running", step);
     if (!state) return;
-    setPaused(false);
     const model = S.stepModel(state);
     if (model && location.hash !== model.href) location.hash = model.href;
     else refreshBar();
@@ -41,11 +37,23 @@
     if (await save("done")) { kit.toast(t("The setup is finished."), "ok"); refreshBar(); }
   }
 
+  // Cancels the setup: the project records that it is not shown again (it can be started again from the settings).
+  async function cancel() {
+    if (await save("declined")) refreshBar();
+  }
+
   function offerBar(offer) {
     const start = actionButton(t("Start setup"), () => goTo("gateway"), "button button-primary");
-    const no = actionButton(t("No thanks"), async () => { if (await save("declined")) refreshBar(); });
+    const no = actionButton(t("No thanks"), cancel);
     return el("section", { class: "setup-bar", "aria-label": t("Setup") }, el("p", {}, el("strong", { text: offer.title }), " ", offer.text),
       el("div", { class: "setup-actions" }, start, no));
+  }
+
+  // "Next" with the chevrons-right icon after the text.
+  function nextButton(model) {
+    const button = el("button", { type: "button", class: "button button-primary icon-end" }, t("Next"), kit.icon("chevrons-right"));
+    button.addEventListener("click", () => goTo(model.next));
+    return button;
   }
 
   function readAllControl(status) {
@@ -84,19 +92,16 @@
   function stepBar(model) {
     const status = el("p", { class: "hint", role: "status", "aria-live": "polite" });
     const here = location.hash === model.href || (model.href === "#rooms" && location.hash.startsWith("#rooms"));
-    const back = model.back ? actionButton(t("Back"), () => goTo(model.back)) : null;
     // In the step of the start mode the form moves on ("Apply start mode"): a plain "Next" would skip the choice
     const next = model.last ? actionButton(t("Finish setup"), finish, "button button-primary")
-      : model.id === "start_mode" ? null : actionButton(t("Next"), () => goTo(model.next), "button button-primary");
-    const later = actionButton(t("Continue later"), () => { setPaused(true); refreshBar(); });
+      : model.id === "start_mode" ? null : nextButton(model);
+    const cancelLabel = t("Cancel setup");
+    const close = el("button", { type: "button", class: "setup-cancel", "aria-label": cancelLabel, title: cancelLabel }, kit.icon("close"));
+    close.addEventListener("click", cancel);
     return el("section", { class: "setup-bar", "aria-label": t("Setup") },
-      el("p", {}, el("strong", { text: model.label }), " ", model.text, here ? "" : " ", here ? "" : el("a", { href: model.href, text: t("Go to step") })),
-      el("div", { class: "setup-actions" }, ...[back, model.id === "adopt" ? readAllControl(status) : null, next, later].filter(Boolean)), status);
-  }
-
-  function resumeBar(model) {
-    return el("section", { class: "setup-bar setup-bar-small", "aria-label": t("Setup") },
-      actionButton(t("Continue setup (step {index} of {total})", { index: model.index, total: model.total }), () => { setPaused(false); refreshBar(); }));
+      el("div", { class: "setup-text" },
+        el("p", {}, el("strong", { text: model.label }), " ", model.text, here ? "" : " ", here ? "" : el("a", { href: model.href, text: t("Go to step") })), status),
+      el("div", { class: "setup-actions" }, ...[model.id === "adopt" ? readAllControl(status) : null, next, close].filter(Boolean)));
   }
 
   // Draws the bar for the current state of the project. Called after every route change and after every setup action.
@@ -109,7 +114,7 @@
     if (!answer.ok) return target.replaceChildren();
     const offer = S.offerModel(answer.data);
     const model = S.stepModel(answer.data);
-    target.replaceChildren(...[offer ? offerBar(offer) : model ? (paused() ? resumeBar(model) : stepBar(model)) : null].filter(Boolean));
+    target.replaceChildren(...[offer ? offerBar(offer) : model ? stepBar(model) : null].filter(Boolean));
   }
 
   // --- the start mode (#setup/start) ---

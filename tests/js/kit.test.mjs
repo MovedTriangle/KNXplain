@@ -97,6 +97,15 @@ test("a closed gate disables only the transfer, offers the new reading and names
     text: "3 Änderungen noch nicht auf den Bus übertragen · Auslesung zu alt für den Bus", buttonsDisabled: false, sendDisabled: true, readAction: true });
 });
 
+test("the bar shows only with open changes, or on error or behind a closed gate", () => {
+  assert.equal(Kit.changeBarHidden({ count: 0 }), true);
+  assert.equal(Kit.changeBarHidden({ count: 2 }), false);
+  assert.equal(Kit.changeBarHidden({}), true);
+  assert.equal(Kit.changeBarHidden({ count: 1 }), false);
+  assert.equal(Kit.changeBarHidden({ count: 0, error: "x" }), false);
+  assert.equal(Kit.changeBarHidden({ count: 0, gate: CLOSED }), false);
+});
+
 test("a closed gate offers the new reading also without open changes", () => {
   const view = Kit.changeBarView({ count: 0, gate: CLOSED });
   assert.deepEqual([view.text, view.buttonsDisabled, view.sendDisabled, view.readAction], ["Keine offenen Änderungen · Auslesung zu alt für den Bus", true, true, true]);
@@ -114,24 +123,18 @@ test("a closed gate without a reason still says why", () => {
   assert.equal(Kit.changeBarView({ count: 1, gate: { allowed: false, reason: "  " } }).sendDisabled, true);
 });
 
-test("changeCount adds parameter edits", () => {
-  const edits = Array.from({ length: 13 }, (_, i) => ({ id: `P-${i}`, label: "x" }));
-  assert.equal(Kit.changeCount([{ id: "a" }, { id: "b" }], [{ device: "d", plan: { edits } }]), 15);
+test("changeCount adds the parameter edits of the summary", () => {
+  assert.equal(Kit.changeCount([{ id: "a" }, { id: "b" }], [{ device: "d", edits: 13, saved_at: null }, { device: "e", edits: 0, saved_at: null }]), 15);
 });
 
-test("a local field or a field without device memory is saved but never reaches the bus, so it counts nothing", () => {
-  const edits = [{ id: "T", local: true, written: false }, { id: "V", written: false }, { id: "P", local: false, written: true }, { id: "Q" }];
-  assert.equal(Kit.changeCount([], [{ device: "d", plan: { edits } }]), 2);
-});
-
-test("a device with only link changes counts nothing extra", () => {
-  assert.equal(Kit.changeCount([{ id: "a" }], [{ device: "d", link_draft: true, plan: { edits: [] } }]), 1);
-  assert.equal(Kit.changeCount([], [{ device: "d", plan: { edits: [] } }]), 0);
+test("a device with only link changes (edits 0) counts nothing extra", () => {
+  assert.equal(Kit.changeCount([{ id: "a" }], [{ device: "d", edits: 0, saved_at: null }]), 1);
+  assert.equal(Kit.changeCount([], [{ device: "d", edits: 0, saved_at: null }]), 0);
 });
 
 test("odd answers count 0", () => {
   for (const odd of [null, undefined, {}, 5, "x"]) {
     assert.equal(Kit.changeCount(odd, odd), 0, String(odd));
-    assert.equal(Kit.changeCount([], [odd, { plan: odd }, { plan: { edits: odd } }]), 0, String(odd));
+    assert.equal(Kit.changeCount([], [odd, { edits: "3" }, { edits: -1 }, { edits: 1.5 }, { edits: null }]), 0, String(odd));
   }
 });

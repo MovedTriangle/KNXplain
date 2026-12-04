@@ -29,9 +29,17 @@
   // --- the page ---
 
   // A button that opens the dialog. Its id is built from what it acts on, so the focus finds it again after the page was redrawn.
-  function trigger(s, label, context, id, className = "button") {
+  function trigger(s, label, context, id, className = "button", icon = null) {
     const node = actionButton(label, () => openDialog(s, context, node), className);
     node.id = id;
+    if (icon) node.prepend(kit.icon(icon));
+    return node;
+  }
+
+  // An icon only: the label is the tooltip and the accessible name. Same id and dialog as `trigger`.
+  function iconTrigger(s, icon, label, context, id) {
+    const node = el("button", { type: "button", class: "icon-button", id, title: label, "aria-label": label }, kit.icon(icon));
+    node.addEventListener("click", () => openDialog(s, context, node));
     return node;
   }
 
@@ -41,11 +49,14 @@
   }
 
   function fileAction(s, file, block, key) {
-    if (file.action === "locked") return el("span", { class: "hint", text: file.lockText });
+    if (file.action === "locked") { // the sentence is the tooltip and the accessible name, the cell shows the icon and the count
+      return el("span", { class: "pf-used", title: file.lockText, role: "img", "aria-label": file.lockText }, kit.icon("hard-drive"), el("span", { "aria-hidden": "true", text: String(file.usedCount) }));
+    }
     if (file.action !== "delete") return null;
     const id = `pf-${key}-${idPart(file.id || file.name)}`;
-    const assign = file.kind === "pdf" ? trigger(s, t("Change assignment"), { mode: "assign", file, block }, `${id}-assign`) : null;
-    return el("div", { class: "pf-actions" }, assign, trigger(s, t("Delete"), { mode: "delete", file, block }, `${id}-delete`));
+    const assign = file.kind === "pdf" ? iconTrigger(s, "edit", t("Change assignment"), { mode: "assign", file, block }, `${id}-assign`) : null;
+    const remove = iconTrigger(s, "trash-2", t("Delete file: {name}", { name: file.name }), { mode: "delete", file, block }, `${id}-delete`);
+    return el("div", { class: "pf-actions" }, assign, remove);
   }
 
   function fileTable(s, title, files, block, key) {
@@ -56,7 +67,8 @@
 
   function blockSection(s, block, index) {
     const key = `b${index}-${idPart(block.applicationId || block.title)}`;
-    const add = s.model.editable && !block.missing ? trigger(s, t("Add file"), { mode: "upload", block }, `pf-${key}-add`) : null;
+    const add = s.model.editable && !block.missing
+      ? iconTrigger(s, "file-plus", t("Add file: {title}", { title: block.title }), { mode: "upload", block }, `pf-${key}-add`) : null;
     const body = block.missing ? el("p", { class: "hint", text: P.missingText() }) : fileTable(s, block.title, block.files, block, key);
     return el("section", { class: "pf-block", "aria-labelledby": `pf-${key}-title` },
       el("div", { class: "pf-head" }, el("h2", { id: `pf-${key}-title`, text: block.title }), add), el("p", { class: "hint", text: block.meta }), body);
@@ -71,7 +83,7 @@
   }
 
   function paint(s) {
-    const upload = s.model.editable ? trigger(s, t("Upload files"), { mode: "upload", block: null }, "pf-upload", "button button-primary") : null;
+    const upload = s.model.editable ? trigger(s, t("Upload files"), { mode: "upload", block: null }, "pf-upload", "button button-primary icon-start", "upload") : null;
     const state = s.model.state === "error" ? stateBox("error", s.model.message, () => load(s.context)) : s.model.state === "empty" ? el("p", { class: "hint", text: emptyText() }) : null;
     kit.renderMain(el("section", { class: "products-view" }, el("div", { class: "view-title" }, el("h1", { text: t("Product data") }), upload),
       el("p", { class: "view-intro", text: intro() }), state, ...s.model.blocks.map((block, index) => blockSection(s, block, index)), unassignedSection(s)));

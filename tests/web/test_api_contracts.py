@@ -719,6 +719,9 @@ def test_the_transfer_view_reads_the_configuration_drafts_the_preview_and_the_ca
         _assert_as_contracted(listed, "configuration-draft.list")
         row = listed.json()[0]
         assert row["device"] == ENDPOINTS["configuration.put"]["params"]["address"] and row["plan"]["edits"] and row["proposals"] == body["parameters"]
+        summary = _entry_request(product_client, "configuration-draft.summary")
+        _assert_as_contracted(summary, "configuration-draft.summary")
+        assert [(item["device"], item["edits"]) for item in summary.json()] == [(row["device"], len(row["plan"]["edits"]))]
         preview = _entry_request(product_client, "programming.preview", json={"fingerprint": got["fingerprint"], "parameters": body["parameters"], "mode": "simulation"})
         _assert_as_contracted(preview, "programming.preview")
         assert preview.json()["changes"] and preview.json()["address"]
@@ -726,6 +729,7 @@ def test_the_transfer_view_reads_the_configuration_drafts_the_preview_and_the_ca
     finally:
         assert _entry_request(product_client, "configuration-draft.remove").status_code == 204
     assert _entry_request(product_client, "configuration-draft.list").json() == []
+    assert _entry_request(product_client, "configuration-draft.summary").json() == []
 
 
 def test_the_download_plan_is_never_executable_and_a_dry_run_without_a_bus_is_a_409_text(client: TestClient) -> None:  # noqa: F811

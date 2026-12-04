@@ -13,7 +13,7 @@
   const { el, t, tPlural } = kit;
   const { actionButton, stateBox } = root.PanelView;
   const TOP = "__top";
-  const intro = () => t("Create buildings, floors, rooms and control cabinets. The changes apply to the project at once, not on the bus. You assign devices in the Rooms view. To move a room or a floor, drag it by the handle ⠿ into the new area. With the keyboard, the handle opens a selection.");
+  const intro = () => t("Create buildings, floors, rooms and control cabinets. The changes apply to the project at once, not on the bus. You assign devices in the Rooms view. To move a room or a floor, drag it by the handle into the new area. With the keyboard, the handle opens a selection.");
   const cancelLabel = () => t("Cancel");
 
   // --- forms ---
@@ -86,11 +86,17 @@
 
   // --- the tree ---
 
-  function rowButton(s, row, action, label) {
-    const button = actionButton(label, () => openForm(s, action, row.id));
+  // An icon only: the label is the tooltip and the accessible name.
+  function iconButton(name, label, onClick) {
+    const button = el("button", { type: "button", class: "icon-button", title: label, "aria-label": label }, kit.icon(name));
+    button.addEventListener("click", onClick);
+    return button;
+  }
+
+  function rowButton(s, row, action, label, iconName) {
+    const button = iconButton(iconName, `${label}: ${row.name}`, () => openForm(s, action, row.id));
     button.dataset.row = row.id;
     button.dataset.action = action;
-    button.setAttribute("aria-label", `${label}: ${row.name}`);
     return button;
   }
 
@@ -112,7 +118,7 @@
 
   function grip(s, row) {
     const button = el("button", { type: "button", class: "bd-grip", title: t("Drag to move, or click"), "aria-label": t("Move: {name}", { name: row.name }) },
-      el("span", { "aria-hidden": "true", text: "⠿" }));
+      kit.icon("grip"));
     button.dataset.row = row.id;
     button.dataset.action = "move";
     button.addEventListener("click", () => openForm(s, "move", row.id));
@@ -154,7 +160,8 @@
 
   function rowNode(s, row) {
     const count = row.deviceIds.length ? ` · ${tPlural("{count} device", "{count} devices", row.deviceIds.length)}` : "";
-    const actions = row.editable ? [row.childTypes.length ? rowButton(s, row, "add", t("Create …")) : null, rowButton(s, row, "rename", t("Rename")), rowButton(s, row, "remove", t("Remove"))]
+    const actions = row.editable ? [row.childTypes.length ? rowButton(s, row, "add", t("Create …"), "plus-circle") : null, rowButton(s, row, "rename", t("Rename"), "edit"),
+      rowButton(s, row, "remove", t("Remove"), "trash-2")]
       : [el("span", { class: "hint", text: t("No ID, cannot be changed") })];
     const forms = { add: () => addForm(s, row, row.childTypes), rename: () => renameForm(s, row), move: () => moveForm(s, row), remove: () => removeForm(s, row) };
     const form = s.edit && s.edit.id === row.id && forms[s.edit.kind] ? forms[s.edit.kind]() : null;
@@ -167,14 +174,17 @@
     return el("li", { class: "bd-row", style: `margin-inline-start: ${row.depth * 24}px` }, card, form);
   }
 
-  function topNode(s, topTypes) {
-    if (!topTypes.length) return null;
+  // The button and, to its right, the number of entries; the open form sits below.
+  function topNode(s, topTypes, rows) {
+    const count = rows.length ? el("p", { class: "hint bd-count", role: "status", text: B.summary(rows) }) : null;
+    if (!topTypes.length) return count;
     const open = s.edit && s.edit.id === TOP;
     const row = { id: TOP, name: t("top level") };
-    const trigger = actionButton(t("Create building …"), () => openForm(s, "add", TOP));
+    const trigger = el("button", { type: "button", class: "button" }, kit.icon("home"), t("Create building …"));
+    trigger.addEventListener("click", () => openForm(s, "add", TOP));
     trigger.dataset.row = TOP;
     trigger.dataset.action = "add";
-    return el("div", { class: "bd-top" }, trigger, open ? addForm(s, row, topTypes) : null);
+    return el("div", { class: "bd-top" }, el("div", { class: "bd-top-bar" }, trigger, count), open ? addForm(s, row, topTypes) : null);
   }
 
   function draw(s) {
@@ -182,7 +192,7 @@
     if (!model) return;
     const body = model.state === "error" ? stateBox("error", model.message, () => load(s.context))
       : [model.state === "empty" ? el("p", { class: "hint", role: "status", text: model.message }) : null, el("ul", { class: "bd-tree" }, ...model.rows.map((row) => rowNode(s, row)))];
-    s.parts.list.replaceChildren(...[topNode(s, model.topTypes), ...[body].flat(), model.rows.length ? el("p", { class: "hint", role: "status", text: B.summary(model.rows) }) : null].filter(Boolean));
+    s.parts.list.replaceChildren(...[topNode(s, model.topTypes, model.rows), ...[body].flat()].filter(Boolean));
   }
 
   async function run(s, call, doneText) {

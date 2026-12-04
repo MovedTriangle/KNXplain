@@ -35,11 +35,11 @@ test("the steps are the eight of the server, each with a view and a text", () =>
   assert.equal(steps().find((step) => step.id === "products").href, "#products");
 });
 
-test("a running setup shows its step with back and next", () => {
+test("a running setup shows its step with next", () => {
   const step = stepModel({ state: "running", step: "search" });
-  assert.deepEqual([step.index, step.total, step.href, step.back, step.next, step.last], [3, 8, "#discovery", "products", "adopt", false]);
+  assert.deepEqual([step.index, step.total, step.href, step.next, step.last], [3, 8, "#discovery", "adopt", false]);
   assert.equal(step.label, "Einrichtung · Schritt 3 von 8: Bus-Suche");
-  assert.deepEqual([stepModel({ state: "running", step: "functions" }).last, stepModel({ state: "running", step: "gateway" }).back], [true, null]);
+  assert.equal(stepModel({ state: "running", step: "functions" }).last, true);
   assert.equal(stepModel({ state: "running", step: "unknown" }).index, 1);
 });
 

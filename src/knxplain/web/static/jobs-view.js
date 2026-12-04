@@ -200,7 +200,7 @@
   }
 
   function statusCell(item) {
-    return el("td", { class: `jobs-status jobs-status-${item.status}` }, el("span", { "aria-hidden": "true", text: `${item.sign} ` }), item.statusText);
+    return el("td", { class: `jobs-status jobs-status-${item.status}` }, kit.icon(item.sign, 16), " ", item.statusText);
   }
 
   // The number of devices is a disclosure button: it opens a row below with every device and its part of the change. Open rows stay open.
@@ -218,20 +218,37 @@
 
   function deviceBlock(device) {
     return el("li", { class: "jobs-device" }, el("p", {}, el("a", { href: device.href, text: device.title }), el("span", { class: "hint", text: ` · ${device.room} · ` }),
-      el("span", { "aria-hidden": "true", text: `${device.sign} ` }), device.statusText),
+      kit.icon(device.sign, 16), " ", device.statusText),
     el("ul", { class: "rv-list jobs-changes" }, ...device.changes.map((change) => el("li", { class: "jobs-change" }, changeBody(change)))));
+  }
+
+  async function discardGroup(s, group) {
+    const { planId, device } = group.discard;
+    const answer = planId ? await kit.api("draft.remove", { params: { plan_id: planId } }) : await kit.api("configuration-draft.remove", { params: { address: device } });
+    const notice = J.removeNotice(answer);
+    kit.toast(notice.message, notice.kind);
+    await reload(s, false);
+    await kit.refreshChangeBar();
+  }
+
+  function actionCell(s, group) {
+    if (!group.discard) return el("td");
+    const label = t("Discard {name}", { name: group.name });
+    const button = el("button", { type: "button", class: "icon-button", title: label, "aria-label": label }, kit.icon("trash-2"));
+    button.addEventListener("click", () => discardGroup(s, group));
+    return el("td", {}, button);
   }
 
   function groupRows(s, group, index) {
     const details = el("tr", { class: "jobs-details", id: `jobs-details-${index}`, hidden: !s.open.has(group.key) },
-      el("td", { colspan: "5" }, el("ul", { class: "rv-list" }, ...group.devices.map(deviceBlock))));
+      el("td", { colspan: "6" }, el("ul", { class: "rv-list" }, ...group.devices.map(deviceBlock))));
     const main = el("tr", {}, el("td", {}, pickBox(s, group)), el("th", { scope: "row" }, el("span", { class: "badge", text: group.kindText }), " ", group.title),
-      devicesCell(s, group, details), el("td", { class: "jobs-time", text: group.time }), statusCell(group));
+      devicesCell(s, group, details), el("td", { class: "jobs-time", text: group.time }), statusCell(group), actionCell(s, group));
     return [main, details];
   }
 
   function table(s, groups) {
-    const head = [t("Selection"), t("Change"), t("Devices"), t("Time"), t("Status")].map((text) => el("th", { scope: "col", text }));
+    const head = [t("Selection"), t("Change"), t("Devices"), t("Time"), t("Status"), t("Actions")].map((text) => el("th", { scope: "col", text }));
     return el("table", { class: "jobs-table" }, el("caption", { class: "visually-hidden", text: t("Open changes") }), el("thead", {}, el("tr", {}, ...head)),
       el("tbody", {}, ...groups.flatMap((group, index) => groupRows(s, group, index))));
   }
@@ -344,7 +361,7 @@
     }
     s.parts.heading.textContent = detail.title;
     document.title = t("{title} · Jobs · KNXplain", { title: detail.title });
-    const meta = el("p", {}, `${detail.room} · ${detail.countText} · `, el("span", { "aria-hidden": "true", text: `${detail.sign} ` }), detail.statusText);
+    const meta = el("p", {}, `${detail.room} · ${detail.countText} · `, kit.icon(detail.sign, 16), " ", detail.statusText);
     s.parts.body.replaceChildren(...[el("p", {}, el("a", { href: "#jobs", text: t("To all jobs") })), meta, changesPart(s, detail), jobPart(s, detail),
       s.reading || (s.reading = readingPart(s)), detail.selectable ? checkPart(s) : null, detail.selectable ? expertPart(s) : null].filter(Boolean));
   }

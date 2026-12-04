@@ -43,6 +43,14 @@ def test_the_landing_page_is_the_start_page_without_an_open_project(server: Test
     assert server.get("/style.css").status_code == 200
 
 
+def test_the_logo_and_fonts_of_the_landing_page_load_without_an_open_project(server: TestClient) -> None:
+    assert server.get("/logo.svg").status_code == 200
+    assert server.get("/kit.js").status_code == 200
+    for name in ("latin", "latin-ext"):
+        font = server.get(f"/fonts/open-sans-{name}-wght-normal.woff2")
+        assert font.status_code == 200 and font.headers["content-type"] == "font/woff2"
+
+
 def test_projects_are_listed_by_name_with_their_summary(server: TestClient) -> None:
     body = server.get("/api/projects").json()
     assert body["active"] is None

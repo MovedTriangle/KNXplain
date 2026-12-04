@@ -37,7 +37,10 @@ from knxplain.projects.storage import ProjectStore
 
 log = logging.getLogger("knxplain")
 LANDING_FILES = {"/projects": "landing.html", "/landing.js": "landing.js", "/style.css": "style.css",
-                 "/api.js": "api.js", "/api-contract.json": "api-contract.json", "/translate.js": "translate.js"}
+                 "/api.js": "api.js", "/api-contract.json": "api-contract.json", "/translate.js": "translate.js",
+                 "/logo.svg": "logo.svg", "/kit.js": "kit.js",
+                 "/fonts/open-sans-latin-wght-normal.woff2": "fonts/open-sans-latin-wght-normal.woff2",
+                 "/fonts/open-sans-latin-ext-wght-normal.woff2": "fonts/open-sans-latin-ext-wght-normal.woff2"}
 
 
 def busy_text() -> str:
@@ -168,6 +171,10 @@ class Launcher:
         @api.get("/api.js")
         @api.get("/api-contract.json")
         @api.get("/translate.js")
+        @api.get("/logo.svg")
+        @api.get("/kit.js")
+        @api.get("/fonts/open-sans-latin-wght-normal.woff2")
+        @api.get("/fonts/open-sans-latin-ext-wght-normal.woff2")
         def landing_file(request: Request) -> FileResponse:
             return FileResponse(STATIC / LANDING_FILES[request.url.path])
 

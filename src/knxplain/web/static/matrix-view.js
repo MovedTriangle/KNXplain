@@ -84,7 +84,7 @@
   function drawFilterPills(ctx) {
     const { state, chrome } = ctx;
     const pill = (label, clear) => {
-      const button = el("button", { type: "button", class: "pill", "aria-pressed": "true", "aria-label": t("Remove filter: {label}", { label }), text: `${label} ×` });
+      const button = el("button", { type: "button", class: "pill", "aria-pressed": "true", "aria-label": t("Remove filter: {label}", { label }) }, `${label} `, kit.icon("close", 14));
       button.addEventListener("click", clear);
       return button;
     };

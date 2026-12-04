@@ -502,6 +502,10 @@ def register(app: FastAPI, web: WebContext) -> None:
     def configuration_draft() -> list[Raw]:
         return web.configuration.plans()
 
+    @app.get("/api/configuration-draft/summary")
+    def configuration_draft_summary() -> list[Raw]:
+        return web.configuration.summary()
+
     @app.delete("/api/configuration-draft/{address}", status_code=204)
     def discard_configuration(address: str, request: Request) -> None:
         web.configuration_write_allowed(request)

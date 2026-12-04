@@ -23,6 +23,7 @@ test("a file row knows its type and its action", () => {
   assert.equal(model.state, "ready");
   const [used, manual] = model.blocks[0].files;
   assert.deepEqual([used.typeText, used.action, used.lockText], [".knxprod", "locked", "Wird von 2 Geräten gebraucht"]);
+  assert.equal(used.usedCount, 2);
   assert.deepEqual([manual.typeText, manual.action], ["PDF", "delete"]);
   assert.equal(model.unassigned[0].action, "delete");
   assert.equal(P.overviewModel(answer([block(1, [knxprod(1)])])).blocks[0].files[0].lockText, "Wird von 1 Gerät gebraucht");

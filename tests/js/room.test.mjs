@@ -22,7 +22,7 @@ const ADOPTION = { digest: "d".repeat(64), proposals: [
   { key: "k2", name: "Licht schalten Aktor Channel B", room_id: null, roles: { switch: { address: "1/1/2" } } }],
   existing_links: [{ address: "6/2/0", space_id: "R-1", participants: ["t1"] }, { address: "9/9/9", space_id: null, participants: ["x1"] }] };
 const PLANS = [{ id: "p1", kind: "function", function: { name: "Spiegel", room_id: "R-2" } }, { id: "p2", address: "1/1/1" }];
-const CONFIGURATIONS = [{ device: "a1", plan: { edits: [{ id: "e1" }, { id: "e2" }] } }, { device: "x1", link_draft: true, plan: { edits: [] } }];
+const CONFIGURATIONS = [{ device: "a1", edits: 2, saved_at: null }, { device: "x1", edits: 0, saved_at: null }];
 const DATA = { project: PROJECT, functions: FUNCTIONS, devices: DEVICES, adoption: ADOPTION, plans: PLANS, configurations: CONFIGURATIONS };
 
 test("in English the texts are the ones of the code", () => {
@@ -123,6 +123,19 @@ test("a closed floor hides its rooms and counts their proposals", () => {
   const closed = Room.visibleRows(rows, new Set(["F-1"]));
   assert.deepEqual(closed.map((row) => [row.id, row.expanded, row.hiddenProposals]), [["B-1", true, 0], ["F-1", false, 1], ["", null, 0]]);
   assert.deepEqual(Room.visibleRows(rows, new Set(["B-1"])).map((row) => row.id), ["B-1", ""]);
+});
+
+test("the first visit closes the floors and starts at the building, later visits start at the last room", () => {
+  const rows = Room.roomTree(PROJECT, DEVICES, FUNCTIONS, ADOPTION);
+  assert.deepEqual([...Room.firstCollapsed(rows)], ["F-1"]);
+  assert.equal(Room.startSpace(rows, null), "B-1");
+  assert.equal(Room.startSpace(rows, "R-2"), "R-2");
+  assert.equal(Room.startSpace(rows, ""), "");
+  assert.equal(Room.startSpace(rows, "gone"), "B-1");
+  for (const odd of [null, {}, 5, "x"]) {
+    assert.deepEqual([...Room.firstCollapsed(odd)], []);
+    assert.equal(Room.startSpace(odd, odd), "");
+  }
 });
 
 test("the chosen room opens the floors above it", () => {

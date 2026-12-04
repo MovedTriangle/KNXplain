@@ -34,7 +34,7 @@
       el("thead", {}, el("tr", {}, el("th", { scope: "col", text: entryLabel() }), el("th", { scope: "col", text: dptLabel() }))), el("tbody", {}, ...entryRows(group)))
       : el("p", { class: "hint", text: noEntries() });
     return el("section", { class: "card trades-card", "aria-label": group.name }, el("h2", { class: "trades-title" }, `${group.mainGroup} · ${group.name}`, " ",
-      el("a", { class: "button", href: `#trades/${encodeURIComponent(group.id)}`, "aria-label": t("Edit {name}", { name: group.name }), text: t("Edit") })), table);
+      el("a", { class: "icon-button", href: `#trades/${encodeURIComponent(group.id)}`, title: t("Edit {name}", { name: group.name }), "aria-label": t("Edit {name}", { name: group.name }) }, kit.icon("edit"))), table);
   }
 
   function overview(s) {

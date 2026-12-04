@@ -13,7 +13,9 @@
 
 ## Create a project
 
-Under **New project**, enter a name and choose **Create project**. Then choose
+Without any project, the page shows the **New project** form. Once a project
+exists, choose **New project** at the bottom right to open the same form in a
+dialog. Enter a name and choose **Create project**. Then choose
 **Open project** on the new entry. Use [guided setup](set-up-project.md) to add your
 installation and organize it into rooms.
 

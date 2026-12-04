@@ -82,14 +82,14 @@
     const list = el("div", { class: "focus-library-list" });
     const note = el("p", { class: "hint", role: "status" });
     const node = el("section", { class: "focus-library", "aria-label": t("Library of channels") }, el("h2", { class: "panel-title", text: t("Library") }),
-      el("p", { class: "hint", text: t("Drag a channel by its handle ⠿ onto senders or receivers. Only matching sides accept it.") }),
+      el("p", { class: "hint", text: t("Drag a channel by its handle onto senders or receivers. Only matching sides accept it.") }),
       el("div", { class: "matrix-field" }, el("label", { for: "focus-library-search", text: t("Search channel or device") }), search), note, list);
     return { node, list, note };
   }
 
   function libraryChannel(ctx, channel) {
     const sides = [channel.sender ? t("Sender") : "", channel.receiver ? t("Receiver") : ""].filter(Boolean).join(" / ");
-    const node = el("li", { class: "focus-channel", draggable: "true" }, el("span", { class: "fn-grip", "aria-hidden": "true", text: "⠿" }),
+    const node = el("li", { class: "focus-channel", draggable: "true" }, el("span", { class: "fn-grip" }, kit.icon("move")),
       el("span", {}, el("span", { text: channel.sub || channel.id }), el("span", { class: "room-hint", text: [channel.tag, sides].filter(Boolean).join(" · ") })));
     node.addEventListener("dragstart", (event) => {
       ctx.state.dragging = channel.id;

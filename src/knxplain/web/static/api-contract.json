@@ -550,6 +550,12 @@
         "device_profile": {"serial_number": "00837b821459", "usage": {"simulation_download_modes": ["full", "par"]}},
         "plan": {"edits": [{"id": "M-0083_A-006E-43-AEDC_P-63_R-1172", "label": "LED brightness", "device_value": "100", "requested": "192"}]}}]
     },
+    "configuration-draft.summary": {
+      "app": "project", "method": "GET", "path": "/api/configuration-draft/summary", "status": 200,
+      "note": "The slim form of configuration-draft.list for the room view and the change bar: per device with a draft only device (id), edits (number of parameter changes that reach the device, without project-only texts and fields without device memory) and saved_at (null without a value). Devices that only have link changes are listed with edits 0. Read only, never the bus.",
+      "response": {"array": {"object": {"device": "string", "edits": "number", "saved_at": "string?"}}},
+      "example": [{"device": "e853ca55d7c359e0963e1b093bc4ecef", "edits": 1, "saved_at": "2026-11-20T10:00:00+00:00"}]
+    },
     "configuration-draft.remove": {
       "app": "project", "method": "DELETE", "path": "/api/configuration-draft/{address}", "status": 204,
       "note": "Discards the configuration draft of one device (address is the device id). Never touches the bus. A read-only project and a running or unclear device job give a 409 text.",

@@ -16,17 +16,38 @@
   const tPlural = (one, many, count, values) => translation().tPlural(one, many, count, values);
   const jobsLabel = () => t("To the jobs"); // the only way from the bar to the bus: the job list (#jobs), its review and its approval
 
-  // 24x24 stroke icons, always decorative: the text next to them carries the meaning.
+  // Feather icons (https://feathericons.com, MIT), 24x24 grid, drawn with a 1.5px stroke. Always decorative: the text next to them carries the meaning.
+  const ICON_STROKE = "1.5";
+  const FILLED_ICONS = new Set(["grip"]); // not Feather: a filled shape on a 16x16 grid (SVG Repo), drawn without a stroke
   const ICONS = {
-    undo: "M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3",
-    diff: "M8 3v12M16 21V9M8 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM16 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z",
-    send: "M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z",
-    refresh: "M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5",
-    check: "m5 12 5 5L20 7",
-    info: "M12 11v6M12 7.5v.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z",
-    warning: "M12 9v4M12 17v.01M10.3 4 2.5 18a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 4a2 2 0 0 0-3.4 0Z",
-    close: "M6 6l12 12M18 6 6 18",
-    search: "M21 21l-4.3-4.3M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z",
+    undo: '<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>',
+    diff: '<circle cx="12" cy="12" r="4"/><line x1="1.05" y1="12" x2="7" y2="12"/><line x1="17.01" y1="12" x2="22.96" y2="12"/>',
+    send: '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
+    refresh: '<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>',
+    check: '<polyline points="20 6 9 17 4 12"/>',
+    info: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
+    warning: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+    close: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+    search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+    move: '<polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/>',
+    circle: '<circle cx="12" cy="12" r="10"/>',
+    plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+    upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+    "plus-circle": '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>',
+    "file-plus": '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/>',
+    edit: '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
+    grip: '<path fill-rule="evenodd" d="M7.375 3.67c0-.645-.56-1.17-1.25-1.17s-1.25.525-1.25 1.17c0 .646.56 1.17 1.25 1.17s1.25-.524 1.25-1.17zm0 8.66c0-.646-.56-1.17-1.25-1.17s-1.25.524-1.25 1.17c0 .645.56 1.17 1.25 1.17s1.25-.525 1.25-1.17zm-1.25-5.5c.69 0 1.25.525 1.25 1.17 0 .645-.56 1.17-1.25 1.17S4.875 8.645 4.875 8c0-.645.56-1.17 1.25-1.17zm5-3.16c0-.645-.56-1.17-1.25-1.17s-1.25.525-1.25 1.17c0 .646.56 1.17 1.25 1.17s1.25-.524 1.25-1.17zm-1.25 7.49c.69 0 1.25.524 1.25 1.17 0 .645-.56 1.17-1.25 1.17s-1.25-.525-1.25-1.17c0-.646.56-1.17 1.25-1.17zM11.125 8c0-.645-.56-1.17-1.25-1.17s-1.25.525-1.25 1.17c0 .645.56 1.17 1.25 1.17s1.25-.525 1.25-1.17z"/>',
+    "trash-2": '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>',
+    "hard-drive": '<line x1="22" y1="12" x2="2" y2="12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" y1="16" x2="6.01" y2="16"/><line x1="10" y1="16" x2="10.01" y2="16"/>',
+    "chevrons-left": '<polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/>',
+    "chevrons-right": '<polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/>',
+    "arrow-right-circle": '<circle cx="12" cy="12" r="10"/><polyline points="12 16 16 12 12 8"/><line x1="8" y1="12" x2="16" y2="12"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+    home: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+    layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+    box: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
+    server: '<rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/>',
+    loader: '<line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/>',
   };
 
   // --- DOM helpers ---
@@ -43,15 +64,15 @@
     return node;
   }
 
-  function icon(name) {
-    const svg = document.createElementNS(SVG_NS, "svg");
-    for (const [key, value] of Object.entries({ viewBox: "0 0 24 24", width: "20", height: "20", fill: "none", stroke: "currentColor",
-      "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", focusable: "false", class: "icon" })) {
+  // The shapes are fixed strings above, parsed as SVG (never user text). `size` is the edge length in px.
+  function icon(name, size = 20) {
+    const markup = `<svg xmlns="${SVG_NS}">${ICONS[name] || ICONS.info}</svg>`;
+    const svg = document.importNode(new DOMParser().parseFromString(markup, "image/svg+xml").documentElement, true);
+    const look = FILLED_ICONS.has(name) ? { viewBox: "0 0 16 16", fill: "currentColor" }
+      : { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": ICON_STROKE, "stroke-linecap": "round", "stroke-linejoin": "round" };
+    for (const [key, value] of Object.entries({ ...look, width: size, height: size, "aria-hidden": "true", focusable: "false", class: "icon" })) {
       svg.setAttribute(key, value);
     }
-    const path = document.createElementNS(SVG_NS, "path");
-    path.setAttribute("d", ICONS[name] || ICONS.info);
-    svg.append(path);
     return svg;
   }
 
@@ -149,6 +170,12 @@
     return withGate(changeBarModel(count), gate);
   }
 
+  // The bar shows only with at least one open change (also not while loading). An error and a closed gate stay visible: they carry a message or the read button.
+  function changeBarHidden(state) {
+    const { count, error, gate } = state || {};
+    return !error && changeBarView({ count, gate }).buttonsDisabled && !withGate({}, gate).readAction;
+  }
+
   // --- change bar: DOM and behaviour ---
 
   const bars = new WeakMap(); // host -> its buttons and text, so a re-render updates in place and aria-live announces it
@@ -160,8 +187,8 @@
 
   function buildBar(host) {
     const text = el("p", { class: "change-bar-text", role: "status", "aria-live": "polite" });
-    const undo = el("button", { type: "button", class: "button" }, t("Undo"));
-    const send = el("button", { type: "button", class: "button button-primary" }, jobsLabel());
+    const undo = el("button", { type: "button", class: "button button-secondary icon-start" }, icon("chevrons-left"), t("Undo"));
+    const send = el("button", { type: "button", class: "button button-primary icon-end" }, jobsLabel(), icon("arrow-right-circle"));
     send.addEventListener("click", () => { location.hash = "#jobs"; });
     undo.addEventListener("click", undoLast);
     const read = el("button", { type: "button", class: "button", hidden: true }, t("Read again and check the draft"));
@@ -191,8 +218,9 @@
     parts.text.dataset.open = view.buttonsDisabled ? "false" : "true"; // open changes are written in the warning colour (the words stay the same)
     const focused = parts.buttons.find((button) => button === document.activeElement);
     applyView(parts, view);
+    host.hidden = changeBarHidden({ ...lastState, gate: transferGate });
     // The last undo disables the focused button: park the focus on <main> instead of dropping it to the page start.
-    if (focused && (focused.disabled || focused.hidden)) document.getElementById("main").focus({ preventScroll: true });
+    if (focused && (focused.disabled || focused.hidden || host.hidden)) document.getElementById("main").focus({ preventScroll: true });
   }
 
   // The view of a device tells the bar whether its reading is recent enough to write (gate: see withGate), null removes it. Called
@@ -206,22 +234,21 @@
     document.dispatchEvent(new CustomEvent("draftchange", { detail: { count } }));
   }
 
-  // Edits that reach the device: a project-only text or a field without device memory (written false) is saved and never programmed.
-  const reachesDevice = (edit) => !(edit && (edit.local === true || edit.written === false));
-  const editsOf = (entry) => (entry && typeof entry === "object" && entry.plan && typeof entry.plan === "object" && Array.isArray(entry.plan.edits)
-    ? entry.plan.edits.filter(reachesDevice).length : 0);
+  // The server counts only the edits that reach the device (configuration-draft.summary): a project-only text or a field without
+  // device memory is saved and never programmed.
+  const editsOf = (entry) => (entry && typeof entry === "object" && Number.isInteger(entry.edits) && entry.edits > 0 ? entry.edits : 0);
 
-  // Open changes: every plan of the draft and every parameter edit of the configuration drafts. A device that only has link changes
-  // (its configuration draft comes from the link plans, edits: []) adds nothing: its plans are counted already. Never throws.
+  // Open changes: every plan of the draft and every parameter edit of the configuration drafts (the slim summary). A device that only
+  // has link changes (edits: 0) adds nothing: its plans are counted already. Never throws.
   function changeCount(plans, configurations) {
     const planCount = Array.isArray(plans) ? plans.length : 0;
     return planCount + (Array.isArray(configurations) ? configurations.reduce((sum, entry) => sum + editsOf(entry), 0) : 0);
   }
 
-  // Reads the open changes (draft.list and configuration-draft.list) and redraws the bar. Views call it after they changed a draft.
+  // Reads the open changes (draft.list and configuration-draft.summary) and redraws the bar. Views call it after they changed a draft.
   async function refreshChangeBar(host = activeHost) {
     const sequence = ++loadSequence;
-    const [answer, configurations] = await Promise.all([root.Api.request("draft.list"), root.Api.request("configuration-draft.list")]);
+    const [answer, configurations] = await Promise.all([root.Api.request("draft.list"), root.Api.request("configuration-draft.summary")]);
     if (sequence !== loadSequence) return null; // a newer call is on its way, its answer wins
     if (answer.ok && configurations.ok) {
       changeBar(host, { count: changeCount(answer.data, configurations.data), busy: removing });
@@ -268,6 +295,6 @@
   }
 
   return { el, icon, pageHeading, renderMain, loadingState, trapTab, api: (name, options) => root.Api.request(name, options), toast, toastText, changeBar,
-    changeBarModel, changeBarView, changeCount, setTransferGate, jobsLabel, refreshChangeBar, undoNotice, newestPlanId, renderWorkspace,
+    changeBarModel, changeBarView, changeBarHidden, changeCount, setTransferGate, jobsLabel, refreshChangeBar, undoNotice, newestPlanId, renderWorkspace,
     t, tPlural, locale: () => translation().locale() };
 });

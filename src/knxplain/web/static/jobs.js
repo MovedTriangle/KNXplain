@@ -22,10 +22,10 @@
     completion_pending: t("Intended content confirmed; final restart not verified. A new explicit approval is required."),
     original_confirmed: t("Original device state confirmed; no automatic retry"), device_verified: t("Device state confirmed; local adoption is pending"),
   });
-  // The status of a job in the list: a word and a sign, never only a color.
+  // The status of a job in the list: a word and a sign (the name of a kit icon), never only a color.
   const statusTable = () => ({
-    created: { text: t("Created"), sign: "○" }, running: { text: t("In progress"), sign: "◐" },
-    done: { text: t("Completed"), sign: "✓" }, failed: { text: t("Error"), sign: "✕" },
+    created: { text: t("Created"), sign: "circle" }, running: { text: t("In progress"), sign: "loader" },
+    done: { text: t("Completed"), sign: "check" }, failed: { text: t("Error"), sign: "close" },
   });
   const batchDeviceTexts = () => ({ waiting: t("Waiting"), preparing: t("Being prepared"), running: t("Running"), not_started: t("Not started"), stopped: t("Stopped") });
   const batchTexts = () => ({
@@ -130,6 +130,13 @@
     if (text(order.updated_at)) group.stamps.push(text(order.updated_at));
   }
 
+  // What takes the whole change back: its link plan, or the parameter draft of its one device. A link without a plan has no way back here.
+  function discardOf(group, devices) {
+    if (group.key.startsWith("plan:")) return { planId: group.key.slice("plan:".length) };
+    if (group.key.startsWith("param:") && devices.length === 1) return { device: devices[0].device };
+    return null;
+  }
+
   function finishGroup(group) {
     const devices = [...group.devices.values()];
     const status = STATUS_ORDER.find((name) => devices.some((device) => device.status === name)) || "created";
@@ -138,7 +145,7 @@
     const name = `${group.kindText} ${group.title}`; // kind and title together, for labels and hints outside the row
     const shown = statusTable()[status];
     return { key: group.key, kind: group.kind, kindText: group.kindText, title: group.title, name, devices, stamp, time: timeText(stamp) || unknown(), status,
-      statusText: shown.text, sign: shown.sign, selectable: devices.every((device) => device.selectable),
+      statusText: shown.text, sign: shown.sign, selectable: devices.every((device) => device.selectable), discard: status === "running" ? null : discardOf(group, devices),
       deviceText: count, detailsLabel: t("Show {items} of {name}", { items: count, name }) };
   }
 

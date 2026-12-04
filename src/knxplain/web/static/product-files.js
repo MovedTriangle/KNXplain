@@ -28,7 +28,7 @@
   function fileRow(file, editable) {
     const row = { kind: file.kind, id: text(file.id), name: text(file.name), href: text(file.href), typeText: TYPE_TEXT[file.kind], action: action(file, editable) };
     // Dative in German ("von 2 Geräten"), so the pair has its own keys.
-    return row.action === "locked" ? { ...row, lockText: tPlural("Needed by {count} device", "Needed by {count} devices", count(file.used_by)) } : row;
+    return row.action === "locked" ? { ...row, usedCount: count(file.used_by), lockText: tPlural("Needed by {count} device", "Needed by {count} devices", count(file.used_by)) } : row;
   }
 
   const files = (list, editable) => (Array.isArray(list) ? list : []).filter((file) => isObject(file) && TYPE_TEXT[file.kind]).map((file) => fileRow(file, editable));

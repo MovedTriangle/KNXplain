@@ -75,6 +75,16 @@ test("a link without a plan and a parameter change get their own rows per device
   assert.deepEqual(model.groups.map((group) => [group.kindText, group.title]), [["Verknüpfung", "X"]]);
 });
 
+test("every row that can be taken back names what discards it, a running one and a plan-less link do not", () => {
+  const { groups } = changeGroups([ACTUATOR, BUTTON, DIMMER], {});
+  const byKey = Object.fromEntries(groups.map((group) => [group.key, group.discard]));
+  assert.deepEqual(byKey, { "plan:a1b2c3d4": { planId: "a1b2c3d4" }, "param:act": { device: "act" }, "param:dim": { device: "dim" } });
+  const running = changeGroups([{ ...DIMMER, status: "running" }], {}).groups[0];
+  assert.equal(running.discard, null);
+  const bare = changeGroups([order({ device: "x", name: "X", changes: [{ kind: "link", label: "O", before: "–", after: "1/1/1", plan_id: null }] })], {}).groups[0];
+  assert.equal(bare.discard, null);
+});
+
 test("done devices show only with the filter", () => {
   const done = order({ device: "old", name: "Alt", status: "done", changes: [] });
   assert.deepEqual([changeGroups([ACTUATOR, done], {}).hidden, changeGroups([ACTUATOR, done], {}).done.length], [1, 0]);

@@ -30,14 +30,14 @@
   const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
   const count = (value) => (typeof value === "number" && Number.isFinite(value) && value >= 0 ? Math.floor(value) : 0);
 
-  // The step of a running setup: {index (1..8), total, title, text, href, back, next, last}; null when no setup runs.
+  // The step of a running setup: {index (1..8), total, title, text, href, next, last}; null when no setup runs.
   function stepModel(state) {
     if (!isObject(state) || state.state !== "running") return null;
     const all = steps();
     const index = Math.max(0, all.findIndex((step) => step.id === state.step));
     const step = all[index];
     return { index: index + 1, total: all.length, id: step.id, title: step.title, text: step.text, href: step.href,
-      back: index > 0 ? all[index - 1].id : null, next: index < all.length - 1 ? all[index + 1].id : null, last: index === all.length - 1,
+      next: index < all.length - 1 ? all[index + 1].id : null, last: index === all.length - 1,
       label: t("Setup · Step {index} of {total}: {title}", { index: index + 1, total: all.length, title: step.title }) };
   }
 

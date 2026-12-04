@@ -13,7 +13,6 @@
   const { el, t, tPlural } = kit;
   const { actionButton, stateBox, setEnabled } = root.PanelView;
   const NO_ROOM_ARG = "ohne-raum";
-  const ROOM_TYPES = new Set(["Room", "Corridor", "Stairway"]);
   const adoptHint = () => t("KNXplain recognized these functions from the links in the devices. Adoption does not change any group address or device.");
 
   const roomHref = (id) => `#rooms/${id ? encodeURIComponent(id) : NO_ROOM_ARG}`;
@@ -36,15 +35,26 @@
   const loadingRooms = () => t("Loading rooms...");
   const loadingRoom = () => t("Loading room...");
   const roomsLabel = () => t("Rooms in the project");
-  const noDataInRooms = () => t("There is nothing in this room.");
 
   // --- the tree ---
 
-  // The closed floors survive a reload (local to this browser). Storage can be off: then the tree simply starts open.
+  // The closed floors and the last room survive a reload (local to this browser). Nothing stored (or storage off) = first visit: the floors start closed.
   const COLLAPSED_KEY = "knxplain.rooms.collapsed";
+  const LAST_KEY = "knxplain.rooms.last";
 
   function loadCollapsed() {
-    try { return new Set(JSON.parse(root.localStorage.getItem(COLLAPSED_KEY) || "[]").filter((id) => typeof id === "string")); } catch { return new Set(); }
+    try {
+      const stored = JSON.parse(root.localStorage.getItem(COLLAPSED_KEY));
+      return Array.isArray(stored) ? new Set(stored.filter((id) => typeof id === "string")) : null;
+    } catch { return null; }
+  }
+
+  function loadLast() {
+    try { return root.localStorage.getItem(LAST_KEY); } catch { return null; }
+  }
+
+  function saveLast(spaceId) {
+    try { root.localStorage.setItem(LAST_KEY, spaceId); } catch { /* storage off: the building opens next time */ }
   }
 
   function saveCollapsed(collapsed) {
@@ -68,7 +78,11 @@
     return button;
   }
 
+  // Feather icon before the name: building = home, floor = layers, room (also corridor, stairway) = box, distribution board = server. Other rows have none.
+  const TREE_ICONS = { Building: "home", Floor: "layers", Room: "box", Corridor: "box", Stairway: "box", DistributionBoard: "server" };
+
   function treeItem(s, row) {
+    const iconName = TREE_ICONS[row.type];
     const proposals = row.proposalCount + row.hiddenProposals;
     const badges = [proposals ? el("span", { class: "badge badge-warn", "aria-hidden": "true", text: tPlural("{count} proposal", "{count} proposals", proposals) }) : null,
       row.deviceCount ? el("span", { class: "badge", "aria-hidden": "true", text: tPlural("{count} device", "{count} devices", row.deviceCount) }) : null];
@@ -76,7 +90,7 @@
     const label = [row.name, row.proposalCount ? tPlural("{count} proposal", "{count} proposals", row.proposalCount) : "", hidden, row.deviceCount ? tPlural("{count} device", "{count} devices", row.deviceCount) : ""].filter(Boolean).join(", ");
     return el("li", { class: "rv-tree-row", style: `--depth: ${row.depth}` }, toggleButton(s, row),
       el("a", { class: "sidebar-item rv-tree-item", href: roomHref(row.id), "aria-current": row.id === s.spaceId ? "page" : null, "aria-label": label },
-        el("span", { class: "rv-tree-name", text: row.name }), ...badges));
+        el("span", { class: "rv-tree-name" }, iconName ? kit.icon(iconName, 16) : null, el("span", { text: row.name })), ...badges));
   }
 
   function drawTree(s) {
@@ -92,8 +106,11 @@
   function functionsPart(model) {
     const items = model.functions.map((item) => el("li", {}, el("a", { href: item.href, text: item.name }),
       item.origin === "adopted" ? el("span", { class: "badge", text: t("adopted") }) : null, item.pending ? el("span", { class: "badge badge-warn", text: t("pending") }) : null));
-    return section(functionsPart_title(), items.length ? el("ul", { class: "rv-list" }, ...items) : el("p", { class: "hint", text: functionsPart_empty() }),
-      el("p", {}, el("a", { class: "button", href: model.newFunctionHref, text: functionsPart_new() })));
+    // Styled like a project card (landing.js): dark box, the text on the left, the primary button to its right with a plus in front.
+    const add = el("a", { class: "button button-primary icon-start", href: model.newFunctionHref }, kit.icon("plus"), functionsPart_new());
+    const text = el("div", { class: "rv-functions-text" }, el("h2", { text: functionsPart_title() }),
+      items.length ? el("ul", { class: "rv-list" }, ...items) : el("p", { class: "hint", text: functionsPart_empty() }));
+    return el("section", { class: "project-card rv-section rv-functions", "aria-label": functionsPart_title() }, text, add);
   }
 
   function proposalRow(s, proposal) {
@@ -180,7 +197,7 @@
     s.parts.adopt = null;
     s.parts.adoptReason = null;
     if (model.state === "error") return s.parts.body.replaceChildren(stateBox("error", model.message, () => reload(s)));
-    const parts = [model.state === "empty" ? stateBox("info", model.message) : null, functionsPart(model), proposalsPart(s, model), devicesPart(s, model), linksPart(model), changesPart(model)];
+    const parts = [functionsPart(model), proposalsPart(s, model), devicesPart(s, model), linksPart(model), changesPart(model)];
     s.parts.body.replaceChildren(...parts.filter(Boolean));
   }
 
@@ -211,16 +228,10 @@
     s.picks = new Map(proposals.filter((p) => p && typeof p.key === "string").map((p) => [p.key, pickOf(p, old.get(p.key))]));
   }
 
-  function defaultSpace(s) {
-    const rooms = s.tree.filter((row) => row.id && ROOM_TYPES.has(row.type));
-    const busy = rooms.find((row) => row.proposalCount || row.deviceCount || row.functionCount);
-    return (busy || rooms[0] || s.tree[0] || { id: R.NO_ROOM }).id;
-  }
-
   async function reload(s, focusHeading = false) {
     const token = s.loads.start();
     const [project, functions, devices, adoption, plans, configurations] = await Promise.all([kit.api("project.get"), kit.api("functions.list"),
-      kit.api("devices.list"), kit.api("functions.adoption"), kit.api("draft.list"), kit.api("configuration-draft.list")]);
+      kit.api("devices.list"), kit.api("functions.adoption"), kit.api("draft.list"), kit.api("configuration-draft.summary")]);
     if (!s.loads.isCurrent(token) || !s.context.isCurrent()) return;
     const failed = [project, functions, devices, adoption].find((answer) => !answer.ok);
     if (failed) return s.parts.body.replaceChildren(stateBox("error", R.failureText(failed), () => reload(s)));
@@ -230,11 +241,12 @@
     s.rooms = R.placeOptions(project.data, true);
     s.places = R.placeOptions(project.data, false);
     if (s.spaceId === null) {
-      s.spaceId = defaultSpace(s);
+      s.spaceId = R.startSpace(s.tree, loadLast());
       history.replaceState(null, "", roomHref(s.spaceId)); // the tree marks the room, a reload opens it again
     }
+    if (s.tree.some((row) => row.id === s.spaceId)) saveLast(s.spaceId);
     if (!s.opened) { // once per visit: the floors above the chosen room open, later clicks of the user decide
-      s.collapsed = R.openTo(s.collapsed, s.tree, s.spaceId);
+      s.collapsed = R.openTo(s.collapsed || R.firstCollapsed(s.tree), s.tree, s.spaceId);
       saveCollapsed(s.collapsed);
       s.opened = true;
     }

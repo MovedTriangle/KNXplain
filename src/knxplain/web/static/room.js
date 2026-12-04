@@ -67,6 +67,18 @@
     return next;
   }
 
+  // First visit (nothing stored yet): every space below the top level with children starts closed, so the building shows its floors only.
+  function firstCollapsed(rows) {
+    return new Set(objects(rows).filter((row) => row.hasChildren === true && row.depth >= 1).map((row) => row.id));
+  }
+
+  // The space a visit without a room opens: the last one seen (`saved`) when it still exists, else the building. Never throws.
+  function startSpace(rows, saved) {
+    const all = objects(rows);
+    if (typeof saved === "string" && all.some((row) => row.id === saved)) return saved;
+    return (all.find((row) => row.type === "Building") || all[0] || { id: NO_ROOM }).id;
+  }
+
   // --- one room ---
 
   const inRoom = (spaceId, known) => (id) => (known.has(spaceOf(id)) ? spaceOf(id) : NO_ROOM) === spaceId;
@@ -83,7 +95,7 @@
   }
 
   function editsByDevice(configurations) {
-    return new Map(objects(configurations).filter((c) => isText(c.device)).map((c) => [c.device, isObject(c.plan) && Array.isArray(c.plan.edits) ? c.plan.edits.length : 0]));
+    return new Map(objects(configurations).filter((c) => isText(c.device)).map((c) => [c.device, Number.isInteger(c.edits) && c.edits > 0 ? c.edits : 0]));
   }
 
   function deviceItems(devices, here, edits) {
@@ -103,7 +115,7 @@
   }
 
   // What the room `spaceId` ("" = without room) holds. `data` is {project, functions, devices, adoption, plans, configurations}, the
-  // answers of project.get, functions.list, devices.list, functions.adoption, draft.list and configuration-draft.list. Never throws.
+  // answers of project.get, functions.list, devices.list, functions.adoption, draft.list and configuration-draft.summary. Never throws.
   function roomModel(spaceId, data) {
     const d = isObject(data) ? data : {};
     const rows = spaces(d.project);
@@ -119,7 +131,7 @@
       existingLinks: linkItems(d.adoption, here, names), changes: changeCounts(d.plans, d.configurations, new Set(devices.map((x) => x.id)), id),
       newFunctionHref: id ? `#functions/new/${encodeURIComponent(id)}` : "#functions/new" };
     const filled = model.functions.length || model.proposals.length || model.devices.length || model.existingLinks.length;
-    return { state: filled ? "ready" : "empty", title: row ? row.path.join(SEPARATOR) : t("No room"), message: filled ? "" : t("There is nothing in this room."), ...model };
+    return { state: filled ? "ready" : "empty", title: row ? row.path.join(SEPARATOR) : t("No room"), message: "", ...model };
   }
 
   // --- choices: the room of a proposal, the place of a device ---
@@ -155,7 +167,7 @@
     return isObject(result) && result.status === 409 ? t("The project is read-only or a job is running.") : t("The request failed.");
   }
 
-  const room = { NO_ROOM, roomTree, visibleRows, openTo, roomModel, placeOptions, moveBody, adoptBody, adoptProblem, failureText };
+  const room = { NO_ROOM, roomTree, visibleRows, openTo, firstCollapsed, startSpace, roomModel, placeOptions, moveBody, adoptBody, adoptProblem, failureText };
   if (typeof module === "object" && module.exports) module.exports = room;
   else globalThis.Room = room;
 }

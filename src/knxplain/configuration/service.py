@@ -786,6 +786,24 @@ class ConfigurationDraft:
                 )
         return result
 
+    def summary(self) -> list[Row]:
+        """Per device with a draft: {device, edits, saved_at}. `edits` counts the parameter changes that reach the
+        device, like `plans()` shows them, but `describe` runs only for devices that hold parameter values."""
+        with self._lock:
+            entries = copy.deepcopy(self._entries)
+        addresses = list(entries) + sorted(self._link_draft_devices() - set(entries))
+        return [{"device": address, "edits": self._reaching_edits(address, entries.get(address)),
+                 "saved_at": (entries.get(address) or {}).get("saved_at")} for address in addresses]
+
+    def _reaching_edits(self, address: str, entry: Row | None) -> int:
+        if not entry or not entry.get("parameters") or entry.get("readdress_pending") or entry.get("review_required"):
+            return 0
+        try:
+            edits = self.describe(address)["plan"]["edits"]
+        except (ValueError, KeyError, OSError):
+            return 0
+        return sum(1 for edit in edits if not (edit.get("local") is True or edit.get("written") is False))
+
     def _link_draft_devices(self) -> set[str]:
         """Devices whose links the connection draft changes: their tables need a job even without parameter values."""
         before, after = self.model().objects, self.effective_model().objects
