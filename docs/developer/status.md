@@ -26,6 +26,11 @@ reading, path and reviewed scope. Read-only preflight evidence for the
 path is gateway- and connection-specific. After interruption, clarify the
 job state before any new execution. See the [hardware release gate](programming/hardware-release-gate.md).
 
+A real job can write a registered ETS download marker that the reading holds only as a supplemental segment. The
+first entry is AS-4BAD of the Gira 2160 00 (`1.1.4`). See [ETS download markers](programming/download-markers.md).
+With a table configuration, the resolved object activation of `1.1.4` still does not reproduce the reading. A real
+job with table changes on this device stays blocked.
+
 ## Communication tables per mask
 
 The candidate builder validates links, flags and activation against the

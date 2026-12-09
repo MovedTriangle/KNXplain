@@ -25,7 +25,7 @@ MARKERS: tuple[DownloadMarker, ...] = (
         size=2,
         written_hex='0101',
         readback_hex='0001',
-        evidence='docs/archive/hardware-trials/2026-12-09-1.1.4-ets-download.md',
+        evidence='docs/developer/programming/download-markers.md',
     ),
 )
 

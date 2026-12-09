@@ -61,6 +61,30 @@ def test_another_application_is_not_normalized():
     assert regions('0101', application=other) != regions('0001', application=other)
 
 
+def test_the_gira_fixture_passes_scope_and_post_job_check():
+    """Real reading of 1.1.4: the unchanged image writes the marker as ETS does, and a reading with the firmware reset
+    after the job equals the image."""
+    import copy
+    import hashlib
+    import json
+
+    from fixture_data import fixture_path
+    from knxplain.configuration.image import build_image
+    from knxplain.products.application import Application
+    from knxplain.programming.scope import validate_job_scope
+
+    product = fixture_path('projects/haus/products/Gira_ETS6_product_data.knxprod')
+    snapshot = json.loads(fixture_path('projects/haus/device-readings/1.1.4.json').read_text())['snapshot']
+    app = Application.load(product, snapshot['application'])
+    image = build_image(app, snapshot, {}, address='1.1.4',
+                        product_sha256=hashlib.sha256(product.read_bytes()).hexdigest())
+    validate_job_scope(app, image, {}, SERIAL)
+    fresh = copy.deepcopy(snapshot)
+    next(s for s in fresh['supplemental_segments'] if s['id'] == SEGMENT)['data_hex'] = '0001'
+    kinds = ('segments', 'table_segments')
+    assert memory_regions(fresh, kinds) == memory_regions(image, kinds)
+
+
 def test_marker_lookup():
     assert marker_for(GIRA, SEGMENT).readback_hex == '0001'
     assert marker_at(GIRA, 19373, 2) is marker_for(GIRA, SEGMENT)
