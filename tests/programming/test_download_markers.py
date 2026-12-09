@@ -1,6 +1,7 @@
 """C9: the ETS download marker AS-4BAD of the Gira 2160 00 (capture of 2026-12-09)."""
 import pytest
 
+from knxplain.configuration.captured_regions import memory_regions
 from knxplain.downloads.markers import marker_at, marker_for
 from knxplain.programming.scope import validate_parameter_scope
 
@@ -35,6 +36,29 @@ def test_a_marker_of_another_application_is_refused():
 def test_a_marker_missing_from_the_reading_is_refused():
     with pytest.raises(ValueError, match='nicht ausgelesen'):
         validate_parameter_scope(marker_image('0101', supplemental=False), {}, SERIAL)
+
+
+def regions(marker_hex, *, application=GIRA, read_hex='00'):
+    source = {'application': application, 'segments': [{'id': 'S', 'address': 100, 'size': 1, 'data_hex': read_hex}],
+              'supplemental_segments': [{'id': SEGMENT, 'address': 19373, 'size': 2, 'data_hex': marker_hex}]}
+    return memory_regions(source, ('segments',))
+
+
+def test_written_and_reset_marker_compare_equal():
+    assert regions('0101') == regions('0001')
+
+
+def test_a_wrong_marker_value_stays_different():
+    assert regions('0100') != regions('0001')
+
+
+def test_other_regions_stay_exact():
+    assert regions('0101', read_hex='01') != regions('0001')
+
+
+def test_another_application_is_not_normalized():
+    other = 'M-0008_A-0000-11-0000'
+    assert regions('0101', application=other) != regions('0001', application=other)
 
 
 def test_marker_lookup():
