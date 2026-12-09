@@ -64,8 +64,9 @@ def test_an_image_without_policy_rewrite_has_no_such_blocker_0705():
     assert not any(b['code'] == 'parameter_policy_rewrites_unrequested_bytes' for b in image['blockers'])
 
 
-# ETS writes the download markers ETS_Download_I/II in AS-4BAD, which the reading does not hold
-GIRA_REFUSAL = r'Das Abbild schreibt den Speicherbereich \S+_AS-4BAD, der nicht ausgelesen wurde'
+# C9: the ETS download marker AS-4BAD is admitted (downloads.markers). With a table configuration the resolved object
+# activation of 1.1.4 still does not reproduce the reading, so these jobs stay refused for that reason.
+GIRA_REFUSAL = r'Die aufgelöste Objektaktivierung bildet die Auslesung ohne Änderungen nicht byte-genau nach'
 
 
 def test_real_scope_refuses_the_unchanged_gira_job_in_german_with_the_reason_0705():
@@ -74,12 +75,12 @@ def test_real_scope_refuses_the_unchanged_gira_job_in_german_with_the_reason_070
         validate_job_scope(app, image, {}, SERIAL)
 
 
-def test_the_real_preview_context_of_gira_refuses_before_any_approval_0705():
-    """ProgrammingService.prepare(mode='real') builds its review through context_for: no review token arises."""
+def test_the_real_preview_context_of_gira_admits_the_download_marker_0705():
+    """C9: without table configuration the real review of 1.1.4 passes the scope; it writes AS-4BAD as ETS does."""
     from knxplain.programming.job import context_for
-    raw = current_archive('1.1.4')
-    with pytest.raises(ValueError, match=GIRA_REFUSAL):
-        context_for(raw, {}, SERIAL)
+    context = context_for(current_archive('1.1.4'), {}, SERIAL)
+    marker = next(s for s in context.candidate()['segments'] if s['id'].endswith('_AS-4BAD'))
+    assert marker['data_hex'] == '0101'
 
 
 def test_an_unexpected_change_kind_gets_a_generic_german_refusal():

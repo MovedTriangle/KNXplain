@@ -1945,6 +1945,7 @@
   "The image differs from the approved candidate.": "Das Abbild weicht vom freigegebenen Kandidaten ab.",
   "The image does not carry exactly the requested parameters.": "Das Abbild trägt nicht genau die angeforderten Parameter.",
   "The image writes the memory area {segment}, which was not read. A real job writes only areas that were read.": "Das Abbild schreibt den Speicherbereich {segment}, der nicht ausgelesen wurde. Ein echter Auftrag schreibt nur ausgelesene Bereiche.",
+  "The image writes {segment} with other bytes than the proven ETS download marker.": "Das Abbild schreibt {segment} mit anderen Bytes als dem belegten ETS-Download-Marker.",
   "The immutable MCB stamp of the device changed.": "Der unveränderliche MCB-Stempel des Geräts hat sich geändert.",
   "The inline memory data does not match the size.": "Inline-Speicherdaten passen nicht zur Größe.",
   "The intents could not be read.": "Die Absichten konnten nicht gelesen werden.",

@@ -4,6 +4,7 @@ import copy
 
 from knxplain.configuration.image import build_image
 from knxplain.configuration.tables import memory_table_ranges
+from knxplain.downloads.markers import marker_for
 from knxplain.downloads.engine import require
 from knxplain.i18n import t, t_plural
 
@@ -124,6 +125,8 @@ def validate_parameter_scope(image, parameters, serial_number, area=NO_TABLES):
     source = {s['id']: s for s in image['source_snapshot']['segments']}
     outside = []
     for segment in image['segments']:
+        if _admitted_marker(image, segment):
+            continue
         require(
             segment['id'] in source,
             t(
@@ -143,6 +146,21 @@ def validate_parameter_scope(image, parameters, serial_number, area=NO_TABLES):
             i for i, (a, b) in enumerate(zip(before, after)) if (a ^ b) & ~allowed.get(segment['address'] + i, 0)
         ]
     require(not outside, t('The image changes bits outside the requested parameters and the communication tables.'))
+
+
+def _admitted_marker(image, segment) -> bool:
+    """A proven ETS download marker (downloads.markers) that the reading holds only as a supplemental segment. Its
+    bytes must be exactly the ones ETS writes."""
+    marker = marker_for(image.get('application'), segment['id'])
+    supplemental = image['source_snapshot'].get('supplemental_segments', [])
+    if marker is None or not any((s['id'], s['address'], s['size']) == (marker.segment, marker.address, marker.size)
+                                 for s in supplemental):
+        return False
+    require(
+        segment['address'] == marker.address and segment['data_hex'] == marker.written_hex,
+        t('The image writes {segment} with other bytes than the proven ETS download marker.', segment=segment['id']),
+    )
+    return True
 
 
 def _parameter_bits(image) -> dict[int, int]:
