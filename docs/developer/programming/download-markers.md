@@ -5,7 +5,7 @@ A download marker is a memory area that ETS writes during an application downloa
 For a registered marker, two rules apply:
 
 - The scope check admits the marker, although the reading holds it only as a supplemental segment (`supplemental_segments`, mapping not verified). The image must write exactly the registered bytes.
-- The check after the job accepts the written bytes and the reset bytes. Every other value fails.
+- The readback after the restart (`final_check`) and the check after the job accept the written bytes and the reset bytes. Every other value fails.
 
 `mapping_verified` stays `false`. The marker proves the bytes and the firmware behavior, not the mapping of the segment.
 
@@ -33,3 +33,19 @@ The ETS sequence on this device is as follows:
 5. Read of PID 27, then `A_Restart`.
 
 The raw captures and their evaluation stay outside the repository.
+
+### Real zero job of 10 December 2026
+
+Job `525e10e8`, mode `real`, download mode `full`, no parameter changes, 26 operations, 3124 absolute bytes. Mask `0705` was already proven, so the job was no first hardware trial. The user approved the preview. Before the job, a fresh reading gave `00 01` at `0x4BAD`.
+
+| Time | `0x4BAD` `0x4BAE` | Source |
+| --- | --- | --- |
+| Before the job, 22:42 | `00 01` | knxplain reading |
+| knxplain writes | `01 01` | `A_Memory_Write` |
+| Readback before the restart | `01 01` | `A_Memory_Response`, two times |
+| Readback after the restart, 22:52 | `00 01` | `A_Memory_Response` |
+| Recovery reading, 23:04 | `00 01` | knxplain reading |
+
+The job wrote all segments and restarted the device. All 1023 memory reads after the restart equalled the image up to `0x4BAD`. The readback at `0x4BAD` stopped the job with `Response/readback mismatch` and the status `delivery_unknown`, because `final_check` compared the marker with the written bytes only. Commit `a4e8b9d` lets that readback accept the reset value. The System 7 model now resets the marker at the restart, so the simulation of `1.1.4` covers the case.
+
+The read-only recovery of the job with the corrected server gave `completed`, `verified` and `hardware_verified`. It sent no write and no restart. The device state equals the image, with the marker reset by the firmware.
