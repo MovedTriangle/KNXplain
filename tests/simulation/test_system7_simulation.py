@@ -40,6 +40,15 @@ def test_a_marker_with_another_value_after_the_restart_still_fails(monkeypatch):
     monkeypatch.setattr(System7Device, '_reset_download_markers', wrong_reset)
     report=asyncio.run(simulate_system7_archive((ROOT/'1.1.4.zip').read_bytes()))
     assert not report['success'] and report['error']['message']=='Response/readback mismatch',report['error']
+    marker=[r for r in report['trace'] if r['service']=='MemoryRead' and r.get('address')==0x4BAD][-1]
+    assert marker['error']=='SimulationError: Response/readback mismatch' and 'response_hex' in marker
+
+
+def test_a_restart_without_marker_bytes_resets_nothing():
+    from types import SimpleNamespace
+    device=SimpleNamespace(image={'application':'M-0008_A-20CD-11-777D-O000A'},memory=SimpleNamespace(memory={1:2}))
+    System7Device._reset_download_markers(device)
+    assert device.memory.memory=={1:2}
 
 
 def test_system7_cannot_bypass_real_recipe_or_verify_mode_restrictions():

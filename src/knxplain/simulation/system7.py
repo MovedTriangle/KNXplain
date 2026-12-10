@@ -359,7 +359,7 @@ class System7Device:
         for marker in MARKERS:
             span=range(marker.address,marker.address+marker.size)
             if marker.application!=self.image.get('application'):continue
-            if bytes(self.memory.memory[p] for p in span).hex()==marker.written_hex:
+            if [self.memory.memory.get(p) for p in span]==list(bytes.fromhex(marker.written_hex)):
                 self.memory.memory.update(zip(span,bytes.fromhex(marker.readback_hex)))
 
     def _lsm_object(self,lsm):
