@@ -85,6 +85,41 @@ def test_the_gira_fixture_passes_scope_and_post_job_check():
     assert memory_regions(fresh, kinds) == memory_regions(image, kinds)
 
 
+def gira_table_image(*, marker_in_reading=True):
+    """Real reading of 1.1.4 with a table configuration that keeps every link and flag."""
+    import copy
+    import hashlib
+    import json
+
+    from fixture_data import fixture_path
+    from knxplain.configuration.image import build_image
+    from knxplain.products.application import Application
+
+    product = fixture_path('projects/haus/products/Gira_ETS6_product_data.knxprod')
+    snapshot = json.loads(fixture_path('projects/haus/device-readings/1.1.4.json').read_text())['snapshot']
+    if not marker_in_reading:
+        snapshot['supplemental_segments'] = [s for s in snapshot['supplemental_segments'] if s['id'] != SEGMENT]
+    app = Application.load(product, snapshot['application'])
+    tables = {'links': copy.deepcopy(snapshot['tables']['links']), 'flags': {}}
+    return app, build_image(app, snapshot, {}, address='1.1.4', table_configuration=tables,
+                            product_sha256=hashlib.sha256(product.read_bytes()).hexdigest())
+
+
+def test_an_unchanged_table_configuration_passes_the_rebuild_check_with_the_marker():
+    from knxplain.programming.scope import validate_job_scope
+
+    app, image = gira_table_image()
+    validate_job_scope(app, image, {}, SERIAL)
+
+
+def test_the_rebuild_check_refuses_a_marker_that_the_reading_does_not_hold():
+    from knxplain.programming.scope import _require_unchanged_rebuild
+
+    app, image = gira_table_image(marker_in_reading=False)
+    with pytest.raises(ValueError):
+        _require_unchanged_rebuild(app, image)
+
+
 def test_only_the_written_marker_may_read_back_reset_after_the_restart():
     assert accepted_after_restart(GIRA, 19373, 2, '0101') == {'0101', '0001'}
     assert accepted_after_restart(GIRA, 19373, 2, '0100') == {'0100'}

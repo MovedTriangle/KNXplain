@@ -134,7 +134,7 @@ def test_gira_policy_bytes_and_optimistic_writes_really_execute(optimistic):
     assert report['success'],report['error']
     assert report['fresh_readback_complete'] and report['bytes_verified']==3124
     segment=report['derived_parameter_segments'][0]
-    assert segment['data_hex']==segment['readback_hex']=='0101'
+    assert (segment['data_hex'],segment['readback_hex'])==('0101','0001')  # AS-4BAD: the firmware resets the marker
     assert segment['device_values'] is False
     assert segment['readback_source']=='fresh_configuration_reader'
     assert segment['mapping_verified'] is False

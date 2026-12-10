@@ -29,8 +29,8 @@ job state before any new execution. See the [hardware release gate](programming/
 A real job can write a registered ETS download marker that the reading holds only as a supplemental segment. The
 first entry is AS-4BAD of the Gira 2160 00 (`1.1.4`). A real zero job `full` on `1.1.4` completed with a full
 readback (10 December 2026). See [ETS download markers](programming/download-markers.md).
-With a table configuration, the resolved object activation of `1.1.4` still does not reproduce the reading. A real
-job with table changes on this device stays blocked.
+With a table configuration, the unchanged rebuild of `1.1.4` equals the reading except the marker. The scope check
+admits real jobs with table changes on this device. No such job ran on hardware yet.
 
 ## Communication tables per mask
 

@@ -64,15 +64,24 @@ def test_an_image_without_policy_rewrite_has_no_such_blocker_0705():
     assert not any(b['code'] == 'parameter_policy_rewrites_unrequested_bytes' for b in image['blockers'])
 
 
-# C9: the ETS download marker AS-4BAD is admitted (downloads.markers). With a table configuration the resolved object
-# activation of 1.1.4 still does not reproduce the reading, so these jobs stay refused for that reason.
-GIRA_REFUSAL = r'Die aufgelöste Objektaktivierung bildet die Auslesung ohne Änderungen nicht byte-genau nach'
+# C9: the ETS download marker AS-4BAD is admitted (downloads.markers), also in the unchanged rebuild. Apart from the
+# marker, the resolved object activation of 1.1.4 reproduces the reading byte for byte.
+GIRA_MARKER = 'M-0008_A-20CD-11-777D-O000A_AS-4BAD'
 
 
-def test_real_scope_refuses_the_unchanged_gira_job_in_german_with_the_reason_0705():
+def changed_gira_bytes(image):
+    """(segment, offset, read, written) of every byte the image writes differently from the reading."""
+    read = {s['id']: bytes.fromhex(s['data_hex']) for s in image['source_snapshot']['segments']}
+    return [(s['id'], i, read[s['id']][i], b) for s in image['segments'] if s['id'] in read
+            for i, b in enumerate(bytes.fromhex(s['data_hex'])) if read[s['id']][i] != b]
+
+
+def test_real_scope_admits_the_unchanged_gira_table_job_0705():
     app, image = gira_image(unchanged_links)
-    with pytest.raises(ValueError, match=GIRA_REFUSAL):
-        validate_job_scope(app, image, {}, SERIAL)
+    validate_job_scope(app, image, {}, SERIAL)
+    assert changed_gira_bytes(image) == []
+    assert {s['id'] for s in image['segments']} - {s['id'] for s in image['source_snapshot']['segments']} == {
+        GIRA_MARKER}
 
 
 def test_the_real_preview_context_of_gira_admits_the_download_marker_0705():
@@ -92,7 +101,7 @@ def test_an_unexpected_change_kind_gets_a_generic_german_refusal():
     assert 'Parameterrichtlinie' not in str(refused.value)
 
 
-def test_real_scope_refuses_a_gira_flag_change_with_the_same_reason_0705():
+def test_real_scope_admits_a_gira_flag_change_that_writes_only_its_flag_bit_0705():
     def configuration(snapshot):
         from knxplain.configuration.tables import captured_object_flags
         from knxplain.simulation.system7 import System7Execution as Execution
@@ -102,8 +111,8 @@ def test_real_scope_refuses_a_gira_flag_change_with_the_same_reason_0705():
         return {'links': copy.deepcopy(snapshot['tables']['links']),
                 'flags': {str(number): {**flags, 'transmit': not flags['transmit']}}}
     app, image = gira_image(configuration)
-    with pytest.raises(ValueError, match=GIRA_REFUSAL):
-        validate_job_scope(app, image, {}, SERIAL)
+    validate_job_scope(app, image, {}, SERIAL)
+    assert changed_gira_bytes(image) == [('M-0008_A-20CD-11-777D-O000A_AS-43FF', 45, 0x17, 0x57)]  # transmit, 0x40
 
 
 def test_real_scope_refuses_a_policy_change_even_with_a_byte_offset():

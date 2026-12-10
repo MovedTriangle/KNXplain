@@ -65,8 +65,10 @@ def _require_unchanged_rebuild(app, image):
                                 table_configuration={'links': copy.deepcopy(original['tables']['links']), 'flags': {}})
     except ValueError:
         unchanged = {'segments': []}
+    # The product writes an ETS download marker that the reading holds only as a supplemental segment.
+    rebuilt = [s for s in unchanged['segments'] if not _admitted_marker(image, s)]
     require(
-        _bytes(unchanged['segments']) == _bytes(original['segments'])
+        _bytes(rebuilt) == _bytes(original['segments'])
         and _bytes(unchanged.get('table_segments', [])) == _bytes(original.get('table_segments', []))
         and unchanged.get('tables') == original.get('tables')
         and unchanged.get('group_object_table') == original.get('group_object_table'),

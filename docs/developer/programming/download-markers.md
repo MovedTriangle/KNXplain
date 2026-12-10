@@ -4,7 +4,7 @@ A download marker is a memory area that ETS writes during an application downloa
 
 For a registered marker, two rules apply:
 
-- The scope check admits the marker, although the reading holds it only as a supplemental segment (`supplemental_segments`, mapping not verified). The image must write exactly the registered bytes.
+- The scope check admits the marker, although the reading holds it only as a supplemental segment (`supplemental_segments`, mapping not verified). The image must write exactly the registered bytes. The same rule applies to the unchanged rebuild of a job with table configuration (`_require_unchanged_rebuild`).
 - The readback after the restart (`final_check`) and the check after the job accept the written bytes and the reset bytes. Every other value fails.
 
 `mapping_verified` stays `false`. The marker proves the bytes and the firmware behavior, not the mapping of the segment.
