@@ -25,6 +25,9 @@ from knxplain.programming.adapter.system_b import (
     object_list_changed,
 )
 from knxplain.programming.scope import validate_job_scope
+from knxplain.transport.apdu import PropertyDescriptionProblem
+
+STANDARD_FRAME_APDU = 16
 
 
 @dataclass(frozen=True)
@@ -50,7 +53,6 @@ class RealSystem7Execution(System7Execution):
         flags = [n for n in _child(configs[0], 'Features') if n.get('Name') == 'PropertyMappedLsms']
         require(len(flags) == 1 and flags[0].get('Value') == '1', 'Property-mapped LSM profile required')
         result = super().contract()
-        result['properties'][0, 56] = {'pdt': 4, 'width': 2}
         # MV-0705 advertises VerifyMode=1. This executor has no PID14 write/echo
         # implementation; retain readback verification rather than infer permission.
         result['supports_memory_verify_mode'] = False
@@ -110,8 +112,20 @@ class RealSystem7Execution(System7Execution):
             require(raw == kind.to_bytes(2, 'big'), object_list_changed())
         return mapping
 
+    async def target_capacity(self, engine):
+        """PID_MAX_APDU_LENGTH of object 0. A device that describes it as absent (Gira 2160 00, 1.1.4) gets the
+        standard frame, as ETS does: 16 octets with APCI (length field 15) carry the ten-byte load control."""
+        try:
+            desc = await engine.describe(0, 56)
+        except PropertyDescriptionProblem:
+            engine.report['target_max_apdu_source'] = 'standard_frame_without_pid56'
+            return STANDARD_FRAME_APDU
+        require(desc.pdt == 4 and desc.width == 2, 'Unsupported PID_MAX_APDU_LENGTH description')
+        engine.report['target_max_apdu_source'] = 'pid56'
+        return int.from_bytes(await engine.prop(0, 56), 'big')
+
     async def prepare_online(self, engine):
-        capacity = int.from_bytes(await engine.prop(0, 56), 'big')
+        capacity = await self.target_capacity(engine)
         require(16 <= capacity <= 254, 'Positive target capacity for the sixteen-byte control request required')
         engine.report['target_max_apdu_length'] = capacity
         await super().prepare_online(engine)

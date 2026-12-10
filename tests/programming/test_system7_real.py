@@ -109,6 +109,58 @@ def test_complete_real_adapter_contract_runs_against_socket_free_device_without_
     assert any(r['mutations'] for r in journal)
 
 
+class TunnelWithoutMaxApdu(Tunnel):
+    """Gira 2160 00 (1.1.4, ETS capture 2026-12-09): object 0 has no PID 56. The description is negative."""
+
+    async def request(self, payload):
+        if type(payload) is apci.PropertyDescriptionRead and payload.property_id == 56:
+            self.sent.append(payload)
+            reply = apci.PropertyDescriptionResponse(object_index=0, property_id=56, property_index=0, type_=0,
+                                                     max_count=0, access=0)
+            return SimpleNamespace(source_address=IndividualAddress(self.address), payload=reply)
+        assert not (type(payload) is apci.PropertyValueRead and payload.property_id == 56)
+        return await super().request(payload)
+
+
+class TunnelWithSmallMaxApdu(Tunnel):
+    async def request(self, payload):
+        if type(payload) is apci.PropertyValueRead and payload.property_id == 56:
+            self.sent.append(payload)
+            reply = apci.PropertyValueResponse(object_index=0, property_id=56, start_index=1, count=1, data=b'\0\x0f')
+            return SimpleNamespace(source_address=IndividualAddress(self.address), payload=reply)
+        return await super().request(payload)
+
+
+def run_with(tunnel_type):
+    ctx = context()
+    tunnel = tunnel_type(ctx)
+    adapter = RealSystem7Adapter(tunnel, ctx, gateway='127.0.0.1', journal=[].append, allow_mutations=True)
+    engine = DownloadWorkflow(ctx.candidate(), adapter, 2, contract=ctx.contract(), archive_context=ctx,
+                              capacity=wire.APDUCapacity(16, 16))
+    return asyncio.run(engine.run()), tunnel
+
+
+def test_a_device_without_max_apdu_length_runs_with_the_standard_frame():
+    """ETS reads PID 56, gets no value and writes 16-octet load controls and 12-byte memory blocks (C9 capture)."""
+    report, tunnel = run_with(TunnelWithoutMaxApdu)
+    assert report['success'], report['error']
+    assert report['target_max_apdu_length'] == 16
+    assert report['target_max_apdu_source'] == 'standard_frame_without_pid56'
+    assert any(type(p) is apci.PropertyDescriptionRead and p.property_id == 56 for p in tunnel.sent)
+
+
+def test_a_device_reporting_pid56_keeps_the_reported_length():
+    report, _ = run_with(Tunnel)
+    assert report['success'], report['error']
+    assert (report['target_max_apdu_length'], report['target_max_apdu_source']) == (0x37, 'pid56')
+
+
+def test_a_too_small_max_apdu_length_stops_before_any_write():
+    report, tunnel = run_with(TunnelWithSmallMaxApdu)
+    assert not report['success']
+    assert not any(type(p) in {apci.PropertyValueWrite, apci.MemoryWrite, apci.Restart} for p in tunnel.sent)
+
+
 def test_an_object_type_other_than_the_reading_stops_before_the_first_write(monkeypatch):
     """The reading checked object type 7 at object 1; the device reports type 1 there: nothing is written."""
     original = RealSystem7Execution.source
