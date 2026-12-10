@@ -49,7 +49,10 @@ class Tunnel:
 
     async def request(self, payload):
         self.sent.append(payload)
-        if type(payload) is apci.DeviceDescriptorRead:
+        if type(payload) is apci.AuthorizeRequest:
+            assert payload.key == 0xFFFFFFFF
+            reply = apci.AuthorizeResponse(level=0)
+        elif type(payload) is apci.DeviceDescriptorRead:
             reply = apci.DeviceDescriptorResponse(descriptor=0, value=0x705)
         elif type(payload) is apci.PropertyValueRead and payload.property_id == 11:
             reply = apci.PropertyValueResponse(object_index=0, property_id=11, start_index=1, count=1, data=self.serial)
@@ -100,7 +103,7 @@ def test_complete_real_adapter_contract_runs_against_socket_free_device_without_
     assert report['fresh_baseline_verified_before_mutation']
     assert tunnel.device.memory.memory[18778] == 192
     assert sum(type(p) is apci.Restart for p in tunnel.sent) == 1
-    assert all(type(p) in {apci.DeviceDescriptorRead, apci.PropertyValueRead,
+    assert all(type(p) in {apci.AuthorizeRequest, apci.DeviceDescriptorRead, apci.PropertyValueRead,
         apci.PropertyDescriptionRead, apci.PropertyValueWrite, apci.MemoryRead, apci.MemoryWrite, apci.Restart} for p in tunnel.sent)
     assert report['native_profile_kind'] == 'm112_property_lsms'
     assert any(type(p) is apci.PropertyValueWrite and p.property_id == 5 for p in tunnel.sent)
@@ -131,6 +134,17 @@ class TunnelWithSmallMaxApdu(Tunnel):
         return await super().request(payload)
 
 
+class TunnelWithWriteLevelTwo(TunnelWithoutMaxApdu):
+    """Gira 2160 00 (1.1.4, job e4831c6b): PID 5 has write level 2. ETS sends A_Authorize FFFFFFFF and gets 0."""
+
+    async def request(self, payload):
+        response = await super().request(payload)
+        reply = response.payload
+        if type(reply) is apci.PropertyDescriptionResponse and reply.property_id == 5:
+            reply.access = 0xF2
+        return response
+
+
 def run_with(tunnel_type):
     ctx = context()
     tunnel = tunnel_type(ctx)
@@ -147,6 +161,15 @@ def test_a_device_without_max_apdu_length_runs_with_the_standard_frame():
     assert report['target_max_apdu_length'] == 16
     assert report['target_max_apdu_source'] == 'standard_frame_without_pid56'
     assert any(type(p) is apci.PropertyDescriptionRead and p.property_id == 56 for p in tunnel.sent)
+
+
+def test_load_controls_with_write_level_two_use_the_free_key_authorization():
+    report, tunnel = run_with(TunnelWithWriteLevelTwo)
+    assert report['success'], report['error']
+    assert report['session_access_level'] == {'source': 'a_authorize_free_key', 'level': 0}
+    first_write = next(i for i, p in enumerate(tunnel.sent) if type(p) is apci.PropertyValueWrite)
+    authorizations = [i for i, p in enumerate(tunnel.sent) if type(p) is apci.AuthorizeRequest]
+    assert authorizations and authorizations[0] < first_write
 
 
 def test_a_device_reporting_pid56_keeps_the_reported_length():

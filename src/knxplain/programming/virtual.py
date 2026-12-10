@@ -35,7 +35,10 @@ class VirtualProgrammingTunnel:
 
     async def request(self, payload):
         self.sent.append(payload)
-        if type(payload) is apci.DeviceDescriptorRead:
+        if type(payload) is apci.AuthorizeRequest:
+            # The free key grants the highest level, as on the Gira 1.1.4 (ETS capture 2026-12-09).
+            reply = apci.AuthorizeResponse(level=0 if payload.key == 0xFFFFFFFF else 15)
+        elif type(payload) is apci.DeviceDescriptorRead:
             reply = apci.DeviceDescriptorResponse(descriptor=0, value=0x705)
         elif type(payload) is apci.PropertyValueRead and payload.property_id == 11:
             reply = apci.PropertyValueResponse(object_index=0, property_id=11, start_index=1, count=1, data=self.serial)

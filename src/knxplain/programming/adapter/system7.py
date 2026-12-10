@@ -13,6 +13,7 @@ import hashlib
 from xknx.telegram import IndividualAddress, apci
 
 from knxplain.configuration.captured_regions import memory_regions
+from knxplain.configuration.decoding import FREE_ACCESS_KEY
 from knxplain.transport import apdu as wire
 from knxplain.simulation.system7 import System7Execution
 from knxplain.products.application import _child
@@ -141,6 +142,8 @@ class RealSystem7Execution(System7Execution):
 
 
 class RealSystem7Adapter:
+    free_authorize = True  # the workflow asks for the free-key level once per connection (Gira 1.1.4: write level 2)
+
     def __init__(self, xknx, context, *, gateway, journal, allow_mutations=False):
         self.xknx, self.context, self.gateway, self.journal = xknx, context, gateway, journal
         self.connection = None
@@ -267,6 +270,10 @@ class RealSystem7Adapter:
             require(self.connection is not None, 'No management connection')
             if service == 'Identity':
                 return {**request, 'data': await self.identity()}
+            if service == 'Authorize':
+                # Only the public free key: the request carries no key, so no other key can be sent.
+                reply = await self.read(apci.AuthorizeRequest(key=FREE_ACCESS_KEY))
+                return {**request, 'data': bytes([reply.level])}
             if service == 'Restart':
                 require(self.allow_mutations is True, 'Read-only real preflight forbids restart')
                 require(not self.restarted, 'Restart is single-use')
