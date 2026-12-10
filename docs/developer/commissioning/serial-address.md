@@ -24,7 +24,10 @@ KNXplain uses the existing XKNX tunnel for this broadcast service.
 The separate, archive-bound downloader tunnel stays unchanged. Its
 write locks are not bypassed for address assignment. The new job requires
 its own specific release. The serial number read service of the real MDT device
-is evidenced, its address write service has still not been tested in practice.
+is evidenced. On 11 December 2026 the address write service also ran on hardware through the web view: MDT
+SCN-BWM55.02, serial number `00837B821459`, `1.1.10` → `1.1.250` (job `780ad04f`) and back (job `257d32fd`). Both
+jobs ended `verified`, and the device answered under the new address with the same serial number, mask and
+application.
 
 ## Flow and limits of the first profile
 
@@ -36,7 +39,7 @@ is evidenced, its address write service has still not been tested in practice.
    the exclusive lock with the production reader. Other KNX programs do
    not take part in this lock automatically.
 3. Compare the actual tunnel address with the job. The known
-   device address is confirmed several times via PID11, mask, application and all matching
+   device address is checked several times via PID11, mask, application and all matching
    SerialRead response sources. Historical project values alone are not sufficient.
 4. For a different target, check its occupancy with a management query.
    A connection refusal counts as occupied. Any other network error
@@ -87,7 +90,7 @@ a virtual check. Real mode is available only with a connected UDP bus.
 Previews are valid for five minutes, carry a single-use server token
 and need the explicit confirmation of the displayed job. Serial number,
 addresses, gateway and tunnel address are bound. A reconnect discards an
-old preview even if the tunnel address is unchanged. Changes to project,
+old preview. This is also true for an unchanged tunnel address. Changes to project,
 drafts or the active capture require a new check. A simulated
 job cannot later become a real job or a project update.
 
@@ -101,8 +104,8 @@ the job before writing. For the real CLI execution, stop the web server beforeha
 Two independently loaded project models must not edit in parallel.
 
 Original captures keep the actually measured address and stay under
-their stable profile name. They are neither renamed nor reissued as a new
-capture with changed content when the address changes. An existing parameter draft
+their stable profile name. If the address changes, they are neither renamed nor reissued as a new
+capture with changed content. An existing parameter draft
 stays under the same device identifier and receives `readdress_pending`. Its values
 and download options are preserved, but are initially not an active proposal.
 The interface displays these intents. Saving and image export are blocked meanwhile.
@@ -154,8 +157,8 @@ These limits apply to the plan:
 For a third-party coupler, the serial number path on the TP always applies. For the gateway's own
 tunnel, the local KNXnet/IP device management (`device_management`) or the
 serial number path (`serial`) applies. After writing, the job waits for a new
-tunnel connection. `verified` applies only if all five evidence items
-match in this new connection:
+tunnel connection. If all five evidence items
+match in this new connection, `verified` applies:
 
 1. The description reports the target router address and the serial number of the plan.
 2. The local device management reads the target router address.
