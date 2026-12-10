@@ -84,7 +84,8 @@ def execute(client, review, **changes):
 def finished(client, job_id):
     for _ in range(1600):
         r = client.get('/api/programming/' + job_id).json()
-        if r['status'] not in {'queued', 'reading_before', 'programming', 'reading_after', 'resolving'}:
+        # device_verified is also an end state, but a real job passes it on its way to publish and completed
+        if r['status'] not in {'queued', 'reading_before', 'programming', 'reading_after', 'resolving', 'device_verified'}:
             return r
         time.sleep(.01)
     raise AssertionError(r)
