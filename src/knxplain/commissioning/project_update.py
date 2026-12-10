@@ -36,7 +36,9 @@ def project_plan(project, address, target, gateway, local_address):
         raise ValueError(t('This device or address is excluded from further work.'))
     if any(key != address and row['individual_address'] == target for key, row in project['devices'].items()):
         raise ValueError(t('The target address is already occupied in the project.'))
-    serial = device['knx_serial_number']
+    serial = device.get('knx_serial_number')
+    if not isinstance(serial, str) or not device.get('knx_identity'):
+        raise ValueError(t('The serial number of this device is not known yet. Read it from the device first.'))
     if any(a != address and isinstance(d.get('knx_serial_number'), str)
            and d['knx_serial_number'].lower() == serial.lower() for a, d in project['devices'].items()):
         raise ValueError(t('The serial number is assigned more than once in the project.'))

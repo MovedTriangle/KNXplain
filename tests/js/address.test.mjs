@@ -95,3 +95,16 @@ test("a lost connection never reads as a failed job", () => {
   assert.equal(Address.failureText({ ok: false, status: 500 }), "Es ist ein Fehler aufgetreten.");
   assert.equal(Address.failureText(undefined), Address.connectionLost());
 });
+
+test("only an ordinary device without a known serial number offers the serial read", () => {
+  assert.equal(Address.needsSerialRead({ identity_only: false, serial_known: false }), true);
+  assert.equal(Address.needsSerialRead({ identity_only: false, serial_known: true }), false);
+  assert.equal(Address.needsSerialRead({ identity_only: true, serial_known: false }), false);
+  assert.equal(Address.needsSerialRead({ identity_only: false }), false);
+  assert.equal(Address.needsSerialRead(null), false);
+});
+
+test("a fresh device list renames the options but keeps the choice", () => {
+  const labels = Address.deviceLabels([{ id: "a", address: "1.1.250", name: "BWM" }, { id: "b", address: null, name: "Koppler", identity_only: true }]);
+  assert.deepEqual(labels, { a: "1.1.250 · BWM", b: "ohne Adresse · Koppler (Koppler)" });
+});

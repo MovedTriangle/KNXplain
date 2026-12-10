@@ -111,9 +111,9 @@
     },
     "devices.list": {
       "app": "project", "method": "GET", "path": "/api/devices", "status": 200,
-      "response": {"array": {"object": {"id": "string", "address": "string?", "name": "string?", "hardware": "string?", "location": {"array": "string"}, "space_id": "string?", "identity_only": "boolean", "reading": {"enum": ["fresh", "stale", "missing", "invalid"]}}}},
+      "response": {"array": {"object": {"id": "string", "address": "string?", "name": "string?", "hardware": "string?", "location": {"array": "string"}, "space_id": "string?", "identity_only": "boolean", "serial_known": "boolean", "reading": {"enum": ["fresh", "stale", "missing", "invalid"]}}}},
       "note": "identity_only: a device known only by mask, serial number and address (a coupler). The address view offers tunnel strategy and path only for it. reading: the age of the stored reading (fresh at most 24 hours, stale older, missing none, invalid unreadable). hardware is the product name.",
-      "example": [{"id": "2917dbd20f7b5633ba519ca8077600e1", "address": "1.1.1", "name": "Aktor", "hardware": "ACT-4 Switch Actuator", "location": ["EG", "Küche"], "space_id": "R-1", "identity_only": false, "reading": "stale"}]
+      "example": [{"id": "2917dbd20f7b5633ba519ca8077600e1", "address": "1.1.1", "name": "Aktor", "hardware": "ACT-4 Switch Actuator", "location": ["EG", "Küche"], "space_id": "R-1", "identity_only": false, "serial_known": true, "reading": "stale"}]
     },
     "devices.update": {
       "app": "project", "method": "PATCH", "path": "/api/devices/{address}", "status": 200,
@@ -242,6 +242,16 @@
       "example": {"fingerprint": "8f9c1e0d2b7a4c3e5f6a7b8c9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a", "proposals": {"M-0083_A-006E-43-AEDC_P-63_R-1172": "192"},
         "download_options": {}, "pending_address_proposal": null,
         "reading_age": {"state": "fresh", "age_hours": 3.5, "transfer_allowed": true, "captured_at": "2026-11-18T09:30:00+00:00"}}
+    },
+    "devices.identity-read": {
+      "app": "project", "method": "POST", "path": "/api/devices/{address}/identity/read", "status": 200,
+      "params": {"address": "e853ca55d7c359e0963e1b093bc4ecef"},
+      "note": "Reads the KNX serial number of the device from the bus and stores it as its identity in the project (needed by address.preview). READS ONLY, never writes to the device. fingerprint from configuration.get. Without a connected bus, or while a device job runs, a 409 text; a failed reading is a 422 text and keeps the project unchanged.",
+      "errors": {"403": ["text"], "404": ["text"], "409": ["text"], "422": ["text", "list"]},
+      "request": {"object": {"fingerprint": "string"}},
+      "example_request": {"fingerprint": "8f9c1e0d2b7a4c3e5f6a7b8c9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a"},
+      "response": {"object": {"serial_number": "string", "address_status": "string", "written": "boolean"}},
+      "example": {"serial_number": "00837b821459", "address_status": "confirmed_at_expected_address", "written": false}
     },
     "configuration.read": {
       "app": "project", "method": "POST", "path": "/api/devices/{address}/configuration/read", "status": 200,

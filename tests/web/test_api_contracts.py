@@ -33,7 +33,7 @@ NEEDS_DEVICE_READING = {"programming.preview", "programming.execute", "programmi
 NEEDS_PRODUCT_DATA = {"parameters.search", "parameters.help", "parameters.objects", "parameters.intents", "parameters.intent", "parameters.copy", "configuration.get", "configuration.put"}
 # The test telegram needs a connected bus in the released network: never sent from this plain fixture. The shape probe below
 # checks the request; the real answer against a fake bus is checked in tests/transport/test_test_send.py.
-NEEDS_BUS = {"bus-test.send", "discovery.start", "discovery.adopt", "refresh.start"}
+NEEDS_BUS = {"bus-test.send", "discovery.start", "discovery.adopt", "refresh.start", "devices.identity-read"}
 # An address job needs a device with serial number and identity, a reviewed preview or an open job: the real flows run in the
 # e2e tests below (same data as tests/projects/test_address_commissioning.py and test_coupler_address_web.py).
 NEEDS_ADDRESS_JOB = {"address.preview", "address.execute", "address.rollback-preview", "address.recover"}

@@ -258,6 +258,7 @@ class ProjectModel:
             "location": list(self._locations.get(address, ())),
             "space_id": self._space_ids.get(address),
             "identity_only": is_identity_only(device),
+            "serial_known": isinstance(device.get("knx_serial_number"), str) and bool(device.get("knx_identity")),
         }
 
     def device_detail(self, address: str) -> Raw | None:

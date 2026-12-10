@@ -89,7 +89,22 @@
     return text(isObject(answer.error) ? answer.error.message : "") || t("An error occurred.");
   }
 
-  const api = { statusText, acceptanceItems, canExecute, previewBody, executeBody, jobActions, stateOf, failureText, connectionLost };
+  // An address job needs the stored serial identity; a coupler has its own path and is not read this way.
+  function needsSerialRead(device) {
+    return isObject(device) && device.identity_only !== true && device.serial_known === false;
+  }
+
+  function deviceLabel(device) {
+    return `${device.address || t("no address")} · ${device.name || device.id}${device.identity_only ? ` (${t("coupler")})` : ""}`;
+  }
+
+  // Option texts by device id: after a job the list is read again and only the texts change, the choice stays.
+  function deviceLabels(devices) {
+    return Object.fromEntries((Array.isArray(devices) ? devices : []).filter(isObject).map((d) => [d.id, deviceLabel(d)]));
+  }
+
+  const api = { statusText, acceptanceItems, canExecute, previewBody, executeBody, jobActions, stateOf, failureText, connectionLost,
+    needsSerialRead, deviceLabel, deviceLabels };
   if (typeof module === "object" && module.exports) module.exports = api;
   else globalThis.Address = api;
 }

@@ -84,6 +84,24 @@ def execute(client, review, **changes):
         'review_token': review['review_token'], 'approval_digest': review['approval_digest'], 'confirmed': True, **changes})
 
 
+def test_a_preview_without_a_known_serial_number_asks_to_read_it(tmp_path):
+    """R3, 1.1.10: a device without a stored serial identity got 404 "Device not found." from a KeyError."""
+    _, app, _, _ = setup(tmp_path)
+    with TestClient(app) as client:
+        response = client.post('/api/devices/d956304dff2b56398d1da7d0929d43d1/individual-address/preview',
+                               json={'target_address': '1.1.51', 'mode': 'simulation'})
+    assert response.status_code == 422, response.text
+    assert 'Seriennummer' in response.json()['detail']
+
+
+def test_the_device_list_says_whether_the_serial_number_is_known(tmp_path):
+    _, app, _, _ = setup(tmp_path)
+    with TestClient(app) as client:
+        rows = {row['id']: row for row in client.get('/api/devices').json()}
+    assert rows['2917dbd20f7b5633ba519ca8077600e1']['serial_known'] is True
+    assert rows['d956304dff2b56398d1da7d0929d43d1']['serial_known'] is False
+
+
 def test_web_simulation_prepares_complete_project_but_never_changes_live_project_or_drafts(tmp_path):
     store, app, _, _ = setup(tmp_path)
     before = {p: p.read_bytes() for p in tmp_path.rglob('*.json')}

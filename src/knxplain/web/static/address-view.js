@@ -21,7 +21,6 @@
 
   const chosenDevice = (s) => s.devices.find((device) => device.id === s.chosen) || null;
   const isCoupler = (s) => chosenDevice(s)?.identity_only === true;
-  const deviceLabel = (device) => `${device.address || t("no address")} · ${device.name || device.id}${device.identity_only ? ` (${t("coupler")})` : ""}`;
   const list = (title, lines) => (lines.length ? [el("h4", { text: title }), el("ul", {}, ...lines.map((line) => el("li", { text: line })))] : []);
   const strings = (value) => (Array.isArray(value) ? value.filter((line) => typeof line === "string") : []);
 
@@ -161,18 +160,50 @@
     ] : []));
   }
 
+  // Read-only: the serial number becomes the identity of the device in the project. The address job needs it.
+  async function readSerial(s, button) {
+    setEnabled(button, false);
+    s.parts.notice.replaceChildren(kit.loadingState(t("The serial number is being read …")));
+    const params = { address: s.chosen };
+    const config = await kit.api("configuration.get", { params });
+    const answer = config.ok ? await kit.api("devices.identity-read", { params, body: { fingerprint: config.data.fingerprint } }) : config;
+    if (!s.context.isCurrent()) return;
+    setEnabled(button, true);
+    s.parts.notice.replaceChildren(answer.ok
+      ? stateBox("info", t("Serial number {serial} read.", { serial: String(answer.data.serial_number || "").toUpperCase() }))
+      : stateBox("error", A.failureText(answer)));
+    await refresh(s);
+  }
+
+  function drawSerialRead(s) {
+    if (!A.needsSerialRead(chosenDevice(s))) return s.parts.serial.replaceChildren();
+    const button = actionButton(t("Read serial number"), () => readSerial(s, button));
+    s.parts.serial.replaceChildren(el("p", { class: "hint", text: t("The serial number of this device is not known yet. Read it from the device first.") }), button);
+  }
+
+  // After a job the addresses can have changed: only the option texts follow, the choice and the result stay.
+  function relabel(s) {
+    const labels = A.deviceLabels(s.devices);
+    for (const option of document.querySelectorAll("#address-device option")) {
+      if (labels[option.value]) option.textContent = labels[option.value];
+    }
+    drawSerialRead(s);
+  }
+
   function buildForm(s) {
-    const devices = s.devices.map((device) => [device.id, deviceLabel(device)]);
+    const devices = s.devices.map((device) => [device.id, A.deviceLabel(device)]);
     const target = el("input", { id: "address-target", type: "text", inputmode: "decimal", autocomplete: "off", placeholder: t("e.g. 1.1.50"), value: s.target });
     target.addEventListener("input", () => { s.target = target.value; resetReview(s); });
     const modes = [["simulation", t("Review virtually")], ["real", t("Real on the bus"), s.caps.real_available !== true]];
     s.parts.coupler = el("div", { class: "transfer-form" });
+    s.parts.serial = el("div", { class: "transfer-serial" });
     const form = el("div", { class: "transfer-form" },
-      field("address-device", t("Device"), select("address-device", devices, s.chosen, (v) => { s.chosen = v; drawCouplerFields(s); resetReview(s); })),
+      field("address-device", t("Device"), select("address-device", devices, s.chosen, (v) => { s.chosen = v; drawCouplerFields(s); drawSerialRead(s); resetReview(s); })),
       field("address-target", t("New address"), target),
       field("address-mode", t("Execution"), select("address-mode", modes, s.mode, (v) => { s.mode = v === "real" ? "real" : "simulation"; resetReview(s); })));
     drawCouplerFields(s);
-    return [form, s.parts.coupler];
+    drawSerialRead(s);
+    return [form, s.parts.serial, s.parts.coupler];
   }
 
   function draw(s) {
@@ -190,10 +221,14 @@
 
   // Reads the capabilities again after a run, a recovery or a rollback: open jobs come and go. The page stays as it is.
   async function refresh(s) {
-    const caps = await kit.api("address.capabilities");
+    const [caps, devices] = await Promise.all([kit.api("address.capabilities"), kit.api("devices.list")]);
     if (!s.context.isCurrent() || !caps.ok) return;
     s.caps = caps.data;
     drawJobs(s);
+    if (devices.ok && Array.isArray(devices.data)) {
+      s.devices = devices.data;
+      relabel(s);
+    }
     await kit.refreshChangeBar();
   }
 
