@@ -144,6 +144,9 @@ the shared `DownloadWorkflow`. Virtual jobs choose their execution through
 `OfflineSystem1Execution`, `OfflineSystem2Execution`, `OfflineSystem7Execution`,
 `OfflineSystemBExecution`, `OfflineSystem300Execution`, or `OfflineCouplerExecution`. They use
 local adapters only. The real execution registry contains System 7 and System B adapters.
+Both real adapters query the access level with `A_Authorize` and the free key `FFFFFFFF` before the first write.
+The report carries it as `session_access_level`, see
+[Access Level of the Session](../downloads/preflight.md#access-level-of-the-session).
 `programming/scope.py` (`validate_job_scope`) checks real jobs with table changes against the rebuild from
 reading and `table_configuration`. The device profile is built from the product description
 and the verified capture. The real execution checks its scope from

@@ -63,6 +63,7 @@
 ["APIRoute", ["GET"], "/api/devices/{address}/configuration/reading"],
 ["APIRoute", ["PUT"], "/api/devices/{address}/configuration"],
 ["APIRoute", ["GET"], "/api/configuration-draft"],
+["APIRoute", ["GET"], "/api/configuration-draft/summary"],
 ["APIRoute", ["DELETE"], "/api/configuration-draft/{address}"],
 ["APIRoute", ["DELETE"], "/api/configuration-draft"],
 ["APIRoute", ["GET"], "/api/draft/download-plan"],

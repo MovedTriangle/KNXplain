@@ -84,8 +84,14 @@ decides. If the device responds with zero elements and a matching target, the
 report states `read_refused`. The protocol names no cause here. A missing
 property, a level that is too low and an invalid index look the same. Write
 rights then assume the worst case, level 15, and carry
-`authorization: assumed_worst_case_level_15`. The real download workflow keeps
-the assumption 15 for all accesses and sends no `A_Authorize`.
+`authorization: assumed_worst_case_level_15`.
+
+The real download workflow (`DownloadWorkflow.authorize_session`) also sends
+`A_Authorize` with the free key once per connection, before the first write. If
+the adapter sets `free_authorize`, the workflow does this. The real System 7 and System B
+adapters set it. The report carries the level as `session_access_level`. If the
+device does not respond, the run stops before any write. The workflow does not
+fall back to level 15.
 
 The first real run on the Schneider push button `1.1.7` on November 10, 2026
 failed before the change because of the local assumption. The device described

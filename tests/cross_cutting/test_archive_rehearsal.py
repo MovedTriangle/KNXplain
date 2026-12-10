@@ -36,9 +36,9 @@ def test_archive_114_reports_the_derived_segment_outside_the_capture():
 
 
 def test_outside_capture_and_conflicting_aliases_are_rejected():
-    with pytest.raises(ValueError,match='Conflicting'):
+    with pytest.raises(ValueError,match='Widersprüchliche erfasste Bytes'):
         ArchiveMemory([{'address':1,'size':1,'data_hex':'00'},{'address':1,'size':1,'data_hex':'01'}])
     from knxplain.transport.apdu import encode_request
     model=ArchiveMemory([{'address':1,'size':1,'data_hex':'00'}])
-    with pytest.raises(ValueError,match='outside'):
+    with pytest.raises(ValueError,match='außerhalb der erfassten Archivbytes'):
         model.exchange(encode_request({'service':'MemoryWrite','address':2,'count':1,'data':b'\x01'},limit=16))
