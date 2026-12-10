@@ -1,6 +1,7 @@
 """Local adapters over the System 7 (mask 0705, ETS profile BimM112) device model: direct and over cEMI."""
 import json
 from knxplain.downloads.engine import DownloadWorkflow, require
+from knxplain.downloads.markers import accepted_after_restart
 from knxplain.transport import apdu as wire
 from knxplain.simulation.system7 import System7CemiLink, System7Device, System7Execution
 from knxplain.simulation.adapter.management import ConnectedManagementCore
@@ -71,7 +72,10 @@ async def simulate_system7_archive(raw,*,parameters=None,cemi=False,load_context
                 require(len(observed)==1,'Missing fresh readback for derived parameter segment')
                 read=observed[0];actual=bytes.fromhex(read['data_hex']);desired=bytes.fromhex(segment['data_hex'])
                 mask=bytes.fromhex(segment['write_mask_hex'])
-                require(all((a^b)&m==0 for a,b,m in zip(actual,desired,mask)),'Derived parameter readback mismatch')
+                reset=accepted_after_restart(engine.image.get('application'),segment['address'],segment['size'],
+                                             segment['data_hex'])-{segment['data_hex']}
+                require(read['data_hex'] in reset or all((a^b)&m==0 for a,b,m in zip(actual,desired,mask)),
+                        'Derived parameter readback mismatch')
                 report['derived_parameter_segments'].append(
                     {
                         **segment,

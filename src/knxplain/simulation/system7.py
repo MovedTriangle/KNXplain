@@ -17,6 +17,7 @@ from xknx.profile.const import PropertyDataType
 
 from knxplain.products.application import Application, _child, _children
 from knxplain.diagnostics.archive_rehearsal import ArchiveMemory
+from knxplain.downloads.markers import MARKERS
 from knxplain.configuration.archive import verify_archive
 from knxplain.configuration.image import build_image, digest
 from knxplain.downloads.engine import require
@@ -353,6 +354,14 @@ class System7Device:
         """Write flag of a property description: only the PID 5 load controls."""
         return pid==5 and obj in self.states and self.property_controls
 
+    def _reset_download_markers(self):
+        """Firmware behavior proven on 1.1.4: the restart resets a written ETS download marker (markers.py)."""
+        for marker in MARKERS:
+            span=range(marker.address,marker.address+marker.size)
+            if marker.application!=self.image.get('application'):continue
+            if bytes(self.memory.memory[p] for p in span).hex()==marker.written_hex:
+                self.memory.memory.update(zip(span,bytes.fromhex(marker.readback_hex)))
+
     def _lsm_object(self,lsm):
         """Device object of an image LSM; System 7 numbers them alike."""
         return lsm
@@ -361,7 +370,9 @@ class System7Device:
         service=r['service']
         if service=='Connect':require(not self.connected,'Already connected');self.connected=True;return b''
         if service in {'Disconnect','Restart'}:
-            if service=='Restart':require(all(s==1 for s in self.states.values()),'Restart before Loaded')
+            if service=='Restart':
+                require(all(s==1 for s in self.states.values()),'Restart before Loaded')
+                self._reset_download_markers()
             self.connected=False;return b''
         require(self.connected,'System7 model not connected')
         if service=='Identity':return self.mask_version.to_bytes(2,'big')+self._program()

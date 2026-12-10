@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 from knxplain.devices.security_mode import security_state
 from knxplain.i18n import t
 from knxplain.downloads.adapter.protocol import DownloadAdapter
+from knxplain.downloads.markers import accepted_after_restart
 from knxplain.downloads.plan import encode_load_event, delay_milliseconds, progress_context, MAX_RECIPE_DELAY_MS
 from knxplain.downloads.resources import (
     plan_relative_transfer,
@@ -769,6 +770,17 @@ class DownloadWorkflow:
                 count=r['count'],
             )
 
+    async def verify_memory_after_restart(self, requests):
+        """The firmware may reset a proven ETS download marker at the restart; both values count (markers.py)."""
+        application = self.image.get('application')
+        for r in requests:
+            accepted = accepted_after_restart(application, r['address'], r['count'], r['data_hex'])
+            if r['service'] != 'MemoryWrite' or len(accepted) == 1:
+                await self.verify_memory([r])
+                continue
+            data = await self.call('MemoryRead', address=r['address'], count=r['count'])
+            require(data.hex() in accepted, 'Response/readback mismatch')
+
     def image_read_requests(self, op, *, reference=None):
         attrs = op.get('prepared_attributes', op['attributes'])
         relative = op['operation'].endswith('RelMem')
@@ -900,7 +912,7 @@ class DownloadWorkflow:
             if self.archive_context is not None:
                 require(await self.archive_context.state(self, obj) == expected, 'System7 final state mismatch')
             else:await self.prop(obj, 5, expected=expected)
-        if self.absolute_requests:await self.verify_memory(last_written(self.absolute_requests))
+        if self.absolute_requests:await self.verify_memory_after_restart(last_written(self.absolute_requests))
         for obj, reference, requests in self.transfers:
             await self.prop(obj, 7, expected=reference)
             await self.verify_memory(requests)

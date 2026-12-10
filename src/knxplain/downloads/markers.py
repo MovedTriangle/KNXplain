@@ -36,3 +36,11 @@ def marker_for(application: str, segment: str) -> DownloadMarker | None:
 
 def marker_at(application: str, address: int, size: int) -> DownloadMarker | None:
     return next((m for m in MARKERS if (m.application, m.address, m.size) == (application, address, size)), None)
+
+
+def accepted_after_restart(application: str, address: int, size: int, written_hex: str) -> set[str]:
+    """Values a reading after the restart may hold for bytes the job wrote."""
+    marker = marker_at(application, address, size)
+    if marker is None or written_hex != marker.written_hex:
+        return {written_hex}
+    return {marker.written_hex, marker.readback_hex}

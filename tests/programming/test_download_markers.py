@@ -2,7 +2,7 @@
 import pytest
 
 from knxplain.configuration.captured_regions import memory_regions
-from knxplain.downloads.markers import marker_at, marker_for
+from knxplain.downloads.markers import accepted_after_restart, marker_at, marker_for
 from knxplain.programming.scope import validate_parameter_scope
 
 GIRA = 'M-0008_A-20CD-11-777D-O000A'
@@ -83,6 +83,13 @@ def test_the_gira_fixture_passes_scope_and_post_job_check():
     next(s for s in fresh['supplemental_segments'] if s['id'] == SEGMENT)['data_hex'] = '0001'
     kinds = ('segments', 'table_segments')
     assert memory_regions(fresh, kinds) == memory_regions(image, kinds)
+
+
+def test_only_the_written_marker_may_read_back_reset_after_the_restart():
+    assert accepted_after_restart(GIRA, 19373, 2, '0101') == {'0101', '0001'}
+    assert accepted_after_restart(GIRA, 19373, 2, '0100') == {'0100'}
+    assert accepted_after_restart(GIRA, 19374, 2, '0101') == {'0101'}
+    assert accepted_after_restart('M-0008_A-0000-11-0000', 19373, 2, '0101') == {'0101'}
 
 
 def test_marker_lookup():

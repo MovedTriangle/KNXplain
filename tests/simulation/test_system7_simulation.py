@@ -34,6 +34,14 @@ def test_full_native_system7_profile_runs_in_common_workflow(address,amount,cemi
     if cemi:assert report['channel_closed']
 
 
+def test_a_marker_with_another_value_after_the_restart_still_fails(monkeypatch):
+    def wrong_reset(device):
+        device.memory.memory.update({0x4BAD: 0, 0x4BAE: 0})
+    monkeypatch.setattr(System7Device, '_reset_download_markers', wrong_reset)
+    report=asyncio.run(simulate_system7_archive((ROOT/'1.1.4.zip').read_bytes()))
+    assert not report['success'] and report['error']['message']=='Response/readback mismatch',report['error']
+
+
 def test_system7_cannot_bypass_real_recipe_or_verify_mode_restrictions():
     context=System7Execution((ROOT/'1.1.14.zip').read_bytes())
     device=System7Device(context)
