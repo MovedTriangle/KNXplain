@@ -141,3 +141,13 @@ Devices carry permanent UUIDs. Individual addresses are changeable properties, n
 ## Development
 
 [Set up a development checkout, run the demo and verify a change](docs/developer/development.md).
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## License
+
+KNXplain uses the [MIT License](LICENSE). The KNX specification documents under
+`docs/specs/knx-specifications/sources/` and `src/knxplain/devices/data/datapoint_types.pdf`
+are not part of this license. Their copyright stays with their owners.

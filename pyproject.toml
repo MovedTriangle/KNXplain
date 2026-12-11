@@ -3,6 +3,8 @@ name = "knxplain"
 version = "0.4.0"
 description = "Simple local web app to understand and manage a private KNX network"
 requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = [
     "xknx>=4.1",
     "mini-racer>=0.14",  # V8 for product formulas
@@ -27,7 +29,7 @@ tools = [  # scripts/offline only, keeps AGPL pymupdf out of the app
 ]
 
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
