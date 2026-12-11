@@ -5,9 +5,9 @@ description = "Simple local web app to understand and manage a private KNX netwo
 requires-python = ">=3.12"
 dependencies = [
     "xknx>=4.1",
-    "xknxproject>=3.10",
     "mini-racer>=0.14",  # V8 for product formulas
     "fastapi>=0.115",
+    "starlette>=1.6",  # imported directly: QueryParams, TrustedHostMiddleware
     "pydantic>=2.7",
     "uvicorn[standard]>=0.30",
     "pypdf>=5",
@@ -17,9 +17,13 @@ dependencies = [
 dev = [
     "pytest>=8",
     "pytest-xdist>=3.6",
-    "httpx>=0.27",
+    "httpx2>=2.18",
     "pycodestyle>=2.12",
     "autopep8>=2.3",
+]
+tools = [  # scripts/offline only, keeps AGPL pymupdf out of the app
+    "pymupdf>=2.2",
+    "pdfplumber>=0.11.10",
 ]
 
 [build-system]

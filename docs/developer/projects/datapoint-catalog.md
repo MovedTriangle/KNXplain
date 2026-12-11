@@ -26,7 +26,10 @@ guessed. Project files and devices stay unchanged.
 The overview was read with two different PDF readers:
 PyMuPDF 1.28.2 and pdfplumber 0.11.10. Their sets of the 453 identifiers match
 exactly. The definition tables of all pages 26–251 were also searched for
-ID rows. Wrapped names and formats are merged by their column positions, not by
+ID rows. A rerun with PyMuPDF 2.2 and pdfplumber 0.11.11 found the same 453
+identifiers and the same definition rows. PyMuPDF 2 needs the table search
+without its layout model, because that model drops or merges 68 definition rows.
+PyMuPDF 2 also keeps the `_` character in names, for example `DPT_Switch`. Wrapped names and formats are merged by their column positions, not by
 arbitrary text order.
 
 Non-empty header and data cells that clearly match each other give a named
@@ -81,9 +84,11 @@ readers. It does not publish the application catalog automatically and does not
 overwrite existing evidence.
 
 ```sh
+uv sync --extra dev --extra tools
 .venv/bin/python scripts/offline/review_datapoint_pdf.py --help
 .venv/bin/python scripts/offline/review_datapoint_pdf.py --source "/Pfad/03_07_02 Datapoint Types v02.02.01 AS.pdf" --output /tmp/knxplain-dpt-review-neu
 .venv/bin/python -m pytest -q tests/cross_cutting/test_datapoint_catalog.py tests/cross_cutting/test_datapoint_types.py
+.venv/bin/python -m pytest -q -m research tests/cross_cutting/test_datapoint_pdf_review.py
 ```
 
 The optional PDF readers are needed only for the source check. The application

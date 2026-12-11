@@ -29,7 +29,7 @@ def main() -> None:
         import pymupdf
         import pdfplumber
     except ImportError:
-        parser.error("Install review-only dependencies pymupdf and pdfplumber in a temporary environment.")
+        parser.error("Install the review-only extra first: uv sync --extra tools")
     document = pymupdf.open(args.source)
     if len(document) != 251:
         parser.error("Expected 251 PDF pages.")
@@ -60,7 +60,8 @@ def main() -> None:
         (args.output / "pages" / f"{number:03}.txt").write_text(page.get_text(sort=True), encoding="utf-8")
         if number < 26:
             continue
-        for table_number, table in enumerate(page.find_tables().tables):
+        # PyMuPDF 2 gates ruled tables by its layout model by default, which drops or merges 68 definition rows.
+        for table_number, table in enumerate(page.find_tables(use_layout=False).tables):
             rows = table.extract()
             tables.append({"page": number, "index": table_number, "bbox": list(table.bbox), "rows": rows})
             for row_number, row in enumerate(rows):
