@@ -129,6 +129,20 @@ def test_project_file_refuses_names_that_leave_the_projects_directory(projects: 
         project_file(projects, slug)
 
 
+@pytest.mark.parametrize("slug", ["HAUS", "Haus", "haus.", "haus "])
+def test_project_file_needs_the_exact_folder_name_on_every_platform(projects: Path, slug: str) -> None:
+    from knxplain.projects.catalog import ProjectNotFound, project_file
+    assert project_file(projects, "haus") == projects / "haus" / "project.json"
+    with pytest.raises(ProjectNotFound):
+        project_file(projects, slug)
+
+
+def test_project_file_without_a_projects_directory_is_not_found(tmp_path: Path) -> None:
+    from knxplain.projects.catalog import ProjectNotFound, project_file
+    with pytest.raises(ProjectNotFound):
+        project_file(tmp_path / "missing", "haus")
+
+
 def test_an_unreadable_project_does_not_close_the_open_one(server: TestClient, projects: Path) -> None:
     server.post("/api/projects/haus/open", headers=ORIGIN)
     (projects / "ferien" / "project.json").write_text("{nope")

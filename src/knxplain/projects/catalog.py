@@ -30,11 +30,14 @@ class ProjectNotFound(EditError):
 
 
 def project_file(projects_dir: Path, slug: str) -> Path:
-    """The project file of a project, refusing names that could point outside the projects directory."""
-    if not SLUG.fullmatch(slug):
-        raise ProjectNotFound(t("This project does not exist."))
-    path = projects_dir / slug / PROJECT_FILE
-    if not path.is_file():
+    """The project file of the project folder with exactly this name.
+
+    The path comes from the folder listing, never from the request, so on every platform only an existing
+    folder name matches: no `..`, no other letter case (macOS, Windows), no trailing dot (Windows).
+    """
+    folders = projects_dir.iterdir() if SLUG.fullmatch(slug) and projects_dir.is_dir() else ()
+    path = next((folder / PROJECT_FILE for folder in folders if folder.name == slug), None)
+    if path is None or not path.is_file():
         raise ProjectNotFound(t("This project does not exist."))
     return path
 
