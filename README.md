@@ -116,6 +116,7 @@ Optional. Copy `knxplain.example.toml` to `knxplain.toml`. It is read at startup
 | --- | --- | --- |
 | Port | `5697` | `KNXPLAIN_PORT` |
 | Host | `127.0.0.1` | `KNXPLAIN_HOST` |
+| Extra host names for network access | none | `KNXPLAIN_ALLOWED_HOSTS` (comma-separated) |
 | Interface language | `en` (or `de`) | none |
 
 

@@ -6,6 +6,8 @@
 # Port of the user interface. 5697
 port = 5697
 # Host the server listens on. 127.0.0.1 means: this computer only.
+# The app answers only to 127.0.0.1, localhost, [::1] and this host. If you use 0.0.0.0,
+# set KNXPLAIN_ALLOWED_HOSTS to the names that other computers use, for example "knx.local,192.168.1.20".
 host = "127.0.0.1"
 
 [ui]

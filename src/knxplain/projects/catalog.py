@@ -31,8 +31,10 @@ class ProjectNotFound(EditError):
 
 def project_file(projects_dir: Path, slug: str) -> Path:
     """The project file of a project, refusing names that could point outside the projects directory."""
+    if not SLUG.fullmatch(slug):
+        raise ProjectNotFound(t("This project does not exist."))
     path = projects_dir / slug / PROJECT_FILE
-    if not SLUG.match(slug) or not path.is_file():
+    if not path.is_file():
         raise ProjectNotFound(t("This project does not exist."))
     return path
 
@@ -42,7 +44,8 @@ def _summary(slug: str, document: Raw) -> Raw:
     info = document.get("info") or {}
     address = meta.get("address") or (meta.get("extensions") or {}).get("address") or {}
     return {"slug": slug, "name": meta.get("name") or info.get("name") or slug, "modified": meta.get("modified", ""),
-            "devices": len(document.get("devices") or {}), "address": {field: address.get(field, "") for field in ADDRESS_FIELDS}}
+            "devices": len(document.get("devices") or {}),
+            "address": {field: address.get(field, "") for field in ADDRESS_FIELDS}}
 
 
 def list_projects(projects_dir: Path) -> list[Raw]:
@@ -84,7 +87,8 @@ def _empty_project(name: str) -> Raw:
 
     return {"info": {"name": name, "group_address_style": "ThreeLevel"}, "devices": {}, "communication_objects": {},
             "group_addresses": {}, "group_ranges": {
-                str(trade): {"name": label, "group_ranges": {f"{trade}/7": {"name": t("Cross-area"), "group_ranges": {}}}}
+                str(trade): {"name": label,
+                             "group_ranges": {f"{trade}/7": {"name": t("Cross-area"), "group_ranges": {}}}}
                 for trade, label in trades().items()}, "locations": {},
             "addressing": AddressingConfig().model_dump(), "function_units": {},
             "function_groups": default_function_groups()}

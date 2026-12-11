@@ -71,6 +71,21 @@ def server_settings(path: Path | None = None, environ: Mapping[str, str] | None 
     return found
 
 
+LOOPBACK_HOSTS = ("127.0.0.1", "localhost", "[::1]")
+
+
+def allowed_hosts(host: str, environ: Mapping[str, str] | None = None) -> list[str]:
+    """Host names the web app answers to. Any other name in a browser request means DNS rebinding.
+
+    The own host stays allowed, also a wildcard such as 0.0.0.0, because knxplain.sh and the CLI call it.
+    Names for access from the network come from KNXPLAIN_ALLOWED_HOSTS (comma-separated).
+    """
+    environ = os.environ if environ is None else environ
+    extra = [name.strip() for name in environ.get("KNXPLAIN_ALLOWED_HOSTS", "").split(",") if name.strip()]
+    own = f"[{host}]" if ":" in host and not host.startswith("[") else host
+    return list(dict.fromkeys([*LOOPBACK_HOSTS, own, *extra]))
+
+
 def ui_settings(path: Path | None = None, environ: Mapping[str, str] | None = None) -> dict:
     """{"language": "en" | "de"} from the table [ui] of the file, English without one. Read at the start only."""
     environ = os.environ if environ is None else environ

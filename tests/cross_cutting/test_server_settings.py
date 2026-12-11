@@ -1,7 +1,7 @@
 """Server address: environment variable before knxplain.toml before the default 127.0.0.1:5697."""
 import pytest
 
-from knxplain.settings import DEFAULT_HOST, DEFAULT_PORT, SettingsError, server_settings
+from knxplain.settings import DEFAULT_HOST, DEFAULT_PORT, SettingsError, allowed_hosts, server_settings
 
 
 def test_without_file_and_environment_the_default_is_5697(tmp_path):
@@ -46,3 +46,28 @@ def test_the_example_file_matches_the_defaults():
     from pathlib import Path
     example = Path(__file__).resolve().parents[2] / "knxplain.example.toml"
     assert server_settings(example, {}) == {"host": DEFAULT_HOST, "port": DEFAULT_PORT}
+
+
+def test_allowed_hosts_are_the_loopback_names_and_the_own_host():
+    assert allowed_hosts("127.0.0.1", {}) == ["127.0.0.1", "localhost", "[::1]"]
+    assert allowed_hosts("knx.local", {}) == ["127.0.0.1", "localhost", "[::1]", "knx.local"]
+    assert allowed_hosts("fe80::2", {})[-1] == "[fe80::2]"
+
+
+@pytest.mark.parametrize(("wildcard", "own"), [("0.0.0.0", "0.0.0.0"), ("::", "[::]")])
+def test_a_wildcard_host_adds_only_itself_and_the_names_from_the_environment(wildcard, own):
+    assert allowed_hosts(wildcard, {}) == ["127.0.0.1", "localhost", "[::1]", own]
+    environ = {"KNXPLAIN_ALLOWED_HOSTS": " knx.local, 192.168.1.20 ,"}
+    assert allowed_hosts(wildcard, environ) == ["127.0.0.1", "localhost", "[::1]", own, "knx.local", "192.168.1.20"]
+
+
+@pytest.mark.parametrize(("host", "status"), [("127.0.0.1:5697", 200), ("[::1]:5697", 200),
+                                              ("evil.example:5697", 400)])
+def test_the_server_app_refuses_a_foreign_host_name(tmp_path, host, status):
+    from fastapi.testclient import TestClient
+
+    from knxplain.__main__ import server_app
+    from knxplain.web.launcher import Launcher
+
+    client = TestClient(server_app(Launcher(tmp_path), "127.0.0.1", {}))
+    assert client.get("/api/projects", headers={"host": host}).status_code == status

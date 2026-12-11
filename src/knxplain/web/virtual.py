@@ -194,8 +194,8 @@ def create_virtual_app(workspace: Path):
             app.state.pending = None
             attempts = workspace / 'attempts'
             attempts.mkdir(exist_ok=True)
-            with (attempts / (body.candidate_id + '.json')).open('x') as stream:
-                json.dump({'simulation_only': True, 'candidate_id': body.candidate_id,
+            with (attempts / (pending['id'] + '.json')).open('x') as stream:  # server-made UUID, not request input
+                json.dump({'simulation_only': True, 'candidate_id': pending['id'],
                            'image_sha256': body.image_sha256, 'state': 'execution_attempted'}, stream)
             result = await execute_journey(path, pending['image'], pending['archive'], body.fingerprint,
                                             faults=app.state.faults, transport_faults=app.state.transport_faults,
