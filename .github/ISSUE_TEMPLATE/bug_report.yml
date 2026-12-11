@@ -1,0 +1,60 @@
+name: Bug report
+description: Report a problem in KNXplain.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not attach project files, `.knxproj` files, passwords, or KNX security keys.
+        For a vulnerability, use the security policy and not this form.
+  - type: input
+    id: version
+    attributes:
+      label: KNXplain version or commit
+      placeholder: 0.4.0
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Operating system and Python version
+      placeholder: macOS 26, Python 3.13
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the project.
+        2. Select the device.
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log output or error message
+      render: text
+  - type: dropdown
+    id: bus
+    attributes:
+      label: Was a real KNX bus connected?
+      options:
+        - "No, offline or simulation"
+        - "Yes, read access only"
+        - "Yes, during a programming job"
+    validations:
+      required: true
