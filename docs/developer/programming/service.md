@@ -172,12 +172,13 @@ The System B read bridge initializes the model peer from the captured raw bytes.
 Fresh readers then access its actual memory and tables.
 The desired parameters are written only through the shared load flow
 and are not adopted as a supposed read-back. The separate
-property LSM counterpart tests the narrow real adapter contract, including
+property LSM counterpart (`tests/programming/virtual_tunnel.py`, a test double)
+tests the narrow real adapter contract, including
 a wrong task ID and `Error03` on `LoadCompleted`.
 
-Start with `tests/programming/test_programming_offline.py` for the
-virtual job flow, `tests/programming/test_real_partial_job.py` for the
-mode-specific gates and `tests/projects/test_programming_batch.py` for
-batch ordering and failure behavior. Use
+Start with `tests/programming/test_offline.py` for the
+virtual job flow, `tests/programming/test_execution_policy.py` and
+`tests/programming/test_release_gate.py` for the mode-specific gates and
+`tests/programming/test_service.py` for batch ordering and failure behavior. Use
 [local verification](../development.md#verify-a-change) to choose further
 checks and [supported operations](../status.md) for active limits.

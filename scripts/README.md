@@ -12,42 +12,13 @@ Some tools with similar names cover different protocols or types of evidence.
 | `offline/` | Inspect saved captures, ETS references, and candidates | `analyze_download_reference`, `compare_ets_reference`, `compare_reference_applications`, `compile_partial_download`, `export_ets_recipe`, `inspect_activation_dependencies`, `inspect_release_evidence`, `prepare_project_policy_image`, `rehearse_archives`, `review_datapoint_pdf` |
 | `products/` | Compare external product collections against an ETS source and extract manufacturer data from an ETS project | `find_knxprod`, `extract_product_data` |
 | `simulation/` | Simulate device workflows locally | `simulate_download`, `simulate_connected_download`, `simulate_system7_download`, `simulate_partial_download`, `virtual_configuration_journey`, `serve_virtual_configuration` |
-| `verification/` | Check source mappings and pinned offline examples | `audit_download_specifications`, `verify_offline_programming`, `serve_demo`, `serve_showcase` |
+| `verification/` | Run mutation tests | `run_mutmut.sh`, `mutmut_nested` |
 
 Run the `.py` scripts from the repository root.
 
 ```sh
-.venv/bin/python scripts/verification/verify_offline_programming.py --output /tmp/knxplain-offline-check.json
 .venv/bin/python scripts/offline/compare_ets_reference.py ARCHIVE.zip REFERENCE_DIR --output /tmp/comparison.json
 ```
-
-`verification/serve_demo.py` opens the web interface with a synthetic project in
-a temporary directory (`--port 8471 --objects 40`). It has no gateway or bus
-access and uses no projects from `projects/`. It exits if the port is occupied.
-It provides the environment for browser-based UI checks.
-`--with-products` adds the device “MDT Bewegungsmelder (Produktdaten)” (1.1.10)
-using copies of the product file and saved reading from
-`tests/fixtures/evidence/archives/led-parameter-write/corrected-task-candidate.zip`.
-The output includes the link `#parameters/<device-id>`.
-`--telegrams` adds two switching functions and sends a synthetic group telegram
-to `/ws/bus` every second for the monitor view, with occasional unknown
-addresses and a burst of identical telegrams every ten seconds. All traffic stays local.
-
-`verification/serve_showcase.py` opens the showcase project (`--port 8472`).
-It copies the house from the tracked evidence fixtures into a temporary directory
-and presents it as “Demohaus” with a fictional address. The house has 26 real
-devices from MDT, Busch-Jaeger, Gira, Enertex, and Schneider, with their product
-files, saved readings, rooms, and 108 group addresses. The script adds an office,
-a terrace, the “Garten” trade (number 20), two saved and two drafted functions
-(the change bar and **Transmit → Diff**), the “Standardraum” room template, a
-configuration draft for motion detector 1.1.10, and two test cases (one passing
-and one with a deviation). It feeds synthetic telegrams into the bus monitor
-unless you pass `--no-telegrams`.
-
-The showcase uses the fixture readings as device readings, retaining their
-values and setting their timestamps to the current time. This lets **Transmit →
-Send → Review virtually** run against a virtual peer. The showcase has no gateway
-or bus access and exits if the port is occupied.
 
 The scripts in `diagnostics/` can access the real KNX network. Check the server
 process, connection, and specific target before running them.
@@ -55,14 +26,15 @@ process, connection, and specific target before running them.
 evidence for documented device cases. Offline and simulation tools run locally.
 Their results grant no permission to write to a real device.
 
-`verify_offline_programming` verifies nine historical cases (`cases`) and one
-synthetic case per mask family (`family_cases`). The family cases and their
-manifest live under `tests/fixtures/evidence/families/`. Each case takes an
-initial reading, executes locally, and compares a fresh reading with the image.
-Generate new family archives with `tests/family_evidence.py --output <new-directory>`
-and `PYTHONPATH=src:tests`. The verifier requires a new output file.
-Cases with a synthetic mask file (`mask_file` in the manifest, for example
-coupler `0910`) use a temporary master data store.
+`verification/run_mutmut.sh` starts mutmut with resource limits: 4 parallel
+mutants (`MUTMUT_WORKERS`), `nice -n 10`, and `caffeinate` until the run ends.
+`tests/conftest.py` ends a mutant above 1,536 MB (`KNXPLAIN_MUTANT_MEMORY_MB`).
+Give module names or full mutant names as arguments, for example
+`scripts/verification/run_mutmut.sh knxplain.downloads.plan`. The script refuses
+to start while another mutmut run is active. Do not call `mutmut run` directly.
+It starts mutmut through `verification/mutmut_nested.py`, which adds the mutants
+of the web routes.
+[Mutation testing](../tests/MUTATION.md)
 
 `dump_tables ADDRESS --ip GATEWAY` uses the shared mask-driven table readers.
 An unknown mask does not trigger a broad memory probe.
@@ -116,7 +88,7 @@ Manual addresses must be free. If an address falls inside an existing
 reservation, each warning requires explicit confirmation. A local exception
 keeps the minimum reservation size and affects no devices on the bus.
 
-Historical input data and sources are retained as test fixtures. Completed
+Completed
 migration tools and redirects from old command paths have been removed.
 
 ## Advanced offline images and download options
@@ -184,7 +156,6 @@ for the separate published reference catalog and generates no codecs, conversion
 rules, or write rules.
 
 Mask-specific device reading procedures live under `devices/masks/`.
-Run the independent offline vectors for discovery and parameter decoding with
-`.venv/bin/python -m pytest -q tests/devices/test_additional_mask_readers.py`.
+Run their offline tests with `.venv/bin/python -m pytest -q tests/devices`.
 IoT JSON requires an explicitly bound CoAP transport. The classic bus commands
 documented here do not establish that transport.

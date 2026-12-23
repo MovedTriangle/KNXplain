@@ -14,9 +14,6 @@
 KNXplain shows your KNX project as rooms, functions and devices instead of group-address tables and parameter trees.
 Every change is a plain "before → after". The bus is touched only when you say so.
 
-> [!TIP]
-> Try a virtual review without a gateway in the [offline tutorial](docs/user/tutorials/first-virtual-review.md).
-
 > [!WARNING]
 > Changing or restarting a real device always requires your explicit approval.
 
@@ -46,8 +43,6 @@ server on a taken port.
    [Organize a project](docs/user/projects/organize-project.md) · [Prepare links and functions](docs/user/configuration/link-functions.md)
 4. **Open Jobs** to check the selected devices and their before and after values. [Review jobs](docs/user/programming/review-and-run.md)
 5. **Program** the devices after checking the real review and explicitly approving the run. [Program the selected devices](docs/user/programming/review-and-run.md#program-the-selected-devices)
-
-For practice without a gateway, use the [offline tutorial](docs/user/tutorials/first-virtual-review.md).
 
 ## KNXplain at a glance
 

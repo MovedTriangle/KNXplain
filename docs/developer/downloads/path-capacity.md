@@ -155,7 +155,8 @@ lock stays held during cleanup.
 
 ## Tests and historical evidence
 
-`tests/downloads/test_download_path.py` adds independent cEMI and router
+The tests are in `tests/downloads/test_path.py`. The rest of this section describes
+an earlier test set, which is removed. It added independent cEMI and router
 responses. It checks these areas: roles, address derivation,
 normal/negative/malformed responses, value ranges, legacy masks, ambiguous
 routers, errors without fallback, session change, cancellation, cleanup and the

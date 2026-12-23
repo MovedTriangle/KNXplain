@@ -118,5 +118,5 @@ reads status addresses and switches no loads.
 
 Knowledge: The generic detection with explicit switching semantics and the
 restriction of confirmed states to unambiguous channel feedback are documented here
-and in `tests/cross_cutting/test_controls.py`. The workspace has no confirmed
+and in `tests/devices/test_controls.py`. The workspace has no confirmed
 KaGe project context. The work wrote to no foreign or global graph.

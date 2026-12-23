@@ -87,8 +87,7 @@ overwrite existing evidence.
 uv sync --extra dev --extra tools
 .venv/bin/python scripts/offline/review_datapoint_pdf.py --help
 .venv/bin/python scripts/offline/review_datapoint_pdf.py --source "/Pfad/03_07_02 Datapoint Types v02.02.01 AS.pdf" --output /tmp/knxplain-dpt-review-neu
-.venv/bin/python -m pytest -q tests/cross_cutting/test_datapoint_catalog.py tests/cross_cutting/test_datapoint_types.py
-.venv/bin/python -m pytest -q -m research tests/cross_cutting/test_datapoint_pdf_review.py
+.venv/bin/python -m pytest -q tests/devices/test_datapoint_catalog.py tests/devices/test_datapoint_types.py
 ```
 
 The optional PDF readers are needed only for the source check. The application

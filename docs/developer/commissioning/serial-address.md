@@ -58,7 +58,8 @@ current address and application are known. It is not a general flow for
 unaddressed devices without an application, couplers, line changes or Secure
 Commissioning. It writes neither programming mode nor application or parameters
 and triggers no additional restart. Couplers and IP routers have their
-own job (see [Couplers and IP routers](#couplers-and-ip-routers)).
+own job (see [Couplers and IP routers](#couplers-and-ip-routers)). Factory-new
+devices have their own plan (see [Factory-new devices](#factory-new-devices)).
 
 After sending starts, timeout, abort, contradictory readback or journal error
 lead to `delivery_unknown`. No automatic retry and no rollback. A started job object
@@ -190,3 +191,164 @@ PYTHONPATH=src .venv/bin/python -m knxplain.commissioning.cli \
 
 `--simulate --output <neuer-Ordner>` needs every required assumption as `--accept NAME`.
 `--rollback-of <Auftrag>` shows the rollback of a job from `address-jobs/`.
+
+## Factory-new devices
+
+A factory-new device has the individual address `15.15.255` and no application.
+`commissioning/new_devices.py` and `commissioning/new_device_button.py` give it an
+address in the line of the tunnel. Two paths exist side by side: by serial number
+(`new_by_serial`) and by programming button (`new_by_button`). The design is in
+[the spec](../../ai/specs/2026-12-11-neue-geraete-adressieren-design.md).
+
+Both paths use the plan `NewDevicePlan` with `plan_kind: "new_device"` and the
+review, journal and lock flow of the facade `AddressCommissioning`. They change no
+project data. After the address change, the user finds the device with the bus
+search and adopts it. For this reason a new-device job has no local basis, no
+`source.json` and no publication. A `verified` new-device job is closed and does
+not count as an open job.
+
+These rules apply to both paths:
+
+- The target address must be in the line of the tunnel address. A line coupler
+  filters unicast frames to `15.15.255`, so a new device is reachable only in the
+  line of the gateway.
+- The target must differ from the tunnel address and from the current address. No
+  project device can use it. On the bus, a refused connection counts as occupied.
+- `target_address` of `POST /api/new-devices/preview` is optional. Without it,
+  `prepare_new_device` takes the lowest device number (1 to 254) of the tunnel line
+  that no project device and not the tunnel uses. A simulation takes the line with
+  the most project devices, or `1.1`. The approval digest contains the chosen target.
+  An address that is used only on the bus is found by the occupancy check of the job.
+  Then the job writes nothing.
+- A project device is never the source of a new-device job. The preview refuses a
+  current address or a serial number of a project device. Such a device keeps its own
+  address job with mask and program check.
+- The serial path starts only at `15.15.255`.
+- After the send starts, a timeout, an abort, a contradictory readback or a journal
+  error gives `delivery_unknown`. There is no automatic retry and no rollback.
+- `recover` only reads. It never writes, never restarts and never publishes.
+- knxplain never switches programming mode on remotely.
+
+These limits are open:
+
+- Secure devices: before the write, no unicast read identifies a single new device
+  (corrections C1 and C2). knxplain therefore cannot refuse a KNX Data Secure device
+  before the write. The job does not check for Secure after the write either.
+- Line: both address writes are broadcasts, and couplers forward broadcasts. If the
+  serial number or the pressed button belongs to a device in another line, that device
+  gets an address in the tunnel line. The readback at the target then fails, and the
+  job ends `delivery_unknown`.
+
+### Query at 15.15.255
+
+`query_factory_address` sends only read requests. It reads the mask, the program
+(when the mask has a program identity) and the serial number twice. Then it collects
+every reply to `IndividualAddressSerialRead` for 3 seconds. The result has the state
+`none`, `single` or `ambiguous`:
+
+| State | Condition |
+| --- | --- |
+| `none` | No device answers at `15.15.255`. |
+| `single` | The serial number is stable, and only `15.15.255` answers the serial read with this serial number. Repeated identical replies count as one device. |
+| `ambiguous` | Two different serial numbers, a reply from another address, no reply to the serial read, or an invalid serial number. `reason` names the cause. |
+
+A unicast request to `15.15.255` reaches every factory-new device in the line. With
+several new devices, the replies of the unicast reads are not unique. For this reason
+the query is a suggestion only. The serial path checks the serial read again.
+
+### Serial path
+
+1. `IndividualAddressSerialRead` with the planned serial number: every reply must
+   come from the current address and carry this serial number. This is the only
+   identity check before the write.
+2. The target address is free.
+3. The journal saves `delivery_unknown` with fsync.
+4. `IndividualAddressSerialWrite` is sent once.
+5. At the target, `read_new_device_identity` reads the mask, the program and the
+   serial number twice, and runs the serial read. The same serial number must answer
+   only from the target. Then the status is `verified`.
+
+The serial path never sends a restart.
+
+### Button path
+
+The detection runs before the preview. `detect_programming_mode` sends
+`IndividualAddressRead` rounds of 3 seconds for at most `BUTTON_WINDOW_SECONDS` (60).
+It counts every reply, not every address, because two factory-new devices answer
+from the same address. The state is `single`, `multiple` or `none`. The preview binds
+the approval to the detected address.
+
+1. One read round: exactly one reply, from the detected address. Otherwise the job
+   writes nothing and ends `rejected`.
+2. The target address is free.
+3. The journal saves `delivery_unknown` with fsync.
+4. `IndividualAddressWrite` is sent once.
+5. At the target, the identity read gives the serial number and the mask. The report
+   stores both.
+6. One read round: exactly one reply, from the target address. Otherwise two devices
+   can have the target address, and the status is `delivery_unknown` without a restart.
+7. Basic restart (`dm_restart_r_co`) at the target.
+8. The device answers at the target, and one read round finds no device in programming
+   mode. Then the status is `verified`.
+
+If step 7 or 8 fails, the status is `verified_programming_mode_open` with
+`verified: true`. This also applies to a timeout after step 6. The address is correct.
+The user presses the button to end programming mode. This status is not an open job.
+
+`recover` of a button job reads at the target. If the identity is correct, the status
+is `verified`, or `verified_programming_mode_open` when a device is still in programming
+mode. If the target does not answer and exactly one device is in programming mode at
+the old address, the status is `confirmed_at_original_address`. Otherwise the job stays
+`delivery_unknown`.
+
+### Web API
+
+| Route | Effect |
+| --- | --- |
+| `POST /api/new-devices/factory-query` | Result of `query_factory_address`. Read-only. |
+| `POST /api/new-devices/programming-mode` | Result of `detect_programming_mode`. Read-only, up to 60 seconds. |
+| `POST /api/new-devices/preview` | Preview with `method` (`serial`, `button`), `target_address`, `mode`, `serial_number` or `detected_address`. |
+| `POST /api/new-devices/execute` | Runs the reviewed job. Same body and same 409 texts as the device route. |
+
+Recovery uses `POST /api/address-commissioning/{job_id}/recover`. All four routes refuse
+requests from another website with 403. If a device job is open, they answer 409. Without
+a bus connection, the two queries and a real preview answer 409. The two queries use the
+shared bus lock and the exclusive bus. If the bus is busy, they answer 409 before they
+send a telegram.
+
+### Browser interface
+
+The v2 interface has the card "Address a factory-new device" in step 1 of the bus scan
+screen (S9, route `#/scan`). The view is `frontend/screens/scan/new-device.js`. The pure
+logic is `frontend/screens/scan/new-device-logic.js`. The card has no Node test.
+
+- The screen builds the card once, outside the redrawn step content. Inputs, the
+  preview and a running job survive the polling of the scan.
+- Three ways: the query at `15.15.255` and the typed serial number both send
+  `method: "serial"`. The button detection sends `method: "button"` with
+  `detected_address`. The serial number goes out in the canonical form of
+  `serial_hex`: 12 lowercase hex characters. All zero and all `FF` are refused.
+- The run mode comes from `GET /api/address-commissioning` (`real_available`,
+  `simulation_available`). No mode is preselected. A mode that the server does not offer
+  is disabled with a visible reason.
+- The interface does not check the line or the tunnel address. The server checks them,
+  and its message is shown word for word in the card.
+- Execute sends `review_token`, `approval_digest`, `confirmed: true` and `accept: []`.
+  The approval checkbox must be ticked. The interface drops the preview before the call.
+  After every execute, success or failure, a new preview is needed. Any change of an
+  input also drops the preview.
+- A failed execute answers 409 with a text. The interface then reads the capabilities
+  once. If `pending_jobs` holds a `delivery_unknown` job with the same target, the card
+  shows the unknown state and the button "Clarify the state by reading". The button
+  calls the recovery route for this job. A report with `delivery_unknown` and a
+  `job_id` shows the same button. The v2 job list does not list address jobs.
+- After `verified` or `verified_programming_mode_open` of a real job, the button "Use
+  line … in the scan settings" writes the line of the target into the scan settings. It
+  does not start a search.
+- The leave guard of the screen asks while a preview is open or a job runs. The question
+  of the scan run comes first.
+- Progress goes to one live region (`aria-live="polite"`) that stays the same node.
+  Server errors also stay visible in the card.
+
+No hardware run exists yet. The open checks are in [Supported operations and
+limits](../status.md#address-assignment-for-factory-new-devices).

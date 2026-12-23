@@ -27,8 +27,8 @@ switch was removed.
 CLI, fully local:
 
 ```sh
-.venv/bin/python scripts/simulation/simulate_connected_download.py tests/fixtures/specification/1.1.7.zip
-.venv/bin/python scripts/simulation/simulate_connected_download.py tests/fixtures/specification/1.1.7.zip --memory-verify-mode --output /tmp/connected-rehearsal.json
+.venv/bin/python scripts/simulation/simulate_connected_download.py ARCHIVE.zip
+.venv/bin/python scripts/simulation/simulate_connected_download.py ARCHIVE.zip --memory-verify-mode --output /tmp/connected-rehearsal.json
 ```
 
 Both calls are local model runs only. The second also sets the model Verify
@@ -117,8 +117,9 @@ blockers are removed. Green offline tests produce no device release.
 
 ## Tests and historical evidence
 
-`tests/simulation/test_download_transport.py`: 52 collected independent cases.
-They cover fixed byte vectors and XKNX comparison, scripted response
+The tests are in `tests/simulation/test_transport.py`. The rest of this section describes
+an earlier test set, which is removed. It had 52 collected independent cases.
+They covered fixed byte vectors and XKNX comparison, scripted response
 phases/errors, duplicates/order and sequence wraparound. They also cover both
 Verify variants and budgets, runtime permutation and strict PID27 wire width.
 Further cases cover the real type boundaries of the offline adapter, timeout

@@ -156,8 +156,9 @@ mapping evidence for downloads.
 
 ## Tests and historical evidence
 
-Independent `tests/projects/test_download_preflight.py`: 55 collected cases with their
-own simulated XKNX responses. They include swapped object indexes, the PID27
+The tests are in `tests/downloads/test_preflight.py`. The rest of this section describes
+an earlier test set, which is removed. It had 55 collected cases with their
+own simulated XKNX responses. They included swapped object indexes, the PID27
 source contract, error classification, write lock, metadata drift, timeout,
 cancellation, cleanup, shared API lock and fingerprints.
 Full run **971 passed**, one known Starlette/httpx warning.
