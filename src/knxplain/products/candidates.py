@@ -52,7 +52,8 @@ def factory_candidates(files: list[Path], serial_number: str | None, mask: int |
     for path in files:
         for header in _applications(path, prefix, mask):
             found.extend(
-                Candidate(path.name, header["Id"], header["Name"] or "", p.product_text, p.hardware_name, p.order_number)
+                Candidate(path.name, header["Id"], header["Name"] or "", p.product_text, p.hardware_name,
+                          p.order_number)
                 for p in read_products(path, header["Id"])
             )
     return sorted(found, key=lambda c: (c.product_text.casefold(), c.order_number, c.application_id))

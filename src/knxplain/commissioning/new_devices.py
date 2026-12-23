@@ -237,7 +237,8 @@ SIMULATED_TUNNEL = 240
 
 
 def _busiest_line(devices):
-    lines = Counter(_line(a) for d in devices if isinstance(a := d.get('individual_address'), str) and a.count('.') == 2)
+    lines = Counter(_line(a) for d in devices
+                    if isinstance(a := d.get('individual_address'), str) and a.count('.') == 2)
     return lines.most_common(1)[0][0] if lines else DEFAULT_LINE
 
 

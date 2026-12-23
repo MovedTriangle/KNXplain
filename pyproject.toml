@@ -48,6 +48,7 @@ markers = ["e2e: slow end-to-end flows, run with -m e2e"]
 [tool.mutmut]
 source_paths = ["src/knxplain/configuration/", "src/knxplain/products/", "src/knxplain/commissioning/",
                 "src/knxplain/transport/", "src/knxplain/storage/", "src/knxplain/i18n/", "src/knxplain/settings.py",
+                "src/knxplain/__main__.py",
                 "src/knxplain/downloads/", "src/knxplain/devices/", "src/knxplain/projects/",
                 "src/knxplain/simulation/", "src/knxplain/diagnostics/", "src/knxplain/programming/",
                 "src/knxplain/web/"]

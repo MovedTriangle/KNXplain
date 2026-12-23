@@ -9,6 +9,7 @@ import pytest
 
 from commissioning.conftest import COUPLER, COUPLER_SERIAL, DEVICE, NEIGHBOUR, SERIAL, make_project, refused
 from commissioning.test_coupler import plan_for
+from configuration.conftest import translated
 from knxplain.commissioning.recovery import _bus_adapter
 from knxplain.commissioning.adapter.virtual import (SIMULATED_SERIAL, VirtualAddressAdapter, VirtualGatewayAdapter,
                                                     VirtualNewDeviceAdapter)
@@ -834,6 +835,18 @@ class TestBusyAndPreviewDetails:
         world.edit(lambda data: data['devices'][NEIGHBOUR].update(individual_address='1.1.1'))
         preview = world.service.prepare_new_device('serial', None, mode, serial_number='00c5f0e1d2c3')
         assert preview['plan']['target_address'] == '1.1.2'
+
+    def test_a_new_device_never_gets_the_address_of_the_tunnel(self, world):
+        world.bus.individual_address = '1.1.1'
+        preview = world.service.prepare_new_device('serial', None, 'real', serial_number='00c5f0e1d2c3')
+        assert preview['plan']['target_address'] == '1.1.2' and preview['plan']['local_address'] == '1.1.1'
+
+    @pytest.mark.parametrize('prepare', [
+        lambda service: service.prepare(DEVICE, '1.1.9', 'simulation'),
+        lambda service: service.prepare_new_device('serial', None, 'simulation', serial_number='00c5f0e1d2c3'),
+    ], ids=['project device', 'new device'])
+    def test_the_effects_on_the_project_are_translated(self, world, prepare):
+        assert all(translated(text) for text in prepare(world.service)['project_effects'])
 
     def test_recovery_of_a_new_device_job_needs_the_bus(self, world):
         folder = world.root / 'address-jobs' / ('9' * 32)

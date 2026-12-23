@@ -74,7 +74,7 @@ The tests check every refusal through `refused()` in `tests/commissioning/confte
 | Simulation models | Fields of `adapter/virtual.py` that no check reads (for example `programming_mode`, `transport`, `sources_on_line`). |
 | Digest details | `sort_keys` in `reviews.digest` and `_state_digest`: each digest is built from dictionaries with a fixed key order. |
 
-The 938 mutants without tests are in code that needs a real bus: `cli.py`, `adapter/xknx.py`, and the reading functions `query_factory_address`, `_read_unicast` and `read_new_device_identity` of `new_devices.py`. They use the device reader of `devices/` and get their tests in that round.
+After round 11, tests with a fake bus cover this code, except `cli.py` (see "Start of the application and real bus adapter"). In round 3, the 938 mutants without tests were in code that needs a real bus: `cli.py`, `adapter/xknx.py`, and the reading functions `query_factory_address`, `_read_unicast` and `read_new_device_identity` of `new_devices.py`. They use the device reader of `devices/` and get their tests in that round.
 
 ### Fixed findings
 
@@ -727,6 +727,40 @@ The helpers first wrote the bugs as `xfail(strict=True)` tests.
 | Language of the process | Some tests set the language and did not reset it. Only the second run in one process failed, as in mutmut. `tests/web/conftest.py` now resets it for each test. |
 | `app.state.publish_bus_event`, `create_app(bus=False)` | Only tests use them, since the demo servers are removed. |
 | `POST /api/draft/links` | It checks the origin only with an own address. A test pins this. |
+
+## Start of the application and real bus adapter
+
+A check after round 11 showed code without any test. The tests for the code that writes to real devices, and for the start of the server, were added on 23 December 2026. No test opens a socket.
+
+| Module | Killed | Survived | Timeouts | Tests |
+|---|---|---|---|---|
+| `__main__` | 57 | 0 | 0 | `tests/test_main.py` |
+| `commissioning/adapter/xknx` | 255 | 3 | 4 | `test_adapter_xknx.py` |
+| `commissioning/new_devices` | 697 | 17 | 2 | `test_new_device_queries.py`, `test_new_device_reports.py`, `test_service.py` |
+| `commissioning/new_device_button` | 179 | 2 | 0 | `test_new_device_reports.py` |
+| `commissioning/device_jobs` | 112 | 12 | 0 | `test_service.py`, `test_new_device_queries.py` |
+
+mutmut measured all five modules. 22 of the killed mutants were killed in a second run on their own, after the last tests. The 6 timeouts remove a time limit, and the test then waits for an answer that never comes.
+
+| Category | Count | Reason |
+|---|---|---|
+| Internal keys | 10 | `basis` compares only keys that the same code built. |
+| Defaults for fields that are always there | 6 | Each reading holds `serial_address_read` and `responses`. No serial number is `XXXX`. |
+| Defaults of xknx | 4 | `start_index=1` and `count=1`. |
+| Same result on another path | 11 | `verified` is already false. `most_common(1)` and `most_common(2)` have the same first entry. With a given serial number, `check_new_identity` does not read the plan. A simulated review does not need the bus. |
+| Constants | 3 | Two default timeouts of 5 seconds, and the factor 10 for the router. |
+
+The tests also closed gaps that round 3 did not name. The report says `delivery_unknown` before the write of the button path goes out. `verified` and the identity are in the report of each finished job and recovery. The search for the programming button sends only a read request. No bug was found.
+
+### Code that still has no tests
+
+| Place | Mutants | Reason |
+|---|---|---|
+| `commissioning/cli`, `configuration/cli/build_image`, `configuration/cli/decode`, `products/cli/collect`, `products/cli/register_conversion`, `projects/cli/settings` | 1,316 | Command line: arguments and output. The logic behind it has tests. |
+| `transport`: `request_description`, `enable_frame_log`, the adapter factories, `wait_for_new_epoch`, `_tcp_opens` | 123 | Needs a real gateway, or only passes a call on. |
+| `products/collection.sha256` | 1 | Only the command line calls it. |
+
+The results of the rounds were measured at different times. No single run over all packages exists for the current state.
 
 ## Fixed bugs
 
