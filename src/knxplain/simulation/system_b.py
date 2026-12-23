@@ -162,7 +162,7 @@ class SystemBDevice(SimulatedSystemBDevice):
         for op in plan['operations']:
             if op['operation']=='LdCtrlWriteProp' and op['attributes'].get('PropId')=='27':
                 obj=self.runtime(int(op['attributes']['ObjIdx']))
-                current=self.descriptions[obj,27]
+                current=self.descriptions.get((obj,27),(24,True,1,255))  # AP2 has no PID 27 before its recipe
                 self.descriptions[obj, 27] = (
                     current[0],
                     current[1],

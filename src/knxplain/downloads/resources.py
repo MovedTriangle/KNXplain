@@ -161,7 +161,7 @@ def build_resources(app: Application, image: dict, *, captured_identities: bool 
     blockers, table_records = [], []
     if captured_identities:
         from knxplain.downloads.evidence import validated_identity_properties
-        for record in validated_identity_properties(app,image.get('source_snapshot',{})):
+        for record in validated_identity_properties(app,image.get('source_snapshot') or {}):
             key = (record['object_index'],record['property_id'])
             matches = [p for p in properties if (p['object_index'],p['property_id']) == key]
             if matches and (len(matches) != 1 or matches[0]['data_hex'] != record['data_hex']):
@@ -219,7 +219,7 @@ def build_resources(app: Application, image: dict, *, captured_identities: bool 
     if table_storage(app) == 'property':
         property_tables, missing = _property_tables(app, image)
         blockers.extend(missing)
-    snapshot = image.get('source_snapshot', {})
+    snapshot = image.get('source_snapshot') or {}
     identity, index = snapshot.get('program'), snapshot.get('application_object')
     if identity and type(index) is int:
         _require(all(type(identity.get(k)) is int and 0 <= identity[k] <= limit

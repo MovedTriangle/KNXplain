@@ -12,12 +12,13 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from knxplain.devices.facts import links_of, merge_device_state, strip_facts
 from knxplain.devices.keys import ID, NAME
-from knxplain.i18n import t
+from knxplain.i18n import message, t
 from knxplain.i18n.validation import error_text
 from knxplain.projects.addressing import AddressingConfig, FunctionUnit, validate_addressing
 from knxplain.projects.function_groups import FunctionGroup, validate_function_groups
 from knxplain.projects.room_templates import RoomTemplate, validate_room_templates
 from knxplain.projects.logic_cases import LogicCase, validate_test_cases
+from xknx.exceptions import CouldNotParseAddress
 from xknx.telegram import IndividualAddress
 
 FORMAT = "knxplain-project"
@@ -189,7 +190,7 @@ def validate_device_identities(devices: Raw) -> None:
         address = device.get('individual_address')
         try:
             valid_address = isinstance(address, str) and str(IndividualAddress(address)) == address
-        except (ValueError, TypeError):
+        except (ValueError, TypeError, CouldNotParseAddress):
             valid_address = False
         if not valid_address or address in addresses:
             raise ProjectFormatError(t("Individual addresses must be valid and unique in the project."))
@@ -251,8 +252,10 @@ def validate_references(raw: Raw) -> None:
         validate_function_groups(raw)
         validate_room_templates(raw)
         validate_test_cases(raw)
+    except ValidationError as invalid:
+        raise ProjectFormatError(t("Invalid project structure: {details}", details=error_text(invalid))) from invalid
     except ValueError as invalid:
-        raise ProjectFormatError(str(invalid)) from invalid
+        raise ProjectFormatError(message(invalid)) from invalid
 
 
 def encode_project(raw: Raw) -> Raw:

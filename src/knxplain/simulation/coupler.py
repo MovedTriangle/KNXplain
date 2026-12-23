@@ -19,7 +19,10 @@ from knxplain.i18n import t
 _STEPS = frozenset({'LdCtrlConnect', 'LdCtrlDisconnect', 'LdCtrlDelay', 'LdCtrlClearLCFilterTable', 'LdCtrlWriteMem'})
 ASSUMPTIONS = ['ClearLCFilterTable sets the whole group filter table to zero',
                'The filter table initializes from the verified coupler reading',
+               'The router object always reports Loaded, the state a coupler reading requires',
                'Only the filter table steps of the mask Load procedure are modelled; no hardware timing verified']
+ROUTER_OBJECT = 6  # interface object type of the group filter table
+OBJECT_TYPES = (0, ROUTER_OBJECT)  # device object and router object, in index order
 
 
 def outside() -> str:
@@ -86,6 +89,16 @@ class CouplerDevice:
         require(0 <= offset and offset + count <= len(self.filter),
                 t("Coupler model: read access outside the filter table"))
         return bytes(self.filter[offset:offset + count])
+
+    async def property(self, index, pid, count=1, start=1):
+        """The object list and the load state of the router object, which masks 0912 and 091A require to be Loaded."""
+        if (index, pid, start) == (0, 71, 0):
+            return len(OBJECT_TYPES).to_bytes(2, 'big')
+        if (index, pid, start, count) == (0, 71, 1, len(OBJECT_TYPES)):
+            return b''.join(kind.to_bytes(2, 'big') for kind in OBJECT_TYPES)
+        require((index, pid, start, count) == (OBJECT_TYPES.index(ROUTER_OBJECT), 5, 1, 1),
+                t("Coupler model: read access outside the filter table"))
+        return b'\x01'
 
     async def reading(self):
         record = await read_filter(self, profile_for_application(self.app))

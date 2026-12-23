@@ -15,7 +15,7 @@ def plan_connections(model: ProjectModel, entries: list[dict]) -> tuple[list, di
         else:
             request = entry["request"]
             plan = plan_link(model, request["sender"], request["receiver"], request.get("name"),
-                             request.get("group"), custom_address=request.get("custom_address"), dpt=request.get("dpt"))
+                             custom_address=request.get("custom_address"), dpt=request.get("dpt"))
             preview = plan_to_dict(plan)
         previews.append({"kind": entry["kind"], **preview})
         plans.append(plan)

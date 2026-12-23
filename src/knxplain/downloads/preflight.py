@@ -129,7 +129,7 @@ class DownloadPreflight(DownloadWorkflow):
                           authorization='free_key_level_from_a_authorize' if known else 'assumed_worst_case_level_15',
                           status='permitted')
             if op['operation'] == 'LdCtrlWriteProp':
-                size = len(bytes.fromhex(op.get('prepared_data_hex', op['inline_data_hex'])))
+                size = len(bytes.fromhex(op.get('prepared_data_hex', op.get('inline_data_hex'))))
                 record.update(candidate_bytes=size, described_bytes=desc.width * count,
                               format_matches=size == desc.width * count)
             try:

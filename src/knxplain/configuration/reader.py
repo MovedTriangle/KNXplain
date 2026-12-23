@@ -44,7 +44,7 @@ from knxplain.devices.masks.system7.layout import (
 )
 
 from knxplain.configuration.errors import ConfigurationReadError
-from knxplain.i18n import t
+from knxplain.i18n import Translated, message, t
 from knxplain.configuration.object_resolution import ObjectResolver, ObjectTarget
 
 FAMILY_RULES = {'system7': system7_rules, 'system_b': system_b_rules}
@@ -68,7 +68,7 @@ def compile_read_plan(app: Application) -> dict:
     try:
         profile_for_application(app).require('configuration')
     except UnsupportedMask as error:
-        raise ConfigurationReadError(str(error)) from error
+        raise ConfigurationReadError(*error.args) from error
     segments = _plan_segments(app, _child(app.program, "Static"))
     properties = _parameter_properties(app)
     if not segments and not properties:
@@ -250,9 +250,9 @@ async def _element_one_record(conn, index, pid, description, refusal):
     except ManagementConnectionError as error:
         if _is_negative_answer(error):
             raise refusal from error
-        raise ConfigurationReadError(str(refusal)) from error
+        raise ConfigurationReadError(message(refusal)) from error
     if len(raw) != size:
-        raise ConfigurationReadError(str(refusal))
+        raise ConfigurationReadError(message(refusal))
     return {"object_index": index, "property_id": pid, "count": 1, "data_hex": raw.hex(),
             "data_type": description.type_ & 0x3F, "sha256": hashlib.sha256(raw).hexdigest(),
             "count_source": COUNT_FROM_ELEMENT_ONE}
@@ -375,6 +375,7 @@ async def read_configuration(management, address: str, app: Application, product
     record = {"address": address, "application": app.id, "source_sha256": product_sha256,
               "started": datetime.now(timezone.utc).isoformat(), "complete": False, "written": False,
               "segments": [], "properties": [], "audit": [], "read_plan": plan}
+    failure = t("Reading aborted.")
     try:
         async with asyncio.timeout(READ_TIMEOUT):
             async with management.connection(IndividualAddress(address)) as connection:
@@ -383,15 +384,28 @@ async def read_configuration(management, address: str, app: Application, product
                 resolver = ObjectResolver.for_capture(access_for(conn), app, profile)
                 await _capture(_Capture(conn, app, profile, record, resolver), plan)
     except Exception as error:
-        record["error"] = f"{type(error).__name__}: {error}"
-        if isinstance(error, ConfigurationReadError) and error.details is not None:
-            record["error_details"] = error.details
+        failure, technical = _problem(error)
+        record["error"] = str(failure)
+        details = dict(error.details or {}) if isinstance(error, ConfigurationReadError) else {}
+        if technical is not None:
+            details["technical"] = technical
+        if details:
+            record["error_details"] = details
     finally:
         record["finished"] = datetime.now(timezone.utc).isoformat()
         record["request_counts"] = dict(Counter(row["type"] for row in record["audit"]))
     if not record["complete"]:
-        raise ConfigurationReadError(record.get("error", t("Reading aborted.")), record)
+        raise ConfigurationReadError(failure, record)
     return record
+
+
+def _problem(error):
+    """The text for the user and the technical text. A translated text stands alone. Any other error gets the general
+    text, and its class and message become the technical text."""
+    text = message(error)
+    if isinstance(text, Translated):
+        return text, None
+    return t("The device could not be read."), f"{type(error).__name__}: {error}"
 
 
 async def _capture(c, plan):
@@ -468,7 +482,10 @@ async def _capture_security_mode(c):
             getattr(answer.return_code, 'value', answer.return_code), answer.data
         )
     except Exception as error:
-        c.record["security_mode"] = security_record(None, None, reason=f"{type(error).__name__}: {error}")
+        reason, technical = _problem(error)
+        c.record["security_mode"] = security_record(None, None, reason=str(reason))
+        if technical is not None:
+            c.record["security_mode"]["technical"] = technical
 
 
 async def _verify_live(c):
@@ -507,7 +524,7 @@ async def _capture_metadata(c, plan):
 
 def _read_error(reference, pid, error):
     """A metadata property that could not be read or resolved, under its reference (no runtime index is proven)."""
-    return {"object_index": reference, "object_reference": reference, "property_id": pid, "error": str(error)}
+    return {"object_index": reference, "object_reference": reference, "property_id": pid, "error": message(error)}
 
 
 async def _capture_write_properties(c, plan):
@@ -550,7 +567,7 @@ def _description_fields(description):
 
 def _unreadable(reference, pid, error, reason, fields):
     """Keyed by the reference: an unreadable target has no proven runtime index."""
-    row = {"object_index": reference, "object_reference": reference, "property_id": pid, "error": str(error),
+    row = {"object_index": reference, "object_reference": reference, "property_id": pid, "error": message(error),
            "state": "unreadable", "reason": reason}
     return {**row, "description": fields} if fields is not None else row
 
@@ -741,8 +758,13 @@ def save_reading(
     address = snapshot["address"]
     if device["individual_address"] != address:
         raise ConfigurationReadError(t("The address of the reading does not match the chosen device."))
+    from xknx.exceptions import CouldNotParseAddress
     from xknx.telegram import IndividualAddress
-    if str(IndividualAddress(address)) != address:
+    try:
+        canonical = str(IndividualAddress(address)) == address
+    except CouldNotParseAddress as error:
+        raise ConfigurationReadError(t("Invalid device address.")) from error
+    if not canonical:
         raise ConfigurationReadError(t("Invalid device address."))
     decoded = (
         decode_snapshot(app, snapshot, address=address, product_sha256=snapshot["source_sha256"]) if activate else None

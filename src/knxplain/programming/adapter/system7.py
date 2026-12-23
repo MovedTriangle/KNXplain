@@ -28,7 +28,7 @@ from knxplain.programming.adapter.system_b import (
 from knxplain.programming.scope import validate_job_scope
 from knxplain.transport.apdu import PropertyDescriptionProblem
 
-STANDARD_FRAME_APDU = 16
+STANDARD_FRAME_LENGTH = 15  # length field of PID 56: one octet less than the APDU with its first APCI octet
 
 
 @dataclass(frozen=True)
@@ -115,19 +115,20 @@ class RealSystem7Execution(System7Execution):
 
     async def target_capacity(self, engine):
         """PID_MAX_APDU_LENGTH of object 0. A device that describes it as absent (Gira 2160 00, 1.1.4) gets the
-        standard frame, as ETS does: 16 octets with APCI (length field 15) carry the ten-byte load control."""
+        standard frame, as ETS does: length field 15 (16 octets with APCI) carries the ten-byte load control."""
         try:
             desc = await engine.describe(0, 56)
         except PropertyDescriptionProblem:
             engine.report['target_max_apdu_source'] = 'standard_frame_without_pid56'
-            return STANDARD_FRAME_APDU
+            return STANDARD_FRAME_LENGTH
         require(desc.pdt == 4 and desc.width == 2, 'Unsupported PID_MAX_APDU_LENGTH description')
         engine.report['target_max_apdu_source'] = 'pid56'
         return int.from_bytes(await engine.prop(0, 56), 'big')
 
     async def prepare_online(self, engine):
         capacity = await self.target_capacity(engine)
-        require(16 <= capacity <= 254, 'Positive target capacity for the sixteen-byte control request required')
+        require(STANDARD_FRAME_LENGTH <= capacity <= 254,
+                'Positive target capacity for the sixteen-byte control request required')
         engine.report['target_max_apdu_length'] = capacity
         await super().prepare_online(engine)
         _, image = self.source()

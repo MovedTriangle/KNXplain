@@ -218,6 +218,8 @@ def _program(text, names, base, changes, outputs):
     encoded, index = {}, {name: position for position, name in enumerate(names)}
 
     def literal(value):
+        if not isinstance(value, (int, float)):
+            return _number(value)
         key = (type(value), value)
         if key not in encoded:
             encoded[key] = _number(value)

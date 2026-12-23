@@ -23,9 +23,7 @@ Raw = dict[str, Any]
 
 def _remove_device_objects(raw: Raw, address: str) -> bool:
     """Remove the objects of a device. True if flag changes pending for them had to go with them."""
-    old = raw["devices"].get(address)
-    if old is None:
-        return False
+    old = raw["devices"][address]
     settings = raw.get(META_KEY, {}).get("settings", {})
     bases = settings.get("communication_flag_changes", {})
     dropped = bool(set(bases) & set(old["communication_object_ids"]))
@@ -40,10 +38,10 @@ def _remove_device_objects(raw: Raw, address: str) -> bool:
     return dropped
 
 
-def _new_group_address(raw: Raw, address: str, ref: ObjectRef) -> None:
+def _new_group_address(raw: Raw, address: str, ref: ObjectRef | None) -> None:
     raw["group_addresses"][address] = {
         "name": placeholder_group_name(address),
-        "dpt": dpt_dict(ref.datapoint_types[0]) if ref.datapoint_types else None,
+        "dpt": dpt_dict(ref.datapoint_types[0]) if ref is not None and ref.datapoint_types else None,
         "data_secure": False,
         "communication_object_ids": [],
     }
@@ -115,7 +113,7 @@ def sync_links_from_device(raw: Raw, identifier: str, app: Application, values: 
             new["communication_objects"][object_id] = object_entry(identifier, ref)
             device["communication_object_ids"].append(object_id)
         if group not in new["group_addresses"]:
-            _new_group_address(new, group, fallback.get(number) or wanted[number])
+            _new_group_address(new, group, fallback.get(number) or wanted.get(number))
             messages.append(_new_group_note(group))
         new["communication_objects"][object_id]["group_address_links"].append(group)
         new["group_addresses"][group]["communication_object_ids"].append(object_id)

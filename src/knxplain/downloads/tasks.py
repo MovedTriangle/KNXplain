@@ -90,7 +90,7 @@ def bind_task_events(app,image,bound_plan):
         identity=None;source='explicit_control_fields'
         if name=='LdCtrlTaskSegment':
             index=int(attrs['LsmIdx']) if 'LsmIdx' in attrs else None
-            app_lsm=application_lsm(declared) or image.get('source_snapshot',{}).get('application_object')
+            app_lsm=application_lsm(declared) or (image.get('source_snapshot') or {}).get('application_object')
             if index in {1,2} or attrs.get('ObjType') in {'1','2'}:
                 identity = {'manufacturer': 0, 'number': 0, 'version': 0, 'pei_type': 0}
                 source = 'table_task_identity_not_applicable'

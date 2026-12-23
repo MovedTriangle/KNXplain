@@ -28,7 +28,10 @@ class TableError(ValueError):
 
 
 def parse_group_address(text: str) -> int:
-    main, middle, sub = (int(part) for part in text.split("/"))
+    try:
+        main, middle, sub = (int(part) for part in text.split("/"))
+    except ValueError as error:
+        raise TableError(t("Invalid group address {address}.", address=text)) from error
     if not (0 <= main <= 31 and 0 <= middle <= 7 and 0 <= sub <= 255):
         raise TableError(t("Invalid group address {address}.", address=text))
     return (main << 11) | (middle << 8) | sub
@@ -60,10 +63,6 @@ class TableImage:
                 )
             )
         return self.addresses[tsap - 1]
-
-
-def _words(data: bytes) -> list[int]:
-    return [int.from_bytes(data[i : i + 2], "big") for i in range(0, len(data) - 1, 2)]
 
 
 def serialize(image: TableImage) -> tuple[bytes, bytes]:

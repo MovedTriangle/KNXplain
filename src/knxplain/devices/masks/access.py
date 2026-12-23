@@ -60,7 +60,6 @@ class DeviceAccess:
         if state != 1:
             names = {
                 0: t('unloaded'),
-                1: t('loaded'),
                 2: t('loading'),
                 3: t('load error'),
                 4: t('unloading'),

@@ -389,7 +389,8 @@ class System7Device:
         if service=='MemoryRead' and r['address'] in range(M112_STATUS_BASE+1,M112_STATUS_BASE+4):
             require(r['count']==1,'Invalid state read')
             return bytes([self.states[r['address']-M112_STATUS_BASE]])
-        if service=='MemoryWrite' and r['address']==M112_CONTROL:
+        # Only memory-mapped load controls own 0104h; for PID 5 controls or no state machines it is plain memory
+        if service=='MemoryWrite' and r['address']==M112_CONTROL and self.states and not self.property_controls:
             event=r['data'];require(len(event)==11 and event[2:3]==b'\0','Invalid System7 control size/segment ID')
             self._control(event[0]>>4,event[0]&15,event[1])
             return b''

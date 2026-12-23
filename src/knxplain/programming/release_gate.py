@@ -96,8 +96,13 @@ def last_write(trials):
 def assess_baseline(snapshot, readings=(), now=None, *, since=None):
     """Judge from data whether the archive source is a fresh, repeatable capture. Reads no device."""
     now = now or datetime.now(timezone.utc)
-    recent = _recent_captures(snapshot, readings, now, since)
-    if snapshot['started'] not in recent:
+    try:
+        recent = _recent_captures(snapshot, readings, now, since)
+    except (KeyError, TypeError, ValueError):  # a capture without a usable start or end time proves nothing
+        recent = None
+    if recent is None:
+        recent, reason = {}, 'unreadable_capture'
+    elif snapshot['started'] not in recent:
         reason = 'archive_capture_too_old'
     elif not all(_usable_capture(item) for item in recent.values()):
         reason = 'incomplete_capture'

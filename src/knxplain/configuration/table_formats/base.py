@@ -5,6 +5,7 @@ Rules per formatter: docs/developer/configuration/communication-tables.md, secti
 from __future__ import annotations
 
 import base64
+import binascii
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Protocol
@@ -169,7 +170,7 @@ def serialize_memory_tables(old_address: bytes, addresses: tuple[int, ...],
     try:
         return serialize_tables(TableImage('memory', own, addresses, tuple(pairs)))
     except TableError as error:
-        raise TableCapacityError(str(error)) from error
+        raise TableCapacityError(error.args[0]) from error
 
 
 def relocate_association_table(app, base: TableBytes, address: bytes, association: bytes,
@@ -304,15 +305,22 @@ def _count_byte(count: int, preset: int | None) -> tuple[int, tuple[str, ...]]:
 def preset_byte(app, address: int) -> int | None:
     """Byte at `address` of the product's absolute code segment data, None without `Data` or with a zero mask."""
     for segment in _children(_child(_child(app.program, 'Static'), 'Code'), 'AbsoluteSegment'):
-        offset = address - int(segment.get('Address', '-1'))
+        offset, size = address - int(segment.get('Address', '-1')), int(segment.get('Size', '0'))
         data, mask = _child(segment, 'Data'), _child(segment, 'Mask')
-        if data is None or not 0 <= offset < int(segment.get('Size', '0')):
+        if data is None or not 0 <= offset < size:
             continue
-        if mask is not None and not _base64(mask)[offset]:
+        if mask is not None and not _segment_bytes(mask, size)[offset]:
             return None
-        return _base64(data)[offset]
+        return _segment_bytes(data, size)[offset]
     return None
 
 
-def _base64(element) -> bytes:
-    return base64.b64decode(''.join((element.text or '').split()), validate=True)
+def _segment_bytes(element, size: int) -> bytes:
+    """Base64 content of a segment's `Data` or `Mask`; invalid or shorter content is refused, not guessed."""
+    try:
+        raw = base64.b64decode(''.join((element.text or '').split()), validate=True)
+    except binascii.Error:
+        raw = b''
+    if len(raw) < size:
+        raise ValueError(t('The data of a product segment are invalid or shorter than its size.'))
+    return raw

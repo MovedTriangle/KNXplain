@@ -23,6 +23,16 @@ from knxplain.configuration.image import IMAGE_VERSION
 
 PROFILE_VERSION = 3
 _KEEP = object()
+
+
+def _own_reading(device, record):
+    """The checked reading. A reading of another device would make the profile file unreadable."""
+    reading = minimal_reading(record)
+    if reading['device_id'] != device['device_id'] or reading['profile_name'] != device['profile_name']:
+        raise ValueError(t("The reading belongs to another device."))
+    return reading
+
+
 # One lock for every store object: readers, publication and tests open several stores on one folder.
 FILE_LOCK = threading.RLock()
 
@@ -111,7 +121,7 @@ class DeviceProfileStore:
                     'derived': stored.get('derived') if derived is _KEEP else derived}
         for name, section in sections.items():
             if section is not None and section != {}:
-                body[name] = minimal_reading(section) if name == 'reading' else section
+                body[name] = _own_reading(device, section) if name == 'reading' else section
         body['checksum'] = digest(body)
         return (json.dumps(body, ensure_ascii=False, indent=2) + '\n').encode()
 

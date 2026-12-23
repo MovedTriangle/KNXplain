@@ -6,6 +6,7 @@ landing page go to the open project.
 """
 from __future__ import annotations
 
+import asyncio
 import logging
 import os
 from contextlib import AsyncExitStack
@@ -105,7 +106,7 @@ class Launcher:
         self.open_at_start = open_at_start
         self._build = build
         self.active: OpenProject | None = None
-        self._switching = False
+        self._switching = asyncio.Lock()  # one change of the open project at a time
         self.api = self._routes()
 
     async def __call__(self, scope: Raw, receive, send) -> None:
@@ -115,7 +116,7 @@ class Launcher:
         launcher_path = (
             path in LANDING_FILES or path == I18N_PATH or path == "/api/projects" or path.startswith("/api/projects/")
         )
-        if self.active is None and path in ("/", "/index.html"):
+        if self.active is None and path in ("/", "/index.html", "/v2", "/v2/", "/v2/index.html"):
             scope = {**scope, "path": "/projects", "raw_path": b"/projects"}
             launcher_path = True
         target = self.api if launcher_path or self.active is None else self.active.app
@@ -133,27 +134,34 @@ class Launcher:
                     return await send({"type": "lifespan.startup.failed", "message": str(failure)})
                 await send({"type": "lifespan.startup.complete"})
             elif message["type"] == "lifespan.shutdown":
-                await self._close()
+                async with self._switching:
+                    await self._close()
                 return await send({"type": "lifespan.shutdown.complete"})
 
     async def _close(self) -> None:
+        """Close the open project. The caller holds `_switching`."""
         active, self.active = self.active, None
         if active is not None:
             await active.stack.aclose()
 
-    async def _open(self, path: Path) -> str:
-        slug = path.parent.name
-        if self.active is not None and self.active.slug == slug:
-            return slug
-        ProjectStore.open(path)  # a project that cannot be read must not close the open one
+    async def _close_idle(self) -> None:
+        """Close the open project, but never one with a running job. The caller holds `_switching`."""
         if self.active is not None and self.active.app.state.busy():
             raise EditError(busy_text())
         await self._close()
-        app = self._build(path)
-        stack = AsyncExitStack()
-        await stack.enter_async_context(app.router.lifespan_context(app))
-        self.active = OpenProject(slug, app, stack)
-        return slug
+
+    async def _open(self, path: Path) -> str:
+        slug = path.parent.name
+        async with self._switching:
+            if self.active is not None and self.active.slug == slug:
+                return slug
+            ProjectStore.open(path)  # a project that cannot be read must not close the open one
+            await self._close_idle()
+            app = self._build(path)
+            stack = AsyncExitStack()
+            await stack.enter_async_context(app.router.lifespan_context(app))
+            self.active = OpenProject(slug, app, stack)
+            return slug
 
     def _routes(self) -> FastAPI:
         api = FastAPI(title="knxplain projects")
@@ -202,9 +210,8 @@ class Launcher:
         @api.post("/api/projects/close")
         async def close(request: Request) -> Raw:
             _same_origin_only(request)
-            if self.active is not None and self.active.app.state.busy():
-                raise EditError(busy_text())
-            await self._close()
+            async with self._switching:
+                await self._close_idle()
             return {"active": None}
 
         @api.post("/api/projects/{slug}/open")

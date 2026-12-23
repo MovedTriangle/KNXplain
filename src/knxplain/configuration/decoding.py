@@ -184,14 +184,16 @@ _PROFILE_GROUPS = ("properties", "load_properties", "reference_properties", "wri
 def _require_resolution(app, snapshot):
     """A reading with profile targets (property reads or relative segments) names the procedure of its mask
     family. Readings made before the object resolution (plan B3) are refused: the device must be read again."""
-    relative = any(s.get("kind") == "relative" for s in snapshot.get("segments", []))
+    # The shape of the regions is checked in _verified_segments, which refuses it with its own text.
+    segments = snapshot.get("segments")
+    relative = isinstance(segments, list) and any(isinstance(s, dict) and s.get("kind") == "relative" for s in segments)
     if not relative and not any(snapshot.get(group) for group in _PROFILE_GROUPS):
         return
     from knxplain.downloads.evidence import require_resolution_procedure
     try:
         require_resolution_procedure(app, snapshot)
     except ValueError as error:
-        raise SnapshotError(str(error)) from error
+        raise SnapshotError(*error.args) from error
 
 
 def _resolved(app, snapshot, record):
@@ -200,7 +202,7 @@ def _resolved(app, snapshot, record):
     try:
         require_object_resolution(app, snapshot, record)
     except ValueError as error:
-        raise SnapshotError(str(error)) from error
+        raise SnapshotError(*error.args) from error
 
 
 def _segment_accesses(app: Application) -> dict[str, list[str | None]]:
@@ -227,7 +229,10 @@ def _internal_segments(app: Application, snapshot: Row, segments: dict) -> dict[
     """
     users, found = _segment_accesses(app), {}
     for record in snapshot.get("supplemental_segments", []):
-        raw = bytes.fromhex(record["data_hex"])
+        try:
+            raw = bytes.fromhex(record["data_hex"])
+        except (KeyError, TypeError, ValueError) as error:
+            raise SnapshotError(t("Invalid supplemental raw region.")) from error
         _require(
             record["id"] not in segments and hashlib.sha256(raw).hexdigest() == record.get("sha256"),
             t("Invalid supplemental raw region."),
@@ -328,9 +333,9 @@ def _validate_identity(app: Application, snapshot: Row, address: str, product_sh
     )
     try:
         captured = datetime.fromisoformat(snapshot["finished"])
-        _require(captured.tzinfo is not None, t("The time of the reading needs a time zone."))
     except ValueError as error:
         raise SnapshotError(t("Invalid time of the reading.")) from error
+    _require(captured.tzinfo is not None, t("The time of the reading needs a time zone."))
     _require(isinstance(snapshot.get("audit"), list) and bool(snapshot["audit"]), t("The read log is missing."))
     _require(all(isinstance(row, dict) and row.get("type") in READ_TYPES for row in snapshot["audit"]),
              t("The log contains something other than allowed read requests."))
@@ -342,7 +347,7 @@ def _as_snapshot_error(check, *args, errors=(ValueError, KeyError, TypeError)) -
     try:
         check(*args)
     except errors as error:
-        raise SnapshotError(str(error)) from error
+        raise SnapshotError(*error.args) from error
 
 
 def _validate_evidence(app: Application, snapshot: Row) -> None:

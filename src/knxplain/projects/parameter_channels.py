@@ -166,13 +166,6 @@ def _options_of(driver: Row) -> list[Intent]:
             for option in driver["options"] if isinstance(option, dict) and isinstance(option.get("value"), str)]
 
 
-def intent_options(app: Application, channel: Any, rows: list[Row] | None = None) -> list[Intent]:
-    """The intents of a channel (path ids, or one id as text) under the values of `rows` (default: the manufacturer defaults)."""
-    rows = describe_parameters(app, {}) if rows is None else rows
-    driver = _driver(app, rows, _parts(channel))
-    return [] if driver is None else _options_of(driver)
-
-
 def _offered(driver: Row | None, intent: Any) -> str:
     if driver is None:
         raise ValueError(t("The product file offers no intent for this channel."))

@@ -85,7 +85,7 @@ def require_outside_writes_covered(engine, rebuilt, original, selected, identiti
         if obj in selected:
             continue
         identity_kept = request['property_id'] == PROGRAM_ID_PID and identities.get(obj) == bytes.fromhex(
-            op.get('prepared_data_hex', op['inline_data_hex']))
+            op.get('prepared_data_hex', op.get('inline_data_hex')))
         # Another property outside needs the capture with the same bytes, as the mode offer demanded
         unchanged = request['property_id'] != PROGRAM_ID_PID and write_is_covered(original, op, set())
         require(identity_kept or unchanged, 'Partial property change outside selected application')
