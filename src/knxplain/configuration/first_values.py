@@ -1,4 +1,5 @@
-"""Parameter values of a device that was never programmed: the project draft wins, the product default fills the rest."""
+"""Parameter values of a device that was never programmed: the project draft wins, the product default fills the
+rest."""
 from knxplain.configuration.calculations import calculate_parameters
 from knxplain.configuration.parameter_context import activation, contexts
 
