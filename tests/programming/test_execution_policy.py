@@ -1,60 +1,70 @@
-"""Hardware evidence per mask (A4): 07B0 is proven by the real null job on 1.1.7 (job bdd000c1).
-A first trial binds to mask and mode (A5): a partial mode on a proven mask may run one null job as its trial."""
-import json
+"""Hardware evidence per mask: what a real job and a first hardware trial may run on."""
 from types import SimpleNamespace
 
 import pytest
 
-from cross_cutting.test_release_gate_baseline import RAW
+from configuration.conftest import refused
+from knxplain.products import application
 from knxplain.programming import execution_policy
-from knxplain.programming.service import Programming
-from programming.test_release_gate_evidence import SERIAL
-from programming.test_release_gate_trials import DEVICE, trial
+from knxplain.programming.execution_policy import require_hardware_evidence, require_trial_mask
 
-APP_07B0 = SimpleNamespace(mask_version=0x07B0)
+PROVEN, UNPROVEN, TRIAL = 0x0705, 0x0701, 0x0012
 
 
-def test_07b0_is_hardware_proven():
-    execution_policy.require_hardware_evidence(APP_07B0)
+def app(mask):
+    return SimpleNamespace(mask_version=mask)
 
 
-def test_a_proven_mask_gets_no_second_full_first_trial():
-    with pytest.raises(ValueError, match='nicht vorgesehen'):
-        execution_policy.require_hardware_evidence(APP_07B0, first_hardware_trial=True)
+@pytest.fixture
+def trial_mask(monkeypatch):
+    monkeypatch.setattr(execution_policy, 'TRIAL_MASKS', frozenset({TRIAL}))
 
 
-@pytest.mark.parametrize('mode', ['grp', 'par', 'par,grp'])
-def test_a_partial_mode_on_a_proven_mask_may_run_a_first_trial(mode):
-    execution_policy.require_trial_mask(APP_07B0, mode)
-    execution_policy.require_hardware_evidence(APP_07B0, first_hardware_trial=True, download_mode=mode)
+class TestTrialMask:
+    def test_only_the_two_proven_masks_have_hardware_evidence(self):
+        assert execution_policy.HARDWARE_PROVEN_MASKS == {0x0705, 0x07B0}
+        assert execution_policy.TRIAL_MASKS == frozenset()
+
+    @pytest.mark.parametrize('mask,mode', [(TRIAL, 'full'), (TRIAL, 'par'), (PROVEN, 'par'), (PROVEN, 'grp')])
+    def test_a_planned_trial_is_admitted(self, trial_mask, mask, mode):
+        assert require_trial_mask(app(mask), mode) is None
+
+    @pytest.mark.parametrize('mask,mode', [(PROVEN, 'full'), (UNPROVEN, 'full'), (UNPROVEN, 'par')])
+    def test_a_trial_that_is_not_planned_is_refused(self, trial_mask, mask, mode):
+        with refused() as caught:
+            require_trial_mask(app(mask), mode)
+
+        assert f'0x{mask:04X}' in caught.value.args[0]
+
+    def test_the_default_mode_of_a_trial_is_full(self):
+        with refused():
+            require_trial_mask(app(PROVEN))
 
 
-def test_a_partial_first_trial_needs_a_proven_mask():
-    with pytest.raises(ValueError, match='0x0701 nicht vorgesehen'):
-        execution_policy.require_trial_mask(SimpleNamespace(mask_version=0x0701), 'grp')
+class TestHardwareEvidence:
+    @pytest.mark.parametrize('mask', [0x0705, 0x07B0])
+    def test_a_proven_mask_is_admitted(self, mask):
+        assert require_hardware_evidence(app(mask)) is None
 
+    def test_a_first_trial_is_judged_by_the_trial_rule(self):
+        with refused():
+            require_hardware_evidence(app(PROVEN), first_hardware_trial=True)
 
-def service(tmp_path, proven):
-    """The programming service of a project whose device completed one real job per proven mode."""
-    folder = tmp_path / 'programming-jobs'
-    for number, mode in enumerate(proven):
-        job_id = f'{number:032x}'
-        report = trial(download_mode=mode, job_id=job_id)
-        (folder / job_id).mkdir(parents=True)
-        (folder / job_id / 'candidate.zip').write_bytes(report.pop('candidate_archive'))
-        (folder / job_id / 'before.json').write_text(json.dumps(report.pop('before_reading')))
-        (folder / job_id / 'verified-reading.json').write_text(json.dumps({'snapshot': report.pop('verified_reading')}))
-        (folder / job_id / 'report.json').write_text(json.dumps(report))
-    store = SimpleNamespace(data={'devices': {DEVICE: {'knx_serial_number': SERIAL}}}, folder=tmp_path)
-    return Programming(SimpleNamespace(store=store), None, None, lambda: None, None, None)
+    def test_a_first_partial_trial_of_a_proven_mask_is_admitted(self):
+        assert require_hardware_evidence(app(PROVEN), first_hardware_trial=True, download_mode='par') is None
 
+    def test_a_trial_is_not_the_default(self, trial_mask, monkeypatch):
+        monkeypatch.setattr(application, 'management_model', lambda a: 'Bcu1')
 
-def test_a_partial_first_trial_is_refused_once_the_device_proved_the_mode(tmp_path):
-    with pytest.raises(ValueError, match='grp.*schon belegt'):
-        service(tmp_path, ['grp']).partial_evidence(DEVICE, RAW, simulated=False, download_mode='grp', first_hardware_trial=True)
+        with refused():
+            require_hardware_evidence(app(TRIAL))
 
+    def test_an_unproven_mask_is_named_with_its_management_model(self, monkeypatch):
+        seen = []
+        monkeypatch.setattr(application, 'management_model', lambda a: seen.append(a) or 'Bcu1')
+        unproven = app(0x0012)
 
-def test_a_partial_first_trial_runs_while_the_mode_is_unproven(tmp_path):
-    evidence = service(tmp_path, ['par']).partial_evidence(DEVICE, RAW, simulated=False, download_mode='grp',
-                                                           first_hardware_trial=True)
-    assert evidence == frozenset()
+        with refused() as caught:
+            require_hardware_evidence(unproven)
+
+        assert seen == [unproven] and '0x0012' in caught.value.args[0] and "'Bcu1'" in caught.value.args[0]

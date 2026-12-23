@@ -1,157 +1,287 @@
-"""Stored test cases of the logic simulation: the optional project field, the routes and their errors."""
-import json
-from pathlib import Path
+"""Test cases of the logic simulation: the stored format, listing, creating, replacing and deleting."""
+import copy
 
 import pytest
-from fastapi.testclient import TestClient
-from projects.test_app import client  # noqa: F401  (fixture `client` of the project app)
-from projects.test_focus import ACTOR, BUTTON
+from pydantic import ValidationError
 
-from knxplain.projects.format import ProjectFormatError, decode_project, encode_project
-from knxplain.projects.logic_cases import case_list, delete_case, put_case
-from knxplain.projects.model import ProjectModel
-from knxplain.projects.storage import ProjectStore
+from configuration.conftest import refused, translated
+from downloads.ids import safe_id
+from knxplain.projects.editing import EditError, NotFound
+from knxplain.projects.logic_cases import (
+    MAX_CASES, MAX_EXPECT, MAX_NAME, MAX_OBJECT_ID, MAX_VALUE, LogicCase, case_list, delete_case, put_case,
+    validate_test_cases)
 
-SENDER = f"{BUTTON}/O-1"  # "Switch A", linked to 1/1/1
-RECEIVER = f"{ACTOR}/O-1"
-CASE_ID = "0123456789abcdef0123456789abcdef"
-BODY = {"name": "Küche an", "stimulus": {"sender_object_id": SENDER, "value": "Ein"}, "expect": [{"object_id": RECEIVER, "value": "Ein"}]}
-ORIGIN = {"Origin": "http://testserver"}
+ID_A, ID_B, ID_C = 'a' * 32, 'b' * 32, 'c' * 32
+STIMULUS = {'sender_object_id': 'd1/O-1', 'value': 'on'}
+EXPECT = [{'object_id': 'd2/O-2', 'value': 'off'}]
 
 
-def stored(model: ProjectModel, tmp_path: Path) -> dict:
-    """Project data as a store holds it (with its metadata), which is what the file format encodes."""
-    return ProjectStore.create(tmp_path / "format.json", model.project_data(), "Format").data
+def record(case_id=ID_A, name='Light on', stimulus=None, expect=None):
+    return {'id': case_id, 'name': name, 'stimulus': dict(stimulus or STIMULUS),
+            'expect': [dict(e) for e in (expect or EXPECT)]}
 
 
-def put(test_client: TestClient, case_id: str = CASE_ID, body: dict | None = None):
-    return test_client.put(f"/api/logic-sim/cases/{case_id}", json=body or BODY, headers=ORIGIN)
+def put(raw, case_id=ID_A, *, name='Light on', stimulus=None, expect=None):
+    return put_case(raw, case_id, name=name, stimulus=STIMULUS if stimulus is None else stimulus,
+                    expect=EXPECT if expect is None else expect)
 
 
-def test_a_project_without_cases_has_none_and_keeps_no_field(model: ProjectModel, tmp_path: Path):
-    raw = stored(model, tmp_path)
-    assert case_list(raw) == [] and "test_cases" not in encode_project(raw)
+def source_of(call):
+    with refused(EditError) as caught:
+        call()
+    return caught.value.args[0].source
 
 
-def test_put_and_delete_change_only_the_field_test_cases(model: ProjectModel):
-    raw = model.project_data()
-    new_raw, messages, case = put_case(raw, CASE_ID, **BODY)
-    assert case["id"] == CASE_ID and messages == ["Testfall „Küche an“ angelegt"]
-    assert {key: new_raw[key] for key in raw} == raw and list(new_raw["test_cases"]) == [CASE_ID] and "test_cases" not in raw
-    again, replaced, _ = put_case(new_raw, CASE_ID, **{**BODY, "name": "  Küche   aus "})
-    assert replaced == ["Testfall „Küche aus“ gespeichert"] and again["test_cases"][CASE_ID]["name"] == "Küche aus"
-    back, removed = delete_case(new_raw, CASE_ID)
-    assert removed == ["Testfall „Küche an“ entfernt"] and back == raw
+class TestValidation:
+    def test_a_project_without_the_field_is_valid(self):
+        assert validate_test_cases({}) is None
+        assert validate_test_cases({'test_cases': None}) is None
+
+    def test_a_project_with_cases_under_their_ids_is_valid(self):
+        raw = {'test_cases': {ID_A: record(ID_A), ID_B: record(ID_B, name='Other')}}
+
+        assert validate_test_cases(raw) is None
+
+    @pytest.mark.parametrize('make', [lambda: 'text', lambda: [], lambda: 5, lambda: ()],
+                             ids=['text', 'list', 'number', 'tuple'])
+    def test_a_field_that_is_no_dictionary_is_refused(self, make):
+        with refused():
+            validate_test_cases({'test_cases': make()})
+
+    def test_exactly_the_maximum_number_of_cases_is_valid_and_one_more_is_refused(self):
+        def cases(count):
+            return {f'{number:032x}': record(f'{number:032x}') for number in range(count)}
+
+        assert validate_test_cases({'test_cases': cases(MAX_CASES)}) is None
+        with refused():
+            validate_test_cases({'test_cases': cases(MAX_CASES + 1)})
+
+    def test_a_case_under_another_key_than_its_id_is_refused(self):
+        with refused():
+            validate_test_cases({'test_cases': {ID_B: record(ID_A)}})
+
+    def test_the_two_refusals_of_the_collection_answer_with_different_texts(self):
+        with refused() as shape:
+            validate_test_cases({'test_cases': []})
+        with refused() as key:
+            validate_test_cases({'test_cases': {ID_B: record(ID_A)}})
+
+        assert shape.value.args[0].source != key.value.args[0].source
+
+    def test_the_refusal_of_a_wrong_collection_names_the_maximum(self):
+        with refused() as caught:
+            validate_test_cases({'test_cases': []})
+
+        assert caught.value.args[0].values == {'count': MAX_CASES}
+
+    def test_a_case_that_breaks_the_format_raises_the_validation_error_of_the_model(self):
+        with pytest.raises(ValidationError):
+            validate_test_cases({'test_cases': {ID_A: record(ID_A, name='')}})
 
 
-def test_the_cases_are_sorted_by_name(model: ProjectModel):
-    raw = model.project_data()
-    for case_id, name in (("a" * 32, "Zimmer"), ("b" * 32, "bad"), ("c" * 32, "Abend")):
-        raw, _, _ = put_case(raw, case_id, **{**BODY, "name": name})
-    assert [case["name"] for case in case_list(raw)] == ["Abend", "bad", "Zimmer"]
+class TestLogicCaseFormat:
+    @pytest.mark.parametrize('field, make', [
+        ('id', lambda: 'A' * 32), ('id', lambda: 'a' * 31), ('id', lambda: 'a' * 33), ('id', lambda: 'g' * 32),
+        ('name', lambda: ''), ('name', lambda: 'n' * (MAX_NAME + 1)),
+        ('stimulus', lambda: {'sender_object_id': '', 'value': 'on'}),
+        ('stimulus', lambda: {'sender_object_id': 'x' * (MAX_OBJECT_ID + 1), 'value': 'on'}),
+        ('stimulus', lambda: {'sender_object_id': 'x', 'value': ''}),
+        ('stimulus', lambda: {'sender_object_id': 'x', 'value': 'v' * (MAX_VALUE + 1)}),
+        ('stimulus', lambda: {'sender_object_id': 'x', 'value': 'on', 'extra': 1}),
+        ('expect', lambda: []),
+        ('expect', lambda: [{'object_id': 'y', 'value': 'v'}] * (MAX_EXPECT + 1)),
+        ('expect', lambda: [{'object_id': '', 'value': 'v'}]),
+        ('expect', lambda: [{'object_id': 'y' * (MAX_OBJECT_ID + 1), 'value': 'v'}]),
+        ('expect', lambda: [{'object_id': 'y', 'value': 'v' * (MAX_VALUE + 1)}]),
+        ('expect', lambda: [{'object_id': 'y', 'value': ''}]),
+    ], ids=['id-upper', 'id-short', 'id-long', 'id-not-hex', 'name-empty', 'name-long', 'sender-empty', 'sender-long',
+            'stimulus-value-empty', 'stimulus-value-long', 'stimulus-extra', 'expect-empty', 'expect-many',
+            'expect-object-empty', 'expect-object-long', 'expect-value-long', 'expect-value-empty'])
+    def test_a_value_outside_the_limits_is_refused(self, field, make):
+        with pytest.raises(ValidationError):
+            LogicCase.model_validate({**record(), field: make()})
+
+    def test_values_exactly_at_the_limits_are_valid(self):
+        longest = record(name='n' * MAX_NAME,
+                         stimulus={'sender_object_id': 'x' * MAX_OBJECT_ID, 'value': 'v' * MAX_VALUE},
+                         expect=[{'object_id': 'y' * MAX_OBJECT_ID, 'value': 'v' * MAX_VALUE}] * MAX_EXPECT)
+
+        assert LogicCase.model_validate(longest).model_dump() == longest
+
+    def test_a_field_that_the_format_does_not_know_is_refused(self):
+        with pytest.raises(ValidationError):
+            LogicCase.model_validate({**record(), 'comment': 'x'})
+
+    def test_surrounding_blanks_of_the_texts_are_stripped(self):
+        case = LogicCase.model_validate(record(name='  Light  ', stimulus={'sender_object_id': ' d1 ', 'value': ' on '},
+                                               expect=[{'object_id': ' d2 ', 'value': ' off '}]))
+
+        assert (case.name, case.stimulus.sender_object_id, case.stimulus.value) == ('Light', 'd1', 'on')
+        assert (case.expect[0].object_id, case.expect[0].value) == ('d2', 'off')
 
 
-@pytest.mark.parametrize("case_id, changes, text", [
-    (CASE_ID, {"name": "   "}, "name"), (CASE_ID, {"name": "x" * 81}, "name"), ("not-hex", {}, "id"),
-    (CASE_ID, {"expect": []}, "expect"), (CASE_ID, {"stimulus": {"sender_object_id": "", "value": "Ein"}}, "stimulus.sender_object_id"),
-    (CASE_ID, {"stimulus": {"sender_object_id": SENDER, "value": "x" * 41}}, "stimulus.value"), (CASE_ID, {"expect": [{"object_id": RECEIVER}]}, "expect"),
-])
-def test_an_invalid_case_is_refused_with_a_german_text(model: ProjectModel, case_id, changes, text):
-    from knxplain.projects.editing import EditError
-    with pytest.raises(EditError) as exc_info:
-        put_case(model.project_data(), case_id, **{**BODY, **changes})
-    assert text in str(exc_info.value)
+class TestCaseList:
+    def test_a_project_without_cases_has_none(self):
+        assert case_list({}) == [] and case_list({'test_cases': None}) == [] and case_list({'test_cases': {}}) == []
+
+    def test_the_cases_are_sorted_by_name_without_regard_to_case_and_then_by_id(self):
+        raw = {'test_cases': {ID_C: record(ID_C, name='alpha'), ID_B: record(ID_B, name='Alpha'),
+                              ID_A: record(ID_A, name='Zulu')}}
+
+        assert [case['id'] for case in case_list(raw)] == [ID_B, ID_C, ID_A]
+
+    def test_the_list_is_a_copy_of_the_stored_cases(self):
+        raw = {'test_cases': {ID_A: record(ID_A)}}
+        before = copy.deepcopy(raw)
+
+        listed = case_list(raw)
+        listed[0]['expect'][0]['value'] = 'changed'
+        listed[0]['name'] = 'changed'
+
+        assert raw == before
 
 
-@pytest.fixture
-def project_with_200_cases(model: ProjectModel) -> dict:
-    raw = model.project_data()
-    raw["test_cases"] = {f"{n:032x}": {"id": f"{n:032x}", "name": "x", "stimulus": BODY["stimulus"], "expect": BODY["expect"]} for n in range(200)}
-    return raw
+class TestPutCase:
+    def test_a_new_case_is_stored_in_a_copy_of_the_project_and_reported_as_created(self):
+        raw = {'info': {'name': 'House'}}
+
+        new, messages, case = put(raw)
+
+        assert raw == {'info': {'name': 'House'}}
+        assert new == {'info': {'name': 'House'}, 'test_cases': {ID_A: record()}}
+        assert case == record() and len(messages) == 1 and translated(messages[0])
+        assert messages[0].values == {'name': 'Light on'}
+
+    def test_replacing_a_case_reports_a_save_instead_of_a_creation(self):
+        created = put({})[1][0]
+        raw = put({})[0]
+
+        new, messages, case = put(raw, name='Light off')
+
+        assert new['test_cases'] == {ID_A: record(name='Light off')}
+        assert translated(messages[0]) and translated(created)
+        assert messages[0].source != created.source and messages[0].values == {'name': 'Light off'}
+        assert 'saved' in messages[0].source and 'created' in created.source
+        assert case['name'] == 'Light off'
+
+    def test_other_cases_stay_when_one_is_added(self):
+        raw = {'test_cases': {ID_B: record(ID_B, name='Other')}}
+
+        new, _, _ = put(raw)
+
+        assert set(new['test_cases']) == {ID_A, ID_B} and new['test_cases'][ID_B] == record(ID_B, name='Other')
+
+    def test_the_stored_project_is_not_changed(self):
+        raw = {'test_cases': {ID_B: record(ID_B, name='Other')}}
+        before = copy.deepcopy(raw)
+        stimulus, expect = dict(STIMULUS), [dict(e) for e in EXPECT]
+
+        new, _, case = put(raw, stimulus=stimulus, expect=expect)
+        new['test_cases'][ID_B]['name'] = 'changed'
+        case['name'] = 'changed'
+
+        assert raw == before and stimulus == STIMULUS and expect == EXPECT
+
+    def test_the_answer_shares_no_other_data_with_the_given_project(self):
+        raw = {'info': {'name': 'House'}}
+
+        new, _, _ = put(raw)
+        new['info']['name'] = 'changed'
+
+        assert raw == {'info': {'name': 'House'}}
+
+    def test_the_name_is_collapsed_to_single_blanks(self):
+        _, _, case = put({}, name='  Light \t  on\n ')
+
+        assert case['name'] == 'Light on'
+
+    @pytest.mark.parametrize('name', ['', '   ', 'n' * (MAX_NAME + 1)], ids=safe_id)
+    def test_a_name_that_is_empty_or_too_long_is_refused(self, name):
+        with refused(EditError):
+            put({}, name=name)
+
+    def test_a_name_of_the_maximum_length_is_accepted(self):
+        assert put({}, name='n' * MAX_NAME)[2]['name'] == 'n' * MAX_NAME
+
+    def test_a_value_that_is_no_text_is_taken_as_its_text(self):
+        assert put({}, name=42)[2]['name'] == '42'
+
+    def test_an_invalid_case_names_the_faulty_field(self):
+        with refused(EditError) as caught:
+            put({}, stimulus={'sender_object_id': 'x', 'value': ''})
+
+        assert caught.value.args[0].values == {'field': 'stimulus.value'}
+
+    def test_a_field_inside_a_list_is_named_with_its_position(self):
+        with refused(EditError) as caught:
+            put({}, expect=[{'object_id': 'y', 'value': 'v'}, {'object_id': '', 'value': 'v'}])
+
+        assert caught.value.args[0].values == {'field': 'expect.1.object_id'}
+
+    def test_a_case_id_that_is_no_hex_id_is_refused(self):
+        with refused(EditError):
+            put({}, 'not-hex')
+
+    def test_the_validation_error_is_the_cause_of_the_refusal(self):
+        with refused(EditError) as caught:
+            put({}, name='')
+
+        assert isinstance(caught.value.__cause__, ValidationError)
+
+    def test_a_new_case_is_refused_when_the_maximum_is_reached_but_replacing_one_is_not(self):
+        full = {'test_cases': {f'{number:032x}': record(f'{number:032x}') for number in range(1, MAX_CASES + 1)}}
+
+        with refused(EditError) as caught:
+            put(full, ID_A)
+        new, _, _ = put(full, f'{1:032x}', name='Changed')
+
+        assert len(new['test_cases']) == MAX_CASES and new['test_cases'][f'{1:032x}']['name'] == 'Changed'
+        assert 'count' in caught.value.args[0].values and caught.value.args[0].values['count'] == MAX_CASES
+
+    def test_one_case_below_the_maximum_still_accepts_a_new_one(self):
+        almost = {'test_cases': {f'{number:032x}': record(f'{number:032x}') for number in range(1, MAX_CASES)}}
+
+        new, _, _ = put(almost, ID_A)
+
+        assert len(new['test_cases']) == MAX_CASES
+
+    def test_the_size_refusal_differs_from_the_format_refusal(self):
+        full = {'test_cases': {f'{number:032x}': record(f'{number:032x}') for number in range(1, MAX_CASES + 1)}}
+
+        assert source_of(lambda: put(full, ID_A)) != source_of(lambda: put({}, name=''))
 
 
-def test_a_201st_case_is_refused(project_with_200_cases: dict):
-    from knxplain.projects.editing import EditError
-    with pytest.raises(EditError, match="höchstens 200"):
-        put_case(project_with_200_cases, CASE_ID, **BODY)
+class TestDeleteCase:
+    def test_a_case_is_removed_from_a_copy_and_reported_by_name(self):
+        raw = {'test_cases': {ID_A: record(ID_A), ID_B: record(ID_B, name='Other')}}
+        before = copy.deepcopy(raw)
 
+        new, messages = delete_case(raw, ID_A)
 
-def test_a_case_can_be_replaced_when_the_limit_is_reached(project_with_200_cases: dict):
-    put_case(project_with_200_cases, f"{0:032x}", **BODY)
+        assert raw == before and set(new['test_cases']) == {ID_B}
+        assert len(messages) == 1 and translated(messages[0]) and messages[0].values == {'name': 'Light on'}
 
+    def test_the_answer_shares_no_data_with_the_given_project(self):
+        raw = {'info': {'name': 'House'}, 'test_cases': {ID_A: record(ID_A), ID_B: record(ID_B, name='Other')}}
+        before = copy.deepcopy(raw)
 
-def test_deleting_an_unknown_case_is_not_found(model: ProjectModel):
-    from knxplain.projects.editing import NotFound
-    with pytest.raises(NotFound):
-        delete_case(model.project_data(), CASE_ID)
+        new, _ = delete_case(raw, ID_A)
+        new['info']['name'] = 'changed'
+        new['test_cases'][ID_B]['expect'][0]['value'] = 'changed'
 
+        assert raw == before
 
-def test_the_field_survives_the_file_and_a_key_that_is_not_the_id_is_refused(model: ProjectModel, tmp_path: Path):
-    raw, _, _ = put_case(stored(model, tmp_path), CASE_ID, **BODY)
-    document = json.loads(json.dumps(encode_project(raw)))
-    assert list(document["test_cases"]) == [CASE_ID]
-    assert decode_project(document)["test_cases"] == raw["test_cases"]
-    document["test_cases"] = {"f" * 32: document["test_cases"][CASE_ID]}
-    with pytest.raises(ProjectFormatError, match="unter ihrer Kennung"):
-        decode_project(document)
+    def test_the_last_case_removes_the_field_so_that_the_file_stays_as_it_was(self):
+        raw = {'info': {'name': 'House'}, 'test_cases': {ID_A: record(ID_A)}}
 
+        new, _ = delete_case(raw, ID_A)
 
-def test_a_case_of_a_vanished_object_stays_valid_in_the_file(model: ProjectModel, tmp_path: Path):
-    raw, _, _ = put_case(stored(model, tmp_path), CASE_ID, **{**BODY, "stimulus": {"sender_object_id": "gone/O-1", "value": "Ein"}})
-    assert decode_project(json.loads(json.dumps(encode_project(raw))))["test_cases"][CASE_ID]["stimulus"]["sender_object_id"] == "gone/O-1"
+        assert new == {'info': {'name': 'House'}}
 
+    def test_an_unknown_case_is_not_found(self):
+        with refused(NotFound):
+            delete_case({'test_cases': {ID_A: record(ID_A)}}, ID_B)
 
-# --- routes --------------------------------------------------------------------------------------------------------------
-
-def test_the_run_route_returns_steps_and_reactions_and_saves_nothing(client: TestClient):
-    response = client.post("/api/logic-sim/run", json=BODY["stimulus"], headers=ORIGIN)
-    assert response.status_code == 200
-    body = response.json()
-    assert body["steps"][0]["t"] == 0 and RECEIVER in {r["object_id"] for r in body["reactions"]}
-    assert client.get("/api/logic-sim/cases").json() == []
-
-
-@pytest.mark.parametrize("stimulus", [{"sender_object_id": "x/O-1", "value": "Ein"}, {"sender_object_id": RECEIVER, "value": "Ein"}, {"sender_object_id": SENDER, "value": " "}])
-def test_a_stimulus_that_cannot_happen_is_a_422_text(client: TestClient, stimulus):
-    response = client.post("/api/logic-sim/run", json=stimulus, headers=ORIGIN)
-    assert response.status_code == 422 and isinstance(response.json()["detail"], str)
-
-
-def test_a_malformed_stimulus_is_a_422_list(client: TestClient):
-    response = client.post("/api/logic-sim/run", json={"sender_object_id": SENDER}, headers=ORIGIN)
-    assert response.status_code == 422 and isinstance(response.json()["detail"], list)
-
-
-def test_the_sender_search_route_filters_and_refuses_a_long_query(client: TestClient):
-    found = client.get("/api/logic-sim/senders", params={"q": "switch a"}).json()
-    assert SENDER in {row["id"] for row in found["items"]} and found["total"] >= 1
-    assert client.get("/api/logic-sim/senders", params={"q": "a" * 81}).status_code == 422
-
-
-def test_a_case_is_stored_listed_with_its_result_and_removed(client: TestClient, tmp_path: Path):
-    saved = put(client)
-    assert saved.status_code == 200, saved.text
-    assert saved.json()["case"]["result"]["status"] == "passed" and saved.json()["messages"]
-    listed = client.get("/api/logic-sim/cases").json()
-    assert [case["id"] for case in listed] == [CASE_ID] and listed[0]["result"] == {"status": "passed", "detail": "1 von 1 Erwartungen erfüllt"}
-    assert listed[0]["stimulus_label"] == "Taster, Switch A" and listed[0]["expect"] == [{"object_id": RECEIVER, "value": "Ein", "label": "Aktor, Channel"}]
-    assert json.loads((tmp_path / "project.json").read_text(encoding="utf-8"))["test_cases"][CASE_ID]["name"] == "Küche an"
-    removed = client.delete(f"/api/logic-sim/cases/{CASE_ID}", headers=ORIGIN)
-    assert removed.status_code == 200 and client.get("/api/logic-sim/cases").json() == []
-    assert "test_cases" not in json.loads((tmp_path / "project.json").read_text(encoding="utf-8"))
-
-
-def test_a_stored_case_that_no_longer_holds_shows_its_deviation(client: TestClient):
-    put(client, body={**BODY, "expect": [{"object_id": RECEIVER, "value": "Aus"}]})
-    assert client.get("/api/logic-sim/cases").json()[0]["result"]["status"] == "deviation"
-
-
-@pytest.mark.parametrize("send, status, detail_type", [
-    pytest.param(lambda c: put(c, "not-hex"), 422, str, id="bad-id"),
-    pytest.param(lambda c: put(c, body={"name": "x"}), 422, list, id="malformed-body"),
-    pytest.param(lambda c: c.delete(f"/api/logic-sim/cases/{CASE_ID}", headers=ORIGIN), 404, str, id="unknown-delete"),
-    pytest.param(lambda c: c.put(f"/api/logic-sim/cases/{CASE_ID}", json=BODY, headers={"Origin": "http://evil.example"}), 403, str, id="foreign-origin"),
-])
-def test_the_case_routes_refuse_with_text_or_list(client: TestClient, send, status, detail_type):
-    response = send(client)
-    assert response.status_code == status and isinstance(response.json()["detail"], detail_type)
+    def test_a_project_without_cases_does_not_know_the_case_either(self):
+        with refused(NotFound):
+            delete_case({}, ID_A)

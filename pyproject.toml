@@ -22,6 +22,7 @@ dev = [
     "httpx2>=2.18",
     "pycodestyle>=2.12",
     "autopep8>=2.3",
+    "mutmut>=3.10.0",
 ]
 tools = [  # scripts/offline only, keeps AGPL pymupdf out of the app
     "pymupdf>=2.2",
@@ -41,4 +42,14 @@ knxplain = ["web/static/*", "web/static/fonts/*", "devices/data/*.json", "device
 [tool.pytest.ini_options]
 pythonpath = ["src", "tests"]
 testpaths = ["tests"]
-addopts = "--dist=worksteal -m 'not e2e and not research'"
+addopts = "--dist=worksteal -m 'not e2e'"
+markers = ["e2e: slow end-to-end flows, run with -m e2e"]
+
+[tool.mutmut]
+source_paths = ["src/knxplain/configuration/", "src/knxplain/products/", "src/knxplain/commissioning/",
+                "src/knxplain/transport/", "src/knxplain/storage/", "src/knxplain/i18n/", "src/knxplain/settings.py",
+                "src/knxplain/downloads/", "src/knxplain/devices/", "src/knxplain/projects/",
+                "src/knxplain/simulation/", "src/knxplain/diagnostics/", "src/knxplain/programming/",
+                "src/knxplain/web/"]
+pytest_add_cli_args_test_selection = ["tests/"]
+also_copy = ["src/knxplain/"]

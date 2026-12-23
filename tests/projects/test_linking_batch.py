@@ -1,106 +1,170 @@
-"""Joint review and atomic persistence of connection/consumer entries."""
+"""Tests of `projects.linking_batch`: related connection entries planned one after the other."""
 import copy
 
-import pytest
-from fastapi.testclient import TestClient
-
-from knxplain.projects.draft import DraftStore
+from knxplain.projects.custom_addresses import digest
+from knxplain.projects.functions import function_plan_to_dict
+from knxplain.projects.linking import plan_to_dict
 from knxplain.projects.linking_batch import plan_connections
-from knxplain.projects.storage import ProjectStore
-from knxplain.web.app import create_app
-from projects.test_functions import REQUEST, SENDER, RECEIVER, OTHER_RECEIVER
+from projects.linking_data import fresh_caches, home  # noqa: F401
 
 
-def consumers():
-    return [{"kind": "consumer", "request": {**copy.deepcopy(REQUEST), "name": name}}
-            for name in ["Deckenlicht", "Wandlicht"]]
+def consumer(n, template='switch', name='Licht', channel=0, room=None):
+    return {'kind': 'consumer', 'request': {'template_id': template, 'name': name, 'room_id': room or n.kitchen,
+                                           'bindings': {'switch': [n.channels[channel]]}}}
 
 
-@pytest.fixture
-def client(model, tmp_path):
-    store = ProjectStore.create(tmp_path / "project.json", model.project_data(), "Test")
-    with TestClient(create_app(store=store, gateway_ip=None, draft_path=tmp_path / "draft.json")) as app:
-        yield app
+def connection(sender, receiver, **extra):
+    return {'kind': 'link', 'request': {'sender': sender, 'receiver': receiver, **extra}}
 
 
-def preview(client, entries):
-    response = client.post("/api/connections/preview", json={"entries": entries})
-    assert response.status_code == 200, response.text
-    return response.json()
+class TestPlanConnections:
+    def test_without_entries_the_answer_is_ok_and_empty(self):
+        house, n = home()
+        model = house.model()
 
+        plans, result = plan_connections(model, [])
 
-def test_batch_allocates_separate_blocks_without_writing(client):
-    result = preview(client, consumers())
-    assert result["ok"]
-    assert [row["reservation"]["start"] for row in result["entries"]] == ["1/0/10", "1/0/20"]
-    assert client.get("/api/draft").json() == []
-    saved = client.post("/api/draft/connections", json={"entries": consumers(), "preview_token": result["preview_token"]})
-    assert saved.status_code == 201, saved.text
-    assert len(saved.json()["plans"]) == len(client.get("/api/draft").json()) == 2
+        assert plans == []
+        assert result == {'ok': True, 'entries': [], 'preview_token': digest({'project': model.project_data(),
+                                                                              'entries': []})}
 
+    def test_a_consumer_entry_is_planned_as_a_function(self):
+        house, n = home()
+        model = house.model()
+        entry = consumer(n)
 
-def test_later_single_connection_can_reuse_earlier_consumer(client):
-    entries = consumers()[:1] + [{"kind": "connection", "request": {"sender": SENDER, "receiver": OTHER_RECEIVER}}]
-    result = preview(client, entries)
-    assert result["ok"], result
-    assert result["entries"][1]["address"] == "1/0/10"
+        plans, result = plan_connections(model, [entry])
 
+        assert len(plans) == 1 and plans[0].ok
+        assert result['ok'] is True
+        assert result['entries'] == [{'kind': 'consumer', **function_plan_to_dict(plans[0])}]
+        assert result['entries'][0]['address'] == '1/0/10'
 
-def test_conflicting_addresses_never_partially_save(client):
-    entries = [{"kind": "connection", "request": {"sender": SENDER, "receiver": RECEIVER,
-                 "custom_address": "1/0/40", "name": name}} for name in ["A", "B"]]
-    result = preview(client, entries)
-    assert not result["ok"]
-    assert result["entries"][1]["errors"]
-    assert client.post("/api/draft/connections", json={"entries": entries, "preview_token": result["preview_token"]}).status_code == 422
-    assert client.get("/api/draft").json() == []
+    def test_every_other_entry_is_planned_as_a_link(self):
+        house, n = home()
+        house.group('1/1/1', 'Licht')
+        house.objects[n.key]['group_address_links'] = ['1/1/1']
+        model = house.model()
 
+        plans, result = plan_connections(model, [connection(n.key, n.channels[0])])
 
-def test_new_entries_and_project_changes_require_new_review(client):
-    result = preview(client, consumers())
-    changed = consumers()
-    changed[1]["request"]["name"] = "Geändert"
-    assert client.post("/api/draft/connections", json={"entries": changed, "preview_token": result["preview_token"]}).status_code == 409
-    first = preview(client, consumers()[:1])
-    assert client.post("/api/draft/connections", json={"entries": consumers()[:1], "preview_token": first["preview_token"]}).status_code == 201
-    assert client.post("/api/draft/connections", json={"entries": consumers(), "preview_token": result["preview_token"]}).status_code == 409
-    assert len(client.get("/api/draft").json()) == 1
+        assert plans[0].ok and plans[0].address == '1/1/1'
+        assert result['entries'] == [{'kind': 'link', **plan_to_dict(plans[0])}]
 
+    def test_the_kind_of_an_entry_is_kept_in_its_preview(self):
+        house, n = home()
+        entry = {**connection(n.key, n.channels[0]), 'kind': 'anything'}
 
-def test_manual_address_in_earlier_reserved_block_requires_confirmation(client):
-    entries = consumers()[:1] + [{"kind": "connection", "request": {
-        "sender": SENDER, "receiver": OTHER_RECEIVER, "custom_address": "1/0/19", "name": "Zusatz"}}]
-    result = preview(client, entries)
-    assert result["ok"], result
-    body = {"entries": entries, "preview_token": result["preview_token"]}
-    assert client.post("/api/draft/connections", json=body).status_code == 422
-    assert client.get("/api/draft").json() == []
-    body["confirmed_reservations"] = [w["id"] for w in result["entries"][1]["reservation_warnings"]]
-    assert client.post("/api/draft/connections", json=body).status_code == 201
+        _, result = plan_connections(house.model(), [entry])
 
+        assert result['entries'][0]['kind'] == 'anything'
 
-def test_atomic_draft_write_failure_keeps_model_and_records(model, monkeypatch, tmp_path):
-    path = tmp_path / "draft.json"
-    draft = DraftStore(model, path)
-    plans, result = plan_connections(model, consumers())
-    assert result["ok"]
-    def fail(*args):
-        raise OSError("disk full")
-    monkeypatch.setattr("knxplain.projects.draft.os.replace", fail)
-    with pytest.raises(OSError):
-        draft.add_many(plans)
-    assert draft.plans() == []
-    assert draft.model.group_addresses == model.group_addresses
-    assert not path.exists()
+    def test_a_later_entry_sees_the_changes_of_an_earlier_one(self):
+        house, n = home()
+        model = house.model()
+        entries = [consumer(n), connection(n.key, n.channels[0])]
 
+        plans, result = plan_connections(model, entries)
 
-@pytest.mark.parametrize("entries", [[], [{}], [{"kind": "other", "request": {}}], consumers() * 16])
-def test_invalid_batch_payloads_rejected(client, entries):
-    assert client.post("/api/connections/preview", json={"entries": entries}).status_code == 422
+        assert [p.ok for p in plans] == [True, True]
+        assert plans[1].address == '1/0/10'
+        assert result['ok'] is True
 
+    def test_the_same_link_without_the_first_entry_is_not_possible(self):
+        house, n = home()
 
-def test_cross_origin_commit_rejected(client):
-    result = preview(client, consumers())
-    assert client.post("/api/draft/connections", headers={"Origin": "http://evil.invalid"},
-                       json={"entries": consumers(), "preview_token": result["preview_token"]}).status_code == 403
-    assert client.get("/api/draft").json() == []
+        plans, result = plan_connections(house.model(), [connection(n.key, n.channels[0])])
+
+        assert not plans[0].ok and result['ok'] is False
+
+    def test_an_entry_that_is_not_ok_changes_nothing_for_the_next_one(self):
+        house, n = home()
+        broken = consumer(n, template='unknown')
+        entries = [broken, consumer(n, name='Zweite', channel=1), connection(n.key, n.channels[0])]
+
+        plans, result = plan_connections(house.model(), entries)
+
+        assert [p.ok for p in plans] == [False, True, False]
+        assert plans[1].address == '1/0/10'
+        assert result['ok'] is False
+        assert [e['ok'] for e in result['entries']] == [False, True, False]
+
+    def test_the_answer_is_not_ok_if_any_entry_is_not_ok(self):
+        house, n = home()
+        entries = [consumer(n), consumer(n, template='unknown', name='Zweite', channel=1)]
+
+        plans, result = plan_connections(house.model(), entries)
+
+        assert [p.ok for p in plans] == [True, False]
+        assert result['ok'] is False
+
+    def test_the_answer_is_ok_only_if_every_entry_is_ok(self):
+        house, n = home()
+        entries = [consumer(n), consumer(n, name='Zweite', channel=1)]
+
+        plans, result = plan_connections(house.model(), entries)
+
+        assert [p.ok for p in plans] == [True, True]
+        assert plans[1].address == '1/0/20'
+        assert result['ok'] is True
+
+    def test_the_optional_parts_of_a_link_request_reach_the_planner(self):
+        house, n = home()
+        entry = connection(n.key, n.channels[0], name='Eigene Adresse', custom_address='7/1/20', dpt='1.001')
+
+        plans, _ = plan_connections(house.model(), [entry])
+
+        assert plans[0].ok and plans[0].address == '7/1/20'
+        assert plans[0].changes[0].name == 'Eigene Adresse'
+        assert plans[0].changes[0].dpt == {'main': 1, 'sub': 1}
+
+    def test_the_type_of_a_custom_address_comes_from_the_request(self):
+        house, n = home()
+        house.objects[n.key]['dpts'] = []
+        house.objects[n.channels[0]]['dpts'] = []
+        entry = connection(n.key, n.channels[0], name='Eigene Adresse', custom_address='7/1/20', dpt='1.002')
+
+        plans, _ = plan_connections(house.model(), [entry])
+
+        assert plans[0].changes[0].dpt == {'main': 1, 'sub': 2}
+
+    def test_a_link_request_without_the_optional_parts_asks_for_a_function(self):
+        house, n = home()
+
+        plans, _ = plan_connections(house.model(), [connection(n.key, n.channels[0])])
+
+        assert plans[0].address is None and plans[0].changes == ()
+
+    def test_the_token_covers_the_project_and_the_entries(self):
+        house, n = home()
+        model = house.model()
+        entries = [consumer(n)]
+
+        _, result = plan_connections(model, entries)
+        _, again = plan_connections(model, entries)
+        _, other = plan_connections(model, [consumer(n, name='Andere')])
+
+        assert result['preview_token'] == digest({'project': model.project_data(), 'entries': entries})
+        assert again['preview_token'] == result['preview_token']
+        assert other['preview_token'] != result['preview_token']
+
+    def test_the_token_is_taken_from_the_project_before_the_first_entry(self):
+        house, n = home()
+        model = house.model()
+
+        _, result = plan_connections(model, [consumer(n), consumer(n, name='Zwei', channel=1)])
+
+        assert result['preview_token'] == digest({'project': model.project_data(), 'entries': [
+            consumer(n), consumer(n, name='Zwei', channel=1)]})
+
+    def test_the_project_and_the_entries_stay_as_they_are(self):
+        house, n = home()
+        model = house.model()
+        before = model.project_data()
+        entries = [consumer(n), connection(n.key, n.channels[0])]
+        kept = copy.deepcopy(entries)
+
+        plan_connections(model, entries)
+
+        assert model.project_data() == before
+        assert entries == kept

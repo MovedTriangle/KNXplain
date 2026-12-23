@@ -1,477 +1,788 @@
-"""The focus graph of one function unit: neighbours left and right, depth 1 or 2, hidden connections, candidates."""
-import copy
-
+"""Tests of `projects.focus`: the focus graph of one function unit with its direct neighbours."""
 import pytest
-from fastapi.testclient import TestClient
-from projects.test_app import client  # noqa: F401  (fixture `client` of the project app)
 
-from knxplain.projects import focus
-from knxplain.projects.changes import LinkObject
-from knxplain.projects.focus import focus_graph
-from knxplain.projects.functions import plan_function
-from knxplain.projects.model import ProjectModel
+from configuration.conftest import refused
+from downloads.ids import safe_id
+from knxplain.projects.focus import (
+    MAX_CANDIDATES, MAX_FILTER, MAX_NEIGHBOUR_TOTAL, MAX_NEIGHBOURS, _also, _anchor, _center, _checked_filter, _fold,
+    _free, _hidden, _is_sender, _matches, _members, _node, _others_on, _roles, _Scope, _split, focus_graph)
+from projects.linking_data import TEMPERATURE_DPT, House, fresh_caches, german, home, info, planned, says  # noqa: F401
 
-ACTOR = "2917dbd20f7b5633ba519ca8077600e1"
-BUTTON = "d956304dff2b56398d1da7d0929d43d1"
-SWITCH_A, SWITCH_B, TEMPERATURE = (f"{BUTTON}/O-{n}" for n in (1, 2, 3))
-CH1, CH2, DIMMER, CH4 = (f"{ACTOR}/O-{n}" for n in (1, 2, 3, 4))
-EXTRA_SENDER, FREE_SENDER, FREE_RECEIVER = f"{BUTTON}/O-7", f"{BUTTON}/O-8", f"{ACTOR}/O-8"
-
+ROLES = {'1/0/10': ('Switching', 'command'), '1/0/11': ('Switch status', 'status')}
 
-def add_object(raw: dict, device: str, number: int, like: str, **flags: bool) -> str:
-    """A free copy of an existing object with its own number and the given flag changes."""
-    object_id = f"{device}/O-{number}"
-    obj = copy.deepcopy(raw["communication_objects"][like])
-    obj.update(number=number, text=f"Extra {number}", function_text="Extra", group_address_links=[])
-    obj["flags"].update(flags)
-    raw["communication_objects"][object_id] = obj
-    raw["devices"][device]["communication_object_ids"].append(object_id)
-    return object_id
 
+def scene(extra_group=True):
+    """The function `Licht` (switch) in the kitchen: the button and channel 1 on the command address, the status
+    object of the actuator on the feedback address. The button, channel 3 and the living room button also sit on
+    5/5/5."""
+    house, n = home()
+    if extra_group:
+        house.group('5/5/5', 'Szene')
+        for oid in (n.key, n.key_living, n.channels[2]):
+            house.objects[oid]['group_address_links'] = ['5/5/5']
+    model, plan = planned(house.model(), room=n.kitchen, dpts={'switch_status': '1.011'},
+                          bindings={'switch': [n.channels[0], n.key], 'switch_status': [n.status]})
+    return model, plan.function['id'], n, house
 
-def with_function(model: ProjectModel, bindings: dict[str, list[str]], name: str = "Deckenlicht") -> tuple[ProjectModel, str]:
-    plan = plan_function(model, template_id="switch", name=name, room_id="R-1", bindings=bindings)
-    assert plan.ok, plan.errors
-    return model.with_changes(list(plan.changes)), plan.function["id"]
 
+class TestFold:
+    @pytest.mark.parametrize('text,folded', [
+        ('Küche', 'kuche'), ('Straße', 'strasse'), ('STRASSE', 'strasse'), ('Ärger', 'arger'), ('Ōl', 'ol'),
+        ('', ''), ('Abc', 'abc'), ('ẞ', 'ss'), ('Größe', 'grosse'),
+    ], ids=safe_id)
+    def test_a_text_loses_case_and_accents(self, text, folded):
+        assert _fold(text) == folded
 
-@pytest.fixture
-def wide(model: ProjectModel) -> ProjectModel:
-    """The fixture plus a third sender on the button and two free objects (one sender, one receiver)."""
-    raw = model.project_data()
-    add_object(raw, BUTTON, 7, SWITCH_B)
-    add_object(raw, BUTTON, 8, SWITCH_B)
-    add_object(raw, ACTOR, 8, CH2)
-    return ProjectModel(raw)
+    def test_a_capital_sharp_s_becomes_two_letters(self):
+        assert _fold('GROẞ') == 'gross'
 
 
-@pytest.fixture
-def unit(wide: ProjectModel) -> tuple[ProjectModel, str]:
-    """A function with 3 senders (button objects) and 2 receivers (actuator channels)."""
-    return with_function(wide, {"switch": [SWITCH_A, SWITCH_B, EXTRA_SENDER, CH2, CH4]})
+class TestCheckedFilter:
+    def test_a_filter_is_folded(self):
+        assert _checked_filter('Küche') == 'kuche'
 
+    def test_blanks_are_collapsed_and_trimmed(self):
+        assert _checked_filter('  eins \t zwei\n ') == 'eins zwei'
 
-def ids(nodes: list[dict]) -> list[str]:
-    return [node["id"] for node in nodes]
+    @pytest.mark.parametrize('value', [None, 5, 1.5, ('a',), b'abc'], ids=safe_id)
+    def test_a_value_that_is_no_text_is_an_empty_filter(self, value):
+        assert _checked_filter(value) == ''
 
+    def test_a_filter_of_the_maximum_length_is_allowed(self):
+        assert _checked_filter('a' * MAX_FILTER) == 'a' * MAX_FILTER
 
-# --- the graph -----------------------------------------------------------------------------------------------------
+    def test_a_longer_filter_is_refused(self):
+        with refused():
+            _checked_filter('a' * (MAX_FILTER + 1))
 
-def test_a_function_with_three_senders_and_two_receivers_shows_all_of_them(unit: tuple[ProjectModel, str]) -> None:
-    model, function_id = unit
-    graph = focus_graph(model, function_id, 1)
-    assert len(graph["senders"]) == 3 and len(graph["receivers"]) == 2
-    assert set(ids(graph["senders"])) == {SWITCH_A, SWITCH_B, EXTRA_SENDER}
-    assert set(ids(graph["receivers"])) == {CH2, CH4}
-    assert graph["depth"] == 1
-
+    def test_the_length_counts_after_the_blanks_are_collapsed(self):
+        assert _checked_filter('a' * 40 + '     ' + 'b' * 39) == 'a' * 40 + ' ' + 'b' * 39
 
-def test_the_center_names_the_function_and_its_addresses(unit: tuple[ProjectModel, str]) -> None:
-    model, function_id = unit
-    center = focus_graph(model, function_id, 1)["center"]
-    assert center["id"] == function_id and center["name"] == "Deckenlicht" and center["kind"] == "function"
-    assert "Licht schalten" in center["sub"] and "Küche" in center["sub"]
-    assert [a["address"] for a in center["addresses"]] == ["1/0/10"]
-    assert center["addresses"][0]["label"] == "Schalten"
-
-
-def test_the_center_names_the_room_and_the_trade(unit: tuple[ProjectModel, str]) -> None:
-    model, function_id = unit
-    center = focus_graph(model, function_id, 1)["center"]
-    assert center["room"] == "Haus › EG › Küche" and center["trade"] == "Beleuchtung"
-
-
-def test_a_neighbour_names_its_device_its_object_its_address_and_its_role(unit: tuple[ProjectModel, str]) -> None:
-    model, function_id = unit
-    receiver = next(n for n in focus_graph(model, function_id, 1)["receivers"] if n["id"] == CH2)
-    assert receiver["name"] == "Aktor" and "Objekt 2" in receiver["sub"]
-    assert receiver["address"] == "1/0/10" and receiver["role"] == "Schalten" and receiver["kind"] == "actuator"
-    sender = next(n for n in focus_graph(model, function_id, 1)["senders"] if n["id"] == SWITCH_B)
-    assert sender["name"] == "Taster" and sender["kind"] == "sensor"
-
-
-def test_the_neighbours_are_sorted_by_device_and_object_number(unit: tuple[ProjectModel, str]) -> None:
-    model, function_id = unit
-    graph = focus_graph(model, function_id, 1)
-    assert ids(graph["senders"]) == [SWITCH_A, SWITCH_B, EXTRA_SENDER]
-    assert ids(graph["receivers"]) == [CH2, CH4]
-
-
-def test_hidden_counts_the_connections_outside_the_view(unit: tuple[ProjectModel, str]) -> None:
-    """Project links: ch1 and switch A on 1/1/1 (2) plus the 5 of the function. Depth 1 shows the 5 of the function."""
-    model, function_id = unit
-    assert focus_graph(model, function_id, 1)["hidden"] == 2
-
-
-def test_depth_two_adds_the_other_addresses_of_the_neighbours(unit: tuple[ProjectModel, str]) -> None:
-    """Switch A also sits on 1/1/1 (shared with ch1): that is a neighbour of a neighbour."""
-    model, function_id = unit
-    shallow = focus_graph(model, function_id, 1)
-    deep = focus_graph(model, function_id, 2)
-    assert all(node["also"] == [] for node in shallow["senders"] + shallow["receivers"])
-    switch_a = next(n for n in deep["senders"] if n["id"] == SWITCH_A)
-    ch1 = model.objects[CH1]
-    assert switch_a["also"] == [{"address": "1/1/1", "name": "Küche-Licht", "function_id": "", "function_name": "",
-                                 "neighbours": [{"id": CH1, "name": "Aktor", "sub": ch1.label}], "others": 0}]
-    assert all(node["also"] == [] for node in deep["senders"] + deep["receivers"] if node["id"] != SWITCH_A)
-    assert deep["hidden"] == 0  # ch1 on 1/1/1 is listed by name now, so no link is left out
-
-
-SHARED = "1/1/7"  # a group address of the fixture without members
+    def test_the_limits_are_the_documented_ones(self):
+        assert (MAX_CANDIDATES, MAX_FILTER, MAX_NEIGHBOURS, MAX_NEIGHBOUR_TOTAL) == (50, 80, 5, 50)
 
-
-def share(model: ProjectModel, *object_ids: str) -> ProjectModel:
-    return model.with_changes([LinkObject(object_id, SHARED) for object_id in object_ids])
-
-
-def also_of(graph: dict, object_id: str) -> dict:
-    node = next(n for n in graph["senders"] + graph["receivers"] if n["id"] == object_id)
-    return next(entry for entry in node["also"] if entry["address"] == SHARED)
-
-
-def test_the_neighbours_of_a_neighbour_are_listed_by_name_without_the_nodes_of_the_graph(unit: tuple[ProjectModel, str]) -> None:
-    """Switch B and ch2 are nodes and share 1/1/7 with a free sender: B's list holds the sender, neither B itself nor ch2."""
-    model, function_id = unit
-    linked = share(model, SWITCH_B, CH2, FREE_SENDER)
-    entry = also_of(focus_graph(linked, function_id, 2), SWITCH_B)
-    assert [other["id"] for other in entry["neighbours"]] == [FREE_SENDER]
-    assert entry["neighbours"][0]["name"] == "Taster" and "Objekt 8" in entry["neighbours"][0]["sub"]
-    assert entry["others"] == 0
-
-
-def test_the_name_list_per_address_is_capped_sorted_and_the_rest_is_counted(unit: tuple[ProjectModel, str]) -> None:
-    model, function_id = unit
-    raw = model.project_data()
-    extra = [add_object(raw, ACTOR, number, CH2) for number in range(20, 28)]
-    linked = share(ProjectModel(raw), SWITCH_B, *extra)
-    entry = also_of(focus_graph(linked, function_id, 2), SWITCH_B)
-    names = [other["id"] for other in entry["neighbours"]]
-    assert names == extra[:focus.MAX_NEIGHBOURS] and len(set(names)) == len(names)
-    assert entry["others"] == len(extra) - focus.MAX_NEIGHBOURS
-    assert focus_graph(linked, function_id, 2) == focus_graph(linked, function_id, 2)
-
-
-def test_the_name_list_of_one_answer_is_bounded_and_the_remainder_is_counted(unit: tuple[ProjectModel, str], monkeypatch: pytest.MonkeyPatch) -> None:
-    """Budget 3: switch A's list takes ch1 (1 name), switch B's list gets the other 2 of its 10 and counts the rest."""
-    model, function_id = unit
-    raw = model.project_data()
-    extra = [add_object(raw, ACTOR, number, CH2) for number in range(20, 30)]
-    linked = share(ProjectModel(raw), SWITCH_B, *extra)
-    monkeypatch.setattr(focus, "MAX_NEIGHBOUR_TOTAL", 3)
-    graph = focus_graph(linked, function_id, 2)
-    entries = [e for n in graph["senders"] + graph["receivers"] for e in n["also"]]
-    assert sum(len(e["neighbours"]) for e in entries) == 3
-    entry = also_of(graph, SWITCH_B)
-    assert len(entry["neighbours"]) == 2 and len(entry["neighbours"]) + entry["others"] == len(extra)
-
-
-def test_hidden_at_depth_two_counts_the_links_of_the_listed_names_as_shown(unit: tuple[ProjectModel, str]) -> None:
-    model, function_id = unit
-    linked = share(model, SWITCH_B, FREE_SENDER)
-    total = sum(len(o.group_addresses) for o in linked.objects.values())
-    deep = focus_graph(linked, function_id, 2)
-    assert deep["hidden"] == total - 9  # unit 5 links, (A, 1/1/1), (ch1, 1/1/1), (B, shared), (free sender, shared)
-    shallow = focus_graph(linked, function_id, 1)
-    assert shallow["hidden"] == total - 5  # unit 5 links
-
-
-def test_an_other_address_of_a_neighbour_names_the_function_that_owns_it(unit: tuple[ProjectModel, str]) -> None:
-    model, first = unit
-    second_model, second = with_function(model, {"switch": [FREE_SENDER, SWITCH_B]}, "Zweites Licht")
-    switch_b = next(n for n in focus_graph(second_model, first, 2)["senders"] if n["id"] == SWITCH_B)
-    assert [(a["function_id"], a["function_name"]) for a in switch_b["also"]] == [(second, "Zweites Licht")]
-
-
-def test_a_dual_direction_object_stands_on_the_side_of_its_role(wide: ProjectModel) -> None:
-    """A switching actuator that also sends is a receiver of a command role but a sender of a status role."""
-    raw = wide.project_data()
-    for object_id in (CH2, CH4):
-        raw["communication_objects"][object_id]["flags"].update(transmit=True)
-    model, function_id = with_function(ProjectModel(raw), {"switch": [SWITCH_B, CH2], "switch_status": [CH4]})
-    graph = focus_graph(model, function_id, 1)
-    assert set(ids(graph["senders"])) == {SWITCH_B, CH4}
-    assert ids(graph["receivers"]) == [CH2]
-    assert next(n for n in graph["senders"] if n["id"] == CH4)["role"] == "Schaltstatus"
-
-
-def test_the_graph_follows_the_draft_links_not_only_the_stored_bindings(unit: tuple[ProjectModel, str]) -> None:
-    """An object linked to the address of the function later (matrix commit) appears as a neighbour."""
-    model, function_id = unit
-    linked = model.with_changes([LinkObject(FREE_SENDER, "1/0/10")])
-    assert FREE_SENDER in ids(focus_graph(linked, function_id, 1)["senders"])
-    assert focus_graph(linked, function_id, 1)["hidden"] == 2
-
-
-# --- errors --------------------------------------------------------------------------------------------------------
-
-@pytest.mark.parametrize("depth", [0, 3, -1, 10])
-def test_a_depth_other_than_one_or_two_is_refused(unit: tuple[ProjectModel, str], depth: int) -> None:
-    model, function_id = unit
-    with pytest.raises(ValueError, match="Tiefe"):
-        focus_graph(model, function_id, depth)
-
-
-def test_an_unknown_function_is_refused_with_a_german_text(model: ProjectModel) -> None:
-    with pytest.raises(LookupError, match="Diese Funktion gibt es nicht"):
-        focus_graph(model, "0" * 32, 1)
-
-
-# --- candidates ----------------------------------------------------------------------------------------------------
-
-def test_candidates_are_the_free_objects_that_fit_the_function(unit: tuple[ProjectModel, str]) -> None:
-    model, function_id = unit
-    graph = focus_graph(model, function_id, 1)
-    assert ids(graph["candidates"]["senders"]) == [FREE_SENDER]
-    assert ids(graph["candidates"]["receivers"]) == [FREE_RECEIVER]
-    assert graph["candidates_total"] == {"senders": 1, "receivers": 1}
-    candidate = graph["candidates"]["receivers"][0]
-    assert candidate["name"] == "Aktor" and "Objekt 8" in candidate["sub"] and candidate["tag"] == "1.001"
-
-
-def test_candidates_come_with_the_partner_the_connection_preview_needs(unit: tuple[ProjectModel, str]) -> None:
-    """A new sender is linked with a receiver of the function, a new receiver with a sender; both sit on the function address."""
-    model, function_id = unit
-    candidates = focus_graph(model, function_id, 1)["candidates"]
-    assert candidates["partner_of_senders"] in {CH2, CH4}
-    assert candidates["partner_of_receivers"] in {SWITCH_A, SWITCH_B, EXTRA_SENDER}
-    assert model.objects[candidates["partner_of_senders"]].group_addresses[0] == "1/0/10"
-
-
-def test_candidates_never_include_objects_that_cannot_work(unit: tuple[ProjectModel, str]) -> None:
-    """The temperature sensor sends 9.001 into a 1.001 address, the dimmer takes 3.007, the linked ch1 already has an address."""
-    model, function_id = unit
-    candidates = focus_graph(model, function_id, 1)["candidates"]
-    offered = ids(candidates["senders"]) + ids(candidates["receivers"])
-    assert TEMPERATURE not in offered and DIMMER not in offered and CH1 not in offered
-    assert not set(offered) & set(ids(focus_graph(model, function_id, 1)["senders"]))
-
-
-def test_candidates_are_capped_and_the_total_tells_how_many_there_are(unit: tuple[ProjectModel, str]) -> None:
-    model, function_id = unit
-    raw = model.project_data()
-    for number in range(20, 20 + focus.MAX_CANDIDATES + 5):
-        add_object(raw, ACTOR, number, CH2)
-    graph = focus_graph(ProjectModel(raw), function_id, 1)
-    assert len(graph["candidates"]["receivers"]) == focus.MAX_CANDIDATES
-    assert graph["candidates_total"]["receivers"] == focus.MAX_CANDIDATES + 5 + 1
-
-
-def test_a_function_without_receivers_has_no_sender_candidates(wide: ProjectModel) -> None:
-    """A new sender needs a receiver of the function to link with: without one, nothing can be offered."""
-    raw = wide.project_data()
-    raw["communication_objects"][CH2]["flags"].update(transmit=True)
-    model, function_id = with_function(ProjectModel(raw), {"switch_status": [CH2], "switch": [SWITCH_B]})
-    graph = focus_graph(model, function_id, 1)
-    assert graph["candidates"]["partner_of_receivers"] is not None
-    assert graph["receivers"] == [] and graph["candidates"]["partner_of_senders"] is None
-    assert graph["candidates"]["senders"] == []
-
-
-def test_receivers_with_the_function_address_as_a_later_address_give_no_sender_partner(wide: ProjectModel) -> None:
-    """plan_link joins the FIRST address of the partner. ch2 and ch4 sit on 1/1/7 first, so no receiver qualifies,
-    although two receivers are listed: the view must not say that the function has no receiver."""
-    first = share(wide, CH2, CH4)
-    model, function_id = with_function(first, {"switch": [SWITCH_B, CH2, CH4]})
-    assert model.objects[CH2].group_addresses == (SHARED, "1/0/10")
-    graph = focus_graph(model, function_id, 1)
-    assert ids(graph["receivers"]) == [CH2, CH4]
-    assert graph["candidates"]["partner_of_senders"] is None and graph["candidates"]["senders"] == []
-    assert graph["candidates"]["partner_of_receivers"] == SWITCH_B  # the sender still qualifies
-    assert ids(graph["candidates"]["receivers"]) == [FREE_RECEIVER]
-
-
-def test_the_anchor_is_the_first_neighbour_whose_first_address_belongs_to_the_function(wide: ProjectModel) -> None:
-    first = share(wide, CH2)
-    model, function_id = with_function(first, {"switch": [SWITCH_B, CH2, CH4]})
-    assert focus_graph(model, function_id, 1)["candidates"]["partner_of_senders"] == CH4  # ch2 has 1/1/7 first
-
-
-def test_a_function_with_two_roles_offers_candidates_only_for_the_address_of_the_partner(wide: ProjectModel) -> None:
-    """The preview joins one address. The address of the other role is not reachable here (the matrix links it)."""
-    raw = wide.project_data()
-    raw["communication_objects"][CH4]["flags"].update(transmit=True)
-    model, function_id = with_function(ProjectModel(raw), {"switch": [SWITCH_B, CH2], "switch_status": [CH4]})
-    graph = focus_graph(model, function_id, 1)
-    assert [a["address"] for a in graph["center"]["addresses"]] == ["1/0/10", "1/0/11"]
-    assert ids(graph["candidates"]["receivers"]) == [FREE_RECEIVER]
-
-
-def two_roles(wide: ProjectModel) -> tuple[ProjectModel, str]:
-    """Schalten + Status: the button (command, 1/0/10) and ch2 are the switch role, the actuator's ch4 reports on 1/0/11."""
-    raw = wide.project_data()
-    raw["communication_objects"][CH4]["flags"].update(transmit=True)
-    return with_function(ProjectModel(raw), {"switch": [SWITCH_B, CH2], "switch_status": [CH4]})
-
-
-def test_the_center_names_the_direction_of_every_address(wide: ProjectModel) -> None:
-    model, function_id = two_roles(wide)
-    addresses = focus_graph(model, function_id, 1)["center"]["addresses"]
-    assert [(a["address"], a["label"], a["direction"]) for a in addresses] == [("1/0/10", "Schalten", "command"), ("1/0/11", "Schaltstatus", "status")]
-
-
-def test_a_new_receiver_never_defaults_onto_the_feedback_address(wide: ProjectModel) -> None:
-    """Senders sort [ch4 (status, 1/0/11), button (command, 1/0/10)]: the anchor is the button, not the actuator's status object."""
-    model, function_id = two_roles(wide)
-    graph = focus_graph(model, function_id, 1)
-    assert ids(graph["senders"]) == [CH4, SWITCH_B]
-    assert graph["candidates"]["partner_of_receivers"] == SWITCH_B
-    assert model.objects[SWITCH_B].group_addresses[0] == "1/0/10"
-
-
-def test_a_new_sender_never_defaults_onto_the_feedback_address_either(wide: ProjectModel) -> None:
-    """A sender joins the first address of a receiver neighbour. A receiver of the status role sorts first here and is skipped:
-    a new sender belongs on the command address (command roles are the ones senders drive)."""
-    raw = wide.project_data()
-    raw["communication_objects"][CH4]["flags"].update(transmit=True)
-    early = add_object(raw, ACTOR, 0, CH2)  # number 0: sorts before ch2
-    model, function_id = with_function(ProjectModel(raw), {"switch": [SWITCH_B, CH2], "switch_status": [CH4, early]})
-    graph = focus_graph(model, function_id, 1)
-    assert ids(graph["receivers"]) == [early, CH2]
-    assert model.objects[early].group_addresses[0] == "1/0/11"
-    assert graph["candidates"]["partner_of_senders"] == CH2
-
-
-def test_when_only_a_status_object_can_anchor_it_is_still_offered_and_the_center_marks_the_address_as_status(wide: ProjectModel) -> None:
-    """The button sits on another address first, so only ch4 (feedback address 1/0/11) qualifies: offered, but flagged by the
-    direction of its address in the center, which the view turns into a visible warning."""
-    raw = wide.project_data()
-    raw["communication_objects"][CH4]["flags"].update(transmit=True)
-    first = share(ProjectModel(raw), SWITCH_B)
-    model, function_id = with_function(first, {"switch": [SWITCH_B, CH2], "switch_status": [CH4]})
-    graph = focus_graph(model, function_id, 1)
-    partner = graph["candidates"]["partner_of_receivers"]
-    assert partner == CH4 and model.objects[CH4].group_addresses[0] == "1/0/11"
-    directions = {a["address"]: a["direction"] for a in graph["center"]["addresses"]}
-    assert directions[model.objects[partner].group_addresses[0]] == "status"
-    assert ids(graph["candidates"]["receivers"]) == [FREE_RECEIVER]
-
-
-def test_the_model_never_puts_one_object_on_two_roles_of_a_function(wide: ProjectModel) -> None:
-    """Why a node has one unit address in practice: linking an object to a second role address of the same function is refused."""
-    raw = wide.project_data()
-    raw["communication_objects"][CH4]["flags"].update(transmit=True)
-    model, _ = with_function(ProjectModel(raw), {"switch": [SWITCH_B, CH2], "switch_status": [CH4]})
-    with pytest.raises(ValueError, match="nur eine Rolle"):
-        model.with_changes([LinkObject(FREE_SENDER, "1/0/10"), LinkObject(FREE_SENDER, "1/0/11")])
-
-
-def test_hidden_counts_the_link_of_a_node_to_the_address_of_another_function(unit: tuple[ProjectModel, str]) -> None:
-    """Switch B sits on the address of a second function: depth 1 does not show that link, depth 2 does."""
-    model, first = unit
-    both, _ = with_function(model, {"switch": [FREE_SENDER, SWITCH_B]}, "Zweites Licht")
-    total = sum(len(o.group_addresses) for o in both.objects.values())
-    on_first = 5
-    assert focus_graph(both, first, 1)["hidden"] == total - on_first
-    deep = focus_graph(both, first, 2)
-    assert deep["hidden"] == total - on_first - 1 - 2 - 1 and deep["hidden"] >= 0  # (B, second) and A/ch1 on 1/1/1; the free sender is listed
-
-
-# --- the text filter of the candidates -----------------------------------------------------------------------------
-
-def candidate_ids(graph: dict, side: str) -> list[str]:
-    return ids(graph["candidates"][side])
-
-
-def test_the_filter_narrows_the_candidates_by_device_and_object_text(unit: tuple[ProjectModel, str]) -> None:
-    model, function_id = unit
-    assert candidate_ids(focus_graph(model, function_id, 1, "aktor"), "receivers") == [FREE_RECEIVER]
-    assert candidate_ids(focus_graph(model, function_id, 1, "aktor"), "senders") == []
-    assert candidate_ids(focus_graph(model, function_id, 1, "TASTER"), "senders") == [FREE_SENDER]
-    assert candidate_ids(focus_graph(model, function_id, 1, "objekt 8"), "senders") == [FREE_SENDER]
-
-
-@pytest.mark.parametrize("text", ["kuche", "KÜCHE", "  küche  ", "eg › küche"])
-def test_the_filter_folds_case_and_umlauts_and_reads_the_room(unit: tuple[ProjectModel, str], text: str) -> None:
-    model, function_id = unit
-    graph = focus_graph(model, function_id, 1, text)
-    assert candidate_ids(graph, "senders") == [FREE_SENDER] and candidate_ids(graph, "receivers") == [FREE_RECEIVER]
-
-
-def test_a_filter_without_a_match_gives_no_candidates_and_a_zero_total(unit: tuple[ProjectModel, str]) -> None:
-    model, function_id = unit
-    graph = focus_graph(model, function_id, 1, "zzz")
-    assert graph["candidates"]["senders"] == [] and graph["candidates"]["receivers"] == []
-    assert graph["candidates_total"] == {"senders": 0, "receivers": 0}
-    assert focus_graph(model, function_id, 1, "   ")["candidates_total"] == {"senders": 1, "receivers": 1}  # blank = no filter
-
-
-def test_the_cap_applies_after_the_filter_and_the_total_counts_the_matches(unit: tuple[ProjectModel, str]) -> None:
-    """55 more receivers. Without a filter the list is cut at 50 of 56; a filter reaches a candidate behind the cut."""
-    model, function_id = unit
-    raw = model.project_data()
-    numbers = list(range(20, 75))
-    for number in numbers:
-        add_object(raw, ACTOR, number, CH2)
-    big = ProjectModel(raw)
-    plain = focus_graph(big, function_id, 1)
-    last = f"{ACTOR}/O-{numbers[-1]}"
-    assert len(plain["candidates"]["receivers"]) == focus.MAX_CANDIDATES and last not in candidate_ids(plain, "receivers")
-    narrowed = focus_graph(big, function_id, 1, "extra 74")
-    assert candidate_ids(narrowed, "receivers") == [last] and narrowed["candidates_total"]["receivers"] == 1
-    some = focus_graph(big, function_id, 1, "extra 5")
-    assert some["candidates_total"]["receivers"] == 10 and len(some["candidates"]["receivers"]) == 10
-
-
-def test_an_over_long_filter_is_refused_and_the_limit_itself_is_fine(unit: tuple[ProjectModel, str]) -> None:
-    model, function_id = unit
-    focus_graph(model, function_id, 1, "a" * focus.MAX_FILTER)
-    with pytest.raises(ValueError, match="höchstens 80 Zeichen"):
-        focus_graph(model, function_id, 1, "a" * (focus.MAX_FILTER + 1))
-    focus_graph(model, function_id, 1, " " * 200 + "aktor")  # the length counts after trimming
-
-
-def test_the_filter_does_not_touch_the_graph_itself(unit: tuple[ProjectModel, str]) -> None:
-    model, function_id = unit
-    plain, filtered = focus_graph(model, function_id, 2), focus_graph(model, function_id, 2, "zzz")
-    for key in ("center", "senders", "receivers", "hidden", "depth"):
-        assert plain[key] == filtered[key], key
-
-
-# --- the route -----------------------------------------------------------------------------------------------------
-
-def planned_function(client: TestClient) -> str:
-    from projects.test_app import add_function
-    assert add_function(client).status_code == 201
-    return next(f["id"] for f in client.get("/api/functions").json())
-
-
-def test_the_route_answers_with_the_graph(client: TestClient) -> None:  # noqa: F811
-    function_id = planned_function(client)
-    body = client.get(f"/api/focus/{function_id}").json()
-    assert body["center"]["id"] == function_id and body["depth"] == 1
-    assert {n["id"] for n in body["senders"]} == {SWITCH_B} and {n["id"] for n in body["receivers"]} == {CH2}
-    assert client.get(f"/api/focus/{function_id}", params={"depth": 2}).json()["depth"] == 2
-
-
-def test_the_route_answers_an_unknown_function_with_a_404_text(client: TestClient) -> None:  # noqa: F811
-    response = client.get(f"/api/focus/{'0' * 32}")
-    assert response.status_code == 404
-    assert response.json() == {"detail": "Diese Funktion gibt es nicht."}
-
-
-@pytest.mark.parametrize("depth", ["3", "0"])
-def test_the_route_refuses_a_bad_depth_with_a_422_text(client: TestClient, depth: str) -> None:  # noqa: F811
-    response = client.get(f"/api/focus/{planned_function(client)}", params={"depth": depth})
-    assert response.status_code == 422
-    assert isinstance(response.json()["detail"], str) and "Tiefe" in response.json()["detail"]
-
-
-def test_the_route_refuses_a_depth_that_is_no_number_with_a_422_list(client: TestClient) -> None:  # noqa: F811
-    response = client.get(f"/api/focus/{planned_function(client)}", params={"depth": "abc"})
-    assert response.status_code == 422 and isinstance(response.json()["detail"], list)
-
-
-def test_the_route_filters_the_candidates_with_q(client: TestClient) -> None:  # noqa: F811
-    function_id = planned_function(client)
-    everything = client.get(f"/api/focus/{function_id}").json()["candidates_total"]
-    body = client.get(f"/api/focus/{function_id}", params={"q": "zzz"}).json()
-    assert body["candidates"]["senders"] == [] and body["candidates"]["receivers"] == []
-    assert body["candidates_total"] == {"senders": 0, "receivers": 0} and sum(everything.values()) > 0
-    kitchen = client.get(f"/api/focus/{function_id}", params={"q": "KÜCHE"}).json()
-    assert kitchen["candidates_total"] == everything
-
-
-def test_the_route_refuses_an_over_long_q_with_a_422_text(client: TestClient) -> None:  # noqa: F811
-    response = client.get(f"/api/focus/{planned_function(client)}", params={"q": "a" * 81})
-    assert response.status_code == 422
-    assert response.json() == {"detail": "Der Filter darf höchstens 80 Zeichen lang sein."}
+
+class TestRoles:
+    def test_every_role_gives_its_address_label_and_direction(self):
+        unit = {'template_id': 'switch', 'roles': {'switch': {'address': '1/0/10'},
+                                                   'switch_status': {'address': '1/0/11'}}}
+
+        assert list(_roles(unit)) == ['1/0/10', '1/0/11']
+        assert [direction for _, direction in _roles(unit).values()] == ['command', 'status']
+        assert [label for label, _ in _roles(unit).values()] == [_label('switch', 'switch'),
+                                                                _label('switch', 'switch_status')]
+
+    def test_the_labels_are_those_of_the_template(self):
+        unit = {'template_id': 'switch', 'roles': {'switch': {'address': '1/0/10'}}}
+
+        assert _roles(unit) == {'1/0/10': (_label('switch', 'switch'), 'command')}
+
+    def test_an_unknown_template_leaves_the_role_id_and_a_command_direction(self):
+        unit = {'template_id': 'unknown', 'roles': {'switch_status': {'address': '1/0/11'}}}
+
+        assert _roles(unit) == {'1/0/11': ('switch_status', 'command')}
+
+    def test_an_unknown_role_of_a_known_template_leaves_the_role_id_and_a_command_direction(self):
+        unit = {'template_id': 'switch', 'roles': {'mystery': {'address': '1/0/11'}}}
+
+        assert _roles(unit) == {'1/0/11': ('mystery', 'command')}
+
+
+def _label(template, role):
+    from knxplain.projects.function_templates import templates
+    return next(r.label for r in templates()[template].roles if r.id == role)
+
+
+class TestMembers:
+    def test_every_object_on_an_address_of_the_function_is_listed_with_its_addresses_in_role_order(self):
+        model, fid, n, _ = scene()
+
+        found = _members(model, ROLES)
+
+        assert found == {n.channels[0]: ['1/0/10'], n.key: ['1/0/10'], n.status: ['1/0/11']}
+
+    def test_an_object_on_two_addresses_lists_both_in_the_order_of_the_roles(self):
+        house, n = home()
+        model, plan = planned(house.model(), room=n.kitchen, dpts={'switch_status': '1.011'},
+                              bindings={'switch': [n.channels[0]], 'switch_status': [n.status]})
+        raw = model.project_data()
+        raw['communication_objects'][n.channels[0]]['group_address_links'].append('1/0/11')
+        raw['group_addresses']['1/0/11']['communication_object_ids'].append(n.channels[0])
+        from knxplain.projects.model import ProjectModel
+        model = ProjectModel(raw)
+
+        assert _members(model, ROLES)[n.channels[0]] == ['1/0/10', '1/0/11']
+        assert _members(model, dict(reversed(ROLES.items())))[n.channels[0]] == ['1/0/11', '1/0/10']
+
+    def test_an_address_that_the_project_lacks_is_skipped(self):
+        model, fid, n, _ = scene()
+
+        assert _members(model, {'9/9/9': ('x', 'command')}) == {}
+
+
+class TestIsSender:
+    @staticmethod
+    def model_with(*, sends, receives, actuator):
+        house, n = home()
+        device = n.actuator if actuator else n.button
+        house.object(device, 'O-9', 9, 'Objekt', 'Test', write=receives, transmit=sends)
+        model = house.model()
+        return model, model.objects[f'{device}/O-9']
+
+    @pytest.mark.parametrize('actuator', [True, False])
+    def test_an_object_that_only_sends_is_a_sender(self, actuator):
+        model, obj = self.model_with(sends=True, receives=False, actuator=actuator)
+
+        assert _is_sender(model, obj, set()) is True
+        assert _is_sender(model, obj, {'status'}) is True
+
+    @pytest.mark.parametrize('actuator', [True, False])
+    def test_an_object_that_only_receives_is_a_receiver_whatever_the_role(self, actuator):
+        model, obj = self.model_with(sends=False, receives=True, actuator=actuator)
+
+        assert _is_sender(model, obj, set()) is False
+        assert _is_sender(model, obj, {'status'}) is False
+
+    def test_an_object_of_an_actuator_that_does_both_receives_unless_the_role_is_a_status(self):
+        model, obj = self.model_with(sends=True, receives=True, actuator=True)
+
+        assert _is_sender(model, obj, {'command'}) is False
+        assert _is_sender(model, obj, {'status'}) is True
+        assert _is_sender(model, obj, {'command', 'status'}) is True
+
+    def test_an_object_of_a_sensor_that_does_both_sends(self):
+        model, obj = self.model_with(sends=True, receives=True, actuator=False)
+
+        assert _is_sender(model, obj, {'command'}) is True
+        assert _is_sender(model, obj, set()) is True
+
+    def test_an_object_that_does_neither_follows_the_device_kind(self):
+        sensor_model, sensor = self.model_with(sends=False, receives=False, actuator=False)
+        actuator_model, actuator = self.model_with(sends=False, receives=False, actuator=True)
+
+        assert _is_sender(sensor_model, sensor, {'command'}) is True
+        assert _is_sender(actuator_model, actuator, {'command'}) is False
+        assert _is_sender(actuator_model, actuator, {'status'}) is True
+
+
+class TestSplit:
+    def test_the_members_go_to_the_side_of_their_flags_and_are_sorted(self):
+        model, fid, n, _ = scene()
+        members = _members(model, ROLES)
+
+        senders, receivers = _split(model, members, ROLES)
+
+        assert [o.id for o in senders] == [n.status, n.key]
+        assert [o.id for o in receivers] == [n.channels[0]]
+
+    def test_an_object_that_does_both_on_a_status_address_stands_on_the_sender_side(self):
+        house, n = home()
+        house.object(n.actuator, 'O-9', 9, 'Beides', 'Test', write=True, transmit=True)
+        model = house.model()
+        oid = f'{n.actuator}/O-9'
+
+        senders, receivers = _split(model, {oid: ['1/0/11']}, ROLES)
+        other_senders, other_receivers = _split(model, {oid: ['1/0/10']}, ROLES)
+
+        assert [o.id for o in senders] == [oid] and receivers == []
+        assert other_senders == [] and [o.id for o in other_receivers] == [oid]
+
+
+class TestOthersOn:
+    @staticmethod
+    def crowd(count):
+        """A function member and `count` other objects, all on the address 5/5/5."""
+        house, n = home()
+        house.group('5/5/5', 'Szene')
+        house.objects[n.key]['group_address_links'] = ['5/5/5']
+        others = []
+        for number in range(count):
+            device = house.sensor(20 + number, f'Geraet {number:02d}')
+            others.append(house.sends(device, 'O-1', 1, links=['5/5/5']))
+        return house.model(), n, others
+
+    @staticmethod
+    def scope(model, members, budget):
+        return _Scope(model, members, {}, {}, 2, [budget])
+
+    def test_the_other_objects_on_the_address_are_listed_sorted_by_device(self):
+        model, n, others = self.crowd(3)
+        scope = self.scope(model, {n.key: []}, 50)
+
+        names, left = _others_on(scope, model.objects[n.key], '5/5/5')
+
+        assert [entry['name'] for entry in names] == ['Geraet 00', 'Geraet 01', 'Geraet 02']
+        assert left == 0
+        assert set(names[0]) == {'id', 'name', 'sub'}
+        assert names[0]['id'] == others[0]
+        assert names[0]['sub'] == model.objects[others[0]].label
+
+    def test_at_most_five_are_listed_and_the_rest_is_counted(self):
+        model, n, _ = self.crowd(8)
+        scope = self.scope(model, {n.key: []}, 50)
+
+        names, left = _others_on(scope, model.objects[n.key], '5/5/5')
+
+        assert len(names) == MAX_NEIGHBOURS == 5
+        assert left == 3
+
+    def test_exactly_five_leave_nothing_over(self):
+        model, n, _ = self.crowd(5)
+
+        names, left = _others_on(self.scope(model, {n.key: []}, 50), model.objects[n.key], '5/5/5')
+
+        assert (len(names), left) == (5, 0)
+
+    def test_the_budget_is_used_up_by_what_is_listed(self):
+        model, n, _ = self.crowd(3)
+        scope = self.scope(model, {n.key: []}, 50)
+
+        _others_on(scope, model.objects[n.key], '5/5/5')
+
+        assert scope.budget == [47]
+
+    def test_a_small_budget_cuts_the_list_and_the_rest_is_counted(self):
+        model, n, _ = self.crowd(4)
+        scope = self.scope(model, {n.key: []}, 2)
+
+        names, left = _others_on(scope, model.objects[n.key], '5/5/5')
+
+        assert (len(names), left) == (2, 2)
+        assert scope.budget == [0]
+
+    @pytest.mark.parametrize('budget', [0, -3])
+    def test_an_empty_or_negative_budget_lists_nobody(self, budget):
+        model, n, _ = self.crowd(2)
+        scope = self.scope(model, {n.key: []}, budget)
+
+        names, left = _others_on(scope, model.objects[n.key], '5/5/5')
+
+        assert (names, left) == ([], 2)
+        assert scope.budget == [budget]
+
+    def test_the_object_itself_and_the_objects_of_the_graph_are_left_out(self):
+        model, n, others = self.crowd(3)
+        scope = self.scope(model, {n.key: [], others[0]: []}, 50)
+
+        names, left = _others_on(scope, model.objects[n.key], '5/5/5')
+
+        assert [entry['id'] for entry in names] == others[1:]
+        assert left == 0
+
+    def test_the_budget_is_not_touched_when_nobody_is_listed(self):
+        model, n, _ = self.crowd(0)
+        scope = self.scope(model, {n.key: []}, 7)
+
+        assert _others_on(scope, model.objects[n.key], '5/5/5') == ([], 0)
+        assert scope.budget == [7]
+
+
+class TestAlso:
+    def test_the_other_addresses_of_an_object_are_listed_with_their_name_and_owner(self):
+        model, fid, n, _ = scene()
+        raw = model.project_data()
+        owners = {'5/5/5': {'id': 'f' * 32, 'name': 'Szene Licht'}}
+        scope = _Scope(model, {n.key: ['1/0/10']}, ROLES, owners, 2, [50])
+
+        found = _also(scope, model.objects[n.key])
+
+        assert [entry['address'] for entry in found] == ['5/5/5']
+        entry = found[0]
+        assert entry['name'] == 'Szene'
+        assert (entry['function_id'], entry['function_name']) == ('f' * 32, 'Szene Licht')
+        assert [x['id'] for x in entry['neighbours']] == [n.channels[2], n.key_living]
+        assert entry['others'] == 0
+
+    def test_an_address_without_an_owner_has_empty_owner_fields(self):
+        model, fid, n, _ = scene()
+        scope = _Scope(model, {n.key: ['1/0/10']}, ROLES, {}, 2, [50])
+
+        entry = _also(scope, model.objects[n.key])[0]
+
+        assert (entry['function_id'], entry['function_name']) == ('', '')
+
+    def test_the_addresses_of_the_function_are_not_listed(self):
+        model, fid, n, _ = scene()
+        scope = _Scope(model, {n.key: ['1/0/10']}, ROLES, {}, 2, [50])
+
+        assert '1/0/10' not in [entry['address'] for entry in _also(scope, model.objects[n.key])]
+
+    def test_an_object_without_other_addresses_has_none(self):
+        model, fid, n, _ = scene()
+        scope = _Scope(model, {n.status: ['1/0/11']}, ROLES, {}, 2, [50])
+
+        assert _also(scope, model.objects[n.status]) == []
+
+    def test_every_address_is_asked_for_its_neighbours_in_turn(self):
+        house, n = home()
+        for address in ('5/5/5', '6/6/6'):
+            house.group(address, address)
+            house.objects[n.key]['group_address_links'].append(address)
+            other = house.sensor(30 + int(address[0]), f'Nachbar {address}')
+            house.sends(other, 'O-1', 1, links=[address])
+        model = house.model()
+        scope = _Scope(model, {n.key: []}, ROLES, {}, 2, [50])
+
+        found = _also(scope, model.objects[n.key])
+
+        assert [(e['address'], [x['name'] for x in e['neighbours']]) for e in found] == [
+            ('5/5/5', ['Nachbar 5/5/5']), ('6/6/6', ['Nachbar 6/6/6'])]
+        assert scope.budget == [48]
+
+
+class TestNode:
+    def test_a_node_names_object_device_addresses_roles_and_kind(self):
+        model, fid, n, _ = scene()
+        members = _members(model, ROLES)
+        scope = _Scope(model, members, ROLES, {}, 1, [50])
+
+        node = _node(scope, model.objects[n.key])
+
+        assert node == {'id': n.key, 'name': 'Taster Kueche', 'sub': model.objects[n.key].label,
+                        'address': '1/0/10', 'role': 'Switching', 'kind': 'sensor', 'also': []}
+
+    def test_a_node_of_an_actuator_is_an_actuator(self):
+        model, fid, n, _ = scene()
+        scope = _Scope(model, _members(model, ROLES), ROLES, {}, 1, [50])
+
+        assert _node(scope, model.objects[n.channels[0]])['kind'] == 'actuator'
+
+    def test_an_object_on_two_addresses_lists_both_with_each_role_once(self):
+        model, fid, n, _ = scene()
+        roles = {'1/0/10': ('Switching', 'command'), '1/0/11': ('Switching', 'command'),
+                 '1/0/12': ('Feedback', 'status')}
+        members = {n.key: ['1/0/10', '1/0/11', '1/0/12']}
+        scope = _Scope(model, members, roles, {}, 1, [50])
+
+        node = _node(scope, model.objects[n.key])
+
+        assert node['address'] == '1/0/10, 1/0/11, 1/0/12'
+        assert node['role'] == 'Switching, Feedback'
+
+    def test_the_other_addresses_are_listed_only_at_depth_two(self):
+        model, fid, n, _ = scene()
+        members = _members(model, ROLES)
+
+        flat = _node(_Scope(model, members, ROLES, {}, 1, [50]), model.objects[n.key])
+        deep = _node(_Scope(model, members, ROLES, {}, 2, [50]), model.objects[n.key])
+
+        assert flat['also'] == []
+        assert [entry['address'] for entry in deep['also']] == ['5/5/5']
+
+
+class TestCenter:
+    def test_the_center_names_the_function_the_room_the_trade_and_the_roles(self):
+        model, fid, n, _ = scene()
+        raw = model.project_data()
+        unit = raw['function_units'][fid]
+
+        center = _center(raw, unit, ROLES)
+
+        assert center['id'] == fid and center['name'] == 'Licht' and center['kind'] == 'function'
+        assert center['room'] == 'Haus › EG › Kueche'
+        assert center['sub'] == 'Switch light · Haus › EG › Kueche'
+        assert center['trade'] == 'Lighting'
+        assert center['addresses'] == [{'address': '1/0/10', 'label': 'Switching', 'direction': 'command'},
+                                       {'address': '1/0/11', 'label': 'Switch status', 'direction': 'status'}]
+
+    def test_a_function_without_a_room_is_cross_area(self, german):
+        house, n = home()
+        model, plan = planned(house.model(), 'central', 'Alles aus', scope='central',
+                              bindings={'command': [n.channels[0]]})
+        raw = model.project_data()
+
+        center = _center(raw, raw['function_units'][plan.function['id']], {})
+
+        assert center['room'] == ''
+        assert says(center['sub'].split(' · ')[1], 'Cross-area')
+
+    def test_a_trade_that_the_project_names_is_taken_from_its_function_groups(self):
+        model, fid, n, _ = scene()
+        raw = model.project_data()
+        raw['function_groups'] = {'a' * 32: {'id': 'a' * 32, 'name': 'Meine Beleuchtung', 'main_group': 1,
+                                             'entries': []}}
+
+        assert _center(raw, raw['function_units'][fid], ROLES)['trade'] == 'Meine Beleuchtung'
+
+    def test_a_trade_without_a_group_takes_the_name_of_the_built_in_trade(self):
+        model, fid, n, _ = scene()
+        raw = model.project_data()
+        raw['function_groups'] = {'b' * 32: {'id': 'b' * 32, 'name': 'Wetter', 'main_group': 6, 'entries': []}}
+
+        assert _center(raw, raw['function_units'][fid], ROLES)['trade'] == 'Lighting'
+
+    def test_a_trade_that_nobody_names_is_empty(self):
+        model, fid, n, _ = scene()
+        raw = model.project_data()
+        raw['function_groups'] = {'b' * 32: {'id': 'b' * 32, 'name': 'Wetter', 'main_group': 6, 'entries': []}}
+        unit = {**raw['function_units'][fid], 'trade': 25}
+
+        assert _center(raw, unit, ROLES)['trade'] == ''
+
+    def test_an_unknown_template_leaves_its_id_in_the_subtitle(self):
+        model, fid, n, _ = scene()
+        raw = model.project_data()
+        unit = {**raw['function_units'][fid], 'template_id': 'unknown'}
+
+        assert _center(raw, unit, ROLES)['sub'].startswith('unknown · ')
+
+    def test_a_room_that_is_gone_is_cross_area_too(self, german):
+        model, fid, n, _ = scene()
+        raw = model.project_data()
+        unit = {**raw['function_units'][fid], 'room_id': 'missing'}
+
+        assert _center(raw, unit, ROLES)['room'] == ''
+
+    def test_a_unit_without_a_trade_has_an_empty_trade(self):
+        model, fid, n, _ = scene()
+        raw = model.project_data()
+        unit = {k: v for k, v in raw['function_units'][fid].items() if k != 'trade'}
+
+        assert _center(raw, unit, ROLES)['trade'] == ''
+
+    def test_a_function_without_a_room_is_not_placed_in_a_space_with_an_odd_identifier(self, german):
+        house, n = home()
+        model, made = planned(house.model(), 'central', 'Alles aus', scope='central',
+                              bindings={'command': [n.channels[0]]})
+        raw = model.project_data()
+        raw['locations']['Haus']['identifier'] = 'XXXX'
+
+        center = _center(raw, raw['function_units'][made.function['id']], {})
+
+        assert center['room'] == '' and says(center['sub'].split(' · ')[1], 'Cross-area')
+
+
+class TestHidden:
+    def test_the_links_of_the_project_that_the_nodes_do_not_show_are_counted(self):
+        model, fid, n, _ = scene()
+        members = _members(model, ROLES)
+        scope = _Scope(model, members, ROLES, {}, 1, [50])
+        nodes = [_node(scope, model.objects[oid]) for oid in members]
+
+        assert _hidden(model, nodes, members) == 3
+
+    def test_the_shown_links_of_depth_two_are_not_hidden(self):
+        model, fid, n, _ = scene()
+        members = _members(model, ROLES)
+        scope = _Scope(model, members, ROLES, {}, 2, [50])
+        nodes = [_node(scope, model.objects[oid]) for oid in members]
+
+        assert _hidden(model, nodes, members) == 0
+
+    def test_a_link_that_is_shown_twice_counts_once(self):
+        model, fid, n, _ = scene()
+        members = {n.key: ['1/0/10']}
+        node = {'id': n.key, 'also': [{'address': '1/0/10', 'neighbours': [{'id': n.key}]}]}
+
+        assert _hidden(model, [node], members) == 6 - 1
+
+    def test_the_count_is_never_negative(self):
+        model, fid, n, _ = scene()
+        members = {n.key: ['1/0/10', 'x', 'y', 'z', 'a', 'b', 'c', 'd']}
+
+        assert _hidden(model, [{'id': n.key, 'also': []}], members) == 0
+
+    def test_a_neighbour_on_the_other_address_is_shown(self):
+        model, fid, n, _ = scene()
+        members = {n.key: ['1/0/10']}
+        node = {'id': n.key, 'also': [{'address': '5/5/5', 'neighbours': [{'id': n.key_living}]}]}
+
+        # 6 links in all: shown are (key, 1/0/10), (key, 5/5/5) and (living, 5/5/5)
+        assert _hidden(model, [node], members) == 3
+
+
+class TestAnchor:
+    def test_the_first_neighbour_whose_first_address_is_one_of_the_function_is_the_anchor(self):
+        model, fid, n, _ = scene(extra_group=False)
+        objects = [model.objects[n.channels[0]], model.objects[n.status]]
+
+        assert _anchor(objects, ROLES).id == n.channels[0]
+
+    def test_a_neighbour_with_a_command_address_comes_before_one_with_a_status_address(self):
+        model, fid, n, _ = scene(extra_group=False)
+        objects = [model.objects[n.status], model.objects[n.channels[0]]]
+
+        assert _anchor(objects, ROLES).id == n.channels[0]
+
+    def test_a_status_address_is_the_fallback(self):
+        model, fid, n, _ = scene(extra_group=False)
+
+        assert _anchor([model.objects[n.status]], ROLES).id == n.status
+
+    def test_a_neighbour_whose_first_address_is_not_of_the_function_does_not_count(self):
+        model, fid, n, _ = scene()
+
+        assert _anchor([model.objects[n.key]], ROLES) is None
+
+    def test_an_object_without_an_address_does_not_count(self):
+        model, fid, n, _ = scene()
+
+        assert _anchor([model.objects[n.channels[1]]], ROLES) is None
+
+    def test_without_neighbours_there_is_no_anchor(self):
+        assert _anchor([], ROLES) is None
+
+    def test_of_several_status_neighbours_the_first_is_the_fallback(self):
+        house, n = home()
+        house.sends(n.actuator, 'O-6', 6, links=['1/0/11'])
+        model, fid, _, _ = scene(extra_group=False)
+        objects = [model.objects[n.status]]
+        other = info('x/O-1', addresses=('1/0/11',))
+
+        assert _anchor([other, *objects], ROLES) is other
+
+
+class TestMatches:
+    @pytest.mark.parametrize('needle,fits', [
+        ('', True), ('taster', True), ('kuche', True), ('taste', True), ('objekt 1', True), ('schalten', True),
+        ('eg › kuche', True), ('wohnen', False), ('TASTER', False), ('xyz', False),
+    ], ids=safe_id)
+    def test_the_needle_is_looked_for_in_device_object_text_and_room(self, needle, fits):
+        obj = info(name='Taster Küche', text='Taste', function='Schalten', number=1, location=('EG', 'Küche'))
+
+        assert _matches(obj, needle) is fits
+
+    def test_the_room_path_is_joined_with_the_arrow(self):
+        obj = info(name='A', location=('EG', 'Bad'))
+
+        assert _matches(obj, 'eg › bad') and not _matches(obj, 'eg bad')
+
+
+class TestFree:
+    def test_free_objects_of_sensors_and_of_actuators_are_listed_apart(self):
+        house, n = home()
+        model = house.model()
+
+        assert [o.id for o in _free(model, False, '')] == [n.key, n.key_living]
+        assert [o.id for o in _free(model, True, '')] == [*n.channels, n.status]
+
+    def test_an_object_with_an_address_is_not_free(self):
+        model, fid, n, _ = scene()
+
+        assert n.channels[0] not in [o.id for o in _free(model, True, '')]
+        assert n.key not in [o.id for o in _free(model, False, '')]
+
+    def test_the_needle_filters(self):
+        house, n = home()
+
+        assert [o.id for o in _free(house.model(), False, 'wohnen')] == [n.key_living]
+        assert [o.id for o in _free(house.model(), True, 'kanal 3')] == [n.channels[2]]
+
+    def test_the_result_is_sorted_like_the_axes(self):
+        house, n = home()
+        loose = house.sensor(9, 'Aaa', n.living)
+        house.sends(loose, 'O-1', 1)
+
+        assert [o.id for o in _free(house.model(), False, '')] == [n.key, f'{loose}/O-1', n.key_living]
+
+
+class TestFocusGraph:
+    def test_a_depth_other_than_one_or_two_is_refused(self):
+        model, fid, n, _ = scene()
+
+        for depth in (0, 3, -1, True, 1.0, '1', None):
+            with refused():
+                focus_graph(model, fid, depth)
+
+    @pytest.mark.parametrize('depth', [1, 2])
+    def test_depth_one_and_two_are_allowed(self, depth):
+        model, fid, n, _ = scene()
+
+        assert focus_graph(model, fid, depth)['depth'] == depth
+
+    def test_a_filter_that_is_too_long_is_refused(self):
+        model, fid, n, _ = scene()
+
+        with refused() as caught:
+            focus_graph(model, fid, 1, 'a' * (MAX_FILTER + 1))
+
+        assert caught.value.args[0].values == {'count': 80}
+
+    def test_a_function_that_does_not_exist_is_refused(self):
+        model, fid, n, _ = scene()
+
+        with refused(LookupError):
+            focus_graph(model, 'missing', 1)
+
+    def test_a_project_without_function_units_has_no_function_either(self):
+        house, n = home()
+
+        with refused(LookupError):
+            focus_graph(house.model(), 'missing', 1)
+
+    def test_a_free_sender_whose_data_type_does_not_fit_is_left_out(self):
+        house, n = home()
+        house.sends(n.button, 'O-9', 9, dpt=TEMPERATURE_DPT)
+        model, plan = planned(house.model(), room=n.kitchen, bindings={'switch': [n.channels[0]]})
+
+        answer = focus_graph(model, plan.function['id'], 1)
+
+        assert [c['id'] for c in answer['candidates']['senders']] == [n.key, n.key_living]
+        assert answer['candidates_total']['senders'] == 2
+
+    def test_the_depth_is_checked_before_the_filter_and_the_filter_before_the_function(self):
+        model, fid, n, _ = scene()
+
+        with refused(ValueError) as caught:
+            focus_graph(model, 'missing', 3, 'a' * 100)
+        assert caught.value.args[0].source == 'The depth must be 1 or 2.'
+        with refused(ValueError) as caught:
+            focus_graph(model, 'missing', 1, 'a' * 100)
+        assert caught.value.args[0].source == 'The filter may be at most {count} characters long.'
+
+    def test_the_answer_has_the_documented_parts(self):
+        model, fid, n, _ = scene()
+
+        answer = focus_graph(model, fid, 1)
+
+        assert set(answer) == {'center', 'senders', 'receivers', 'hidden', 'depth', 'candidates', 'candidates_total'}
+        assert set(answer['candidates']) == {'senders', 'receivers', 'partner_of_senders', 'partner_of_receivers'}
+        assert set(answer['candidates_total']) == {'senders', 'receivers'}
+
+    def test_senders_stand_left_and_receivers_right_each_sorted(self):
+        model, fid, n, _ = scene()
+
+        answer = focus_graph(model, fid, 1)
+
+        assert [node['id'] for node in answer['senders']] == [n.status, n.key]
+        assert [node['id'] for node in answer['receivers']] == [n.channels[0]]
+        assert answer['center']['id'] == fid
+
+    def test_at_depth_one_no_node_has_other_addresses_and_the_rest_is_hidden(self):
+        model, fid, n, _ = scene()
+
+        answer = focus_graph(model, fid, 1)
+
+        assert all(node['also'] == [] for node in answer['senders'] + answer['receivers'])
+        assert answer['hidden'] == 3
+
+    def test_at_depth_two_the_other_addresses_are_shown_and_not_hidden(self):
+        model, fid, n, _ = scene()
+
+        answer = focus_graph(model, fid, 2)
+
+        button = next(node for node in answer['senders'] if node['id'] == n.key)
+        assert [entry['address'] for entry in button['also']] == ['5/5/5']
+        assert [x['id'] for x in button['also'][0]['neighbours']] == [n.channels[2], n.key_living]
+        assert answer['hidden'] == 0
+
+    def test_the_owner_of_another_address_is_named(self):
+        house, n = home()
+        model, first = planned(house.model(), room=n.kitchen, bindings={'switch': [n.channels[0], n.key]})
+        model, second = planned(model, name='Zweite', room=n.kitchen,
+                                bindings={'switch': [n.channels[1], n.key_living]})
+        raw = model.project_data()
+        raw['communication_objects'][n.key]['group_address_links'].append('1/0/20')
+        raw['group_addresses']['1/0/20']['communication_object_ids'].append(n.key)
+        from knxplain.projects.model import ProjectModel
+        model = ProjectModel(raw)
+
+        answer = focus_graph(model, first.function['id'], 2)
+
+        button = next(node for node in answer['senders'] if node['id'] == n.key)
+        assert (button['also'][0]['function_id'], button['also'][0]['function_name']) == (
+            second.function['id'], 'Zweite')
+
+    def test_the_candidates_are_the_free_objects_that_can_be_linked_with_the_partner(self):
+        model, fid, n, _ = scene()
+
+        answer = focus_graph(model, fid, 1)
+
+        assert [c['id'] for c in answer['candidates']['receivers']] == [n.channels[1], n.channels[3]]
+        assert answer['candidates']['senders'] == []
+        assert answer['candidates_total'] == {'senders': 0, 'receivers': 2}
+        assert answer['candidates']['partner_of_senders'] == n.channels[0]
+        assert answer['candidates']['partner_of_receivers'] == n.status
+        assert set(answer['candidates']['receivers'][0]) == {'id', 'name', 'sub', 'room', 'tag'}
+
+    def test_a_free_sensor_object_is_a_candidate_sender(self):
+        model, fid, n, house = scene(extra_group=False)
+        model = house.model()
+        model, plan = planned(model, room=n.kitchen, bindings={'switch': [n.channels[0]]})
+
+        answer = focus_graph(model, plan.function['id'], 1)
+
+        assert [c['id'] for c in answer['candidates']['senders']] == [n.key, n.key_living]
+        assert answer['candidates']['partner_of_senders'] == n.channels[0]
+        assert answer['candidates']['partner_of_receivers'] is None
+        assert answer['candidates']['receivers'] == []
+
+    def test_the_filter_cuts_the_candidates_and_their_totals(self):
+        model, fid, n, _ = scene()
+
+        answer = focus_graph(model, fid, 1, 'kanal 2')
+
+        assert [c['id'] for c in answer['candidates']['receivers']] == [n.channels[1]]
+        assert answer['candidates_total']['receivers'] == 1
+
+    def test_the_filter_ignores_case_accents_and_extra_blanks(self):
+        house, n = home()
+        house.devices[n.actuator]['name'] = 'Aktor Küche'
+        model, plan = planned(house.model(), room=n.kitchen, bindings={'switch': [n.channels[0], n.key]})
+
+        answer = focus_graph(model, plan.function['id'], 1, '  AKTOR   kuche ')
+
+        assert [c['id'] for c in answer['candidates']['receivers']] == n.channels[1:4]
+
+    def test_a_candidate_whose_data_type_does_not_fit_is_left_out(self):
+        house, n = home()
+        house.objects[n.channels[1]]['dpts'] = [TEMPERATURE_DPT]
+        model, plan = planned(house.model(), room=n.kitchen, bindings={'switch': [n.channels[0], n.key]})
+
+        answer = focus_graph(model, plan.function['id'], 1)
+
+        assert n.channels[1] not in [c['id'] for c in answer['candidates']['receivers']]
+        assert n.channels[2] in [c['id'] for c in answer['candidates']['receivers']]
+
+    def test_without_an_anchor_there_are_no_candidates_on_that_side(self):
+        model, fid, n, _ = scene()
+        raw = model.project_data()
+        for oid in (n.channels[0], n.key, n.status):
+            raw['communication_objects'][oid]['group_address_links'].insert(0, '5/5/5')
+        raw['group_addresses']['5/5/5']['communication_object_ids'] += [n.channels[0], n.status]
+        from knxplain.projects.model import ProjectModel
+        answer = focus_graph(ProjectModel(raw), fid, 1)
+
+        assert answer['candidates']['partner_of_senders'] is None
+        assert answer['candidates']['partner_of_receivers'] is None
+        assert answer['candidates']['senders'] == [] and answer['candidates']['receivers'] == []
+
+    def test_at_most_fifty_candidates_are_listed_but_all_are_counted(self):
+        house, n = home()
+        for number in range(60):
+            house.receives(n.actuator, f'X-{number}', 100 + number, text=f'Zusatz {number:02d}')
+        model, plan = planned(house.model(), room=n.kitchen, bindings={'switch': [n.channels[0], n.key]})
+
+        answer = focus_graph(model, plan.function['id'], 1)
+
+        assert len(answer['candidates']['receivers']) == 50
+        assert answer['candidates_total']['receivers'] == 63
+
+    def test_a_function_without_neighbours_gives_empty_sides(self):
+        house, n = home()
+        model, plan = planned(house.model(), room=n.kitchen, unbound=True)
+
+        answer = focus_graph(model, plan.function['id'], 2)
+
+        assert answer['senders'] == [] and answer['receivers'] == []
+        assert answer['hidden'] == 0
+        assert answer['candidates']['partner_of_senders'] is None
+
+    def test_the_budget_for_names_is_shared_by_the_whole_answer(self):
+        house, n = home()
+        for index in range(12):
+            address = f'6/0/{index + 1}'
+            house.group(address, f'Gruppe {index}')
+            house.objects[n.key]['group_address_links'].append(address)
+            for other in range(6):
+                device = house.sensor(100 + index * 10 + other, f'Nachbar {index:02d}-{other}')
+                house.sends(device, 'O-1', 1, links=[address])
+        model, plan = planned(house.model(), room=n.kitchen, bindings={'switch': [n.channels[0], n.key]})
+
+        answer = focus_graph(model, plan.function['id'], 2)
+
+        button = next(node for node in answer['senders'] if node['id'] == n.key)
+        listed = [len(entry['neighbours']) for entry in button['also']]
+        assert sum(listed) == MAX_NEIGHBOUR_TOTAL == 50
+        assert listed[:10] == [5] * 10 and listed[10:] == [0, 0]
+        assert [entry['others'] for entry in button['also']] == [1] * 10 + [6, 6]
