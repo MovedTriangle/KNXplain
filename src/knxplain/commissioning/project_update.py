@@ -122,8 +122,11 @@ def readdress_identity_device(project, report, *, simulated=False):
 def plan_from_report(report):
     """The plan of a journal report, of either kind."""
     from knxplain.commissioning.coupler import CouplerAddressPlan
+    from knxplain.commissioning.new_devices import NewDevicePlan
     if report.get('plan_kind') == 'coupler':
         return CouplerAddressPlan.from_report(report['plan'])
+    if report.get('plan_kind') == 'new_device':
+        return NewDevicePlan(**report['plan'])
     return AddressPlan(**report['plan'])
 
 

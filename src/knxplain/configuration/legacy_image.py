@@ -7,7 +7,8 @@ storage/invalid declarations. Explicit parameter edits still require activation.
 import hashlib
 import re
 import struct
-from decimal import Decimal
+import unicodedata
+from decimal import Decimal, InvalidOperation
 
 from xknx.dpt import DPT2ByteFloat
 
@@ -42,6 +43,9 @@ class ParameterContextMissing(ValueError):
     pass
 
 
+COLOR = re.compile(r'#[0-9A-Fa-f]{6}')  # TypeColor (RGB, 24 bit): red, green, blue
+
+
 def _encoded(field,value,*,text_encoding=None,zero_terminate=False):
     info=field['info'];bits=field['bits'];width=field['width'];kind=info['kind']
     if kind in {'integer','enum','duration'}:
@@ -52,7 +56,10 @@ def _encoded(field,value,*,text_encoding=None,zero_terminate=False):
         elif not int(info['min'])<=number<=int(info['max']):raise ValueError(t("Value outside declared range"))
         return (number&((1<<bits)-1))<<(width*8-bits-field['bit_offset'])
     if kind=='float':
-        number=Decimal(value)
+        try:
+            number=Decimal(value)
+        except InvalidOperation as error:
+            raise ValueError(t("The value of a float parameter is no number.")) from error
         if not number.is_finite() or not Decimal(info['min']) <= number <= Decimal(info['max']):
             raise ValueError(t("Float outside declared range"))
         raw = (
@@ -61,9 +68,19 @@ def _encoded(field,value,*,text_encoding=None,zero_terminate=False):
             else struct.pack('>f', float(number))
         )
         return int.from_bytes(raw,'big')
+    if field['type'] is not None and _local_name(field['type'].tag)=='TypeColor':
+        if not COLOR.fullmatch(value):raise ValueError(t("A color has the form #RRGGBB"))
+        return int(value[1:],16)<<(width*8-bits-field['bit_offset'])
     if field['type'] is not None and _local_name(field['type'].tag)=='TypeText':
         if text_encoding is None:raise ParameterContextMissing(t("Original project text encoding unavailable"))
-        raw=value.encode(text_encoding,errors='strict')
+        try:
+            raw=value.encode(text_encoding,errors='strict')
+        except UnicodeEncodeError:
+            # ETS on the GVS 1.1.5: '℃' (U+2103) is written as '°C', its compatibility form (NFKC).
+            try:
+                raw=unicodedata.normalize('NFKC',value).encode(text_encoding,errors='strict')
+            except UnicodeEncodeError as error:
+                raise ValueError(t("The text cannot be stored in the text encoding of the device.")) from error
         if len(raw)+(1 if zero_terminate else 0)>width:raise ValueError(t("Encoded text exceeds declared field"))
         return int.from_bytes(raw.ljust(width,b'\0'),'big')
     raise ValueError(t("No scalar encoding for this parameter type"))
@@ -239,9 +256,7 @@ class _PolicyImage:
         """(field bits, rule) the policy writes, or None after preserving or blocking the field."""
         key=field['id'];target=field['target'];offset=field['offset'];width=field['width']
         if policy=='Background':
-            bg=self.backgrounds.get(target)
-            if bg is None:
-                self.rule(key,policy,rule,'no_background_contribution; captured_bits_preserved');return None
+            bg=self.backgrounds[target]  # rule_for returns before Background without a background
             raw=bytes.fromhex(bg['data_hex']);mask=bytes.fromhex(bg.get('mask_hex') or '00'*bg['size'])
             if offset+width>len(raw) or int.from_bytes(mask[offset:offset+width],'big')&field['mask']!=field['mask']:
                 self.preserve(field,'Background does not define every field bit');return None

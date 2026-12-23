@@ -4,10 +4,7 @@
 
 ## First project workflow
 
-Try the [offline tutorial](tutorials/first-virtual-review.md) to review a
-prepared change in a demo project. You can do it without a KNX gateway.
-
-To work on your own installation, [set up your first project](projects/set-up-project.md).
+To work on your installation, [set up your first project](projects/set-up-project.md).
 Once you can see your rooms and devices, prepare a change and check it in
 **Jobs**. Real programming requires your explicit approval of the reviewed job.
 

@@ -178,7 +178,6 @@ def templates() -> dict[str, FunctionTemplate]:
     return _templates(language())
 
 
-FREE_DPT = ""  # a role without a fixed data type takes the one of its sending object
 
 
 def template_catalog() -> list[dict]:

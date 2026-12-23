@@ -552,13 +552,6 @@ def preview_apply(model: ProjectModel, template_id: str, room_ids: list[str], bi
     return _plan(model, None, room_ids, {"template_id": template_id}, bindings, True)[1]
 
 
-def apply_template(model: ProjectModel, template_id: str, room_ids: list[str], preview_token: str,
-                   bindings: Bindings | None = None) -> list[FunctionPlan]:
-    """Only the sent objects are linked: entries without `bindings` are left out (and change the token)."""
-    included = _reviewed(_plan(model, None, room_ids, {"template_id": template_id}, bindings, False), preview_token)
-    return [plan for _, plan in included]
-
-
 def commit_template(model: ProjectModel, raw: dict, template_id: str, room_ids: list[str], preview_token: str,
                     live: set[str], bindings: Bindings | None = None) -> tuple[dict, list[str], list[FunctionPlan]]:
     """The reviewed plans and the project with their index entries. Write the index first, then the draft: a crash

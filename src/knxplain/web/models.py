@@ -11,7 +11,6 @@ class LinkRequest(BaseModel):
     sender: str
     receiver: str
     name: str | None = None
-    group: str | None = None
     custom_address: str | None = None
     dpt: str | None = None
     preview_token: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
@@ -265,6 +264,15 @@ class AddressExecuteRequest(BaseModel):
     accept: list[StrictStr] = []
 
 
+class NewDevicePreviewRequest(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    method: Literal['serial', 'button']
+    target_address: StrictStr | None = None  # None: the server takes the first free address
+    mode: Literal['simulation', 'real'] = 'simulation'
+    serial_number: StrictStr | None = None
+    detected_address: StrictStr | None = None
+
+
 class AddressRollbackRequest(BaseModel):
     model_config = ConfigDict(extra='forbid')
     mode: Literal['simulation', 'real'] = 'simulation'
@@ -294,9 +302,18 @@ class NamePatch(BaseModel):
     name: str
 
 
+class ProductChoice(BaseModel):
+    """The product the user chose for a factory-new device: one candidate of GET /api/discovery/{id}/products."""
+    model_config = ConfigDict(extra="forbid")
+    file: StrictStr
+    application_id: StrictStr
+    order_number: StrictStr
+
+
 class AdoptRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     observation_id: str
+    product: ProductChoice | None = None  # only for a device without a loaded application
 
 
 class SpaceCreate(BaseModel):
@@ -311,6 +328,33 @@ class SpacePatch(BaseModel):
     model_config = ConfigDict(extra="forbid")
     name: str | None = None
     parent_id: StrictStr | None = None
+
+
+class DummyCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: StrictStr
+    space_id: StrictStr | None = None
+
+
+class DummyPatch(BaseModel):
+    """Rename a dummy device (name), move it (space_id; null means no room), or both. A missing field stays as it is."""
+    model_config = ConfigDict(extra="forbid")
+    name: StrictStr | None = None
+    space_id: StrictStr | None = None
+
+
+class DummyObjectCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: StrictStr
+    value_type: StrictStr
+    directions: list[StrictStr]
+
+
+class DummyObjectPatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: StrictStr | None = None
+    value_type: StrictStr | None = None
+    directions: list[StrictStr] | None = None
 
 
 class AddressBody(BaseModel):

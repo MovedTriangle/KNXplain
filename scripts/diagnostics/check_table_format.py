@@ -42,7 +42,7 @@ async def main(args: argparse.Namespace) -> None:
     config = ConnectionConfig(connection_type=ConnectionType.TUNNELING, gateway_ip=args.ip, route_back=True, auto_reconnect=False)
     ok = bad = skipped = 0
     async with XKNX(connection_config=config) as xknx:
-        for address in model.scannable_devices():
+        for address in model.real_devices():
             try:
                 async with xknx.management.connection(IndividualAddress(model.individual_address(address))) as conn:
                     raw = await asyncio.wait_for(read_raw_tables(conn, await read_device_mask(conn)), 120)

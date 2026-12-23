@@ -46,11 +46,11 @@ Without a configured provider, no source file is guessed from labels or
 free-text paths from the import history. The running server was not
 reconfigured or started.
 
-For the existing files, an immediately executable offline path exists:
+Prepare an archive offline from an existing archive and an ETS project:
 
 ```sh
 .venv/bin/python scripts/offline/prepare_project_policy_image.py \
-  tests/fixtures/specification/1.1.7.zip samples/home.knxproj \
+  <archive>.zip <project>.knxproj \
   --output <new-archive>.zip
 ```
 

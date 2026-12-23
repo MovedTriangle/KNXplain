@@ -306,7 +306,8 @@ def _path_selectors(app, known, targets, refs=frozenset()) -> dict:
     found = {n: set() for n in targets} | {('ref', ref): set() for ref in refs}
 
     def walk(node, scope, values, path):
-        transform, owned = scope['transform'], False
+        """Assign scope as in object_activation: after the Assign, also after its block; copies per branch/module."""
+        transform = scope['transform']
         for child in node if node is not None else []:
             name = _local_name(child.tag)
             if name == 'ComObjectRefRef':
@@ -318,19 +319,18 @@ def _path_selectors(app, known, targets, refs=frozenset()) -> dict:
                 if key in found:
                     found[key].update(path)
             elif name == 'Assign':
-                values, owned = (values, True) if owned else (dict(values), True)
                 target, source = transform(child.get('TargetParamRefRef', '')), child.get('SourceParamRefRef')
                 value = values.get(transform(source)) if source else child.get('Value')
                 values.pop(target, None) if value is None else values.__setitem__(target, value)
-            elif name in {'choose', 'Choose'}:
+            elif name == 'choose':
                 key = transform(child.get('ParamRefId'))
                 branches = ([app._select(child, {child.get('ParamRefId'): values[key]})] if key in values
                             else _children(child, 'when'))
                 for branch in branches:
-                    walk(branch, scope, values, path if key in values else path + (key,))
+                    walk(branch, scope, dict(values), path if key in values else path + (key,))
             elif name == 'Module':
                 nested = scope['modules'].get(child.get('Id'))
-                walk(nested['dynamic'] if nested else None, nested or scope, values, path)
+                walk(nested['dynamic'] if nested else None, nested or scope, dict(values), path)
             else:
                 walk(child, scope, values, path)
     walk(scopes[0]['dynamic'], scopes[0], {**fixed, **known}, ())

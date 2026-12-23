@@ -249,8 +249,7 @@ class VirtualDevice:
         return True
 
     def description(self, obj, pid):
-        kinds = {0: 0, 1: 1, 2: 2, 3: 9, 4: 3}
-        require(obj in kinds, 'Unknown virtual object')
+        require(obj in range(5), 'Unknown virtual object')
         descriptions = {(0, 71): (4, False, 5), (0, 14): (51, True, 1), (0, 56): (4, False, 1),
                         (1, 23): (4, False, 2), (2, 23): (20, False, 2),
                         (3, 23): (18, False, 1), (4, 13): (21, False, 1)}
@@ -708,7 +707,7 @@ async def execute_journey(path, image, archive, fingerprint, *, faults=(), trans
     if table_additions is not None and after:
         table_bytes_verified = (before['group_object_table'] == after['group_object_table']
                                 and table_allocations(before)[3] == table_allocations(after)[3])
-        for obj, key, width in [(1, 'address_hex', 2), (2, 'association_hex', 4)]:
+        for obj, key in [(1, 'address_hex'), (2, 'association_hex')]:
             end = 2 + len(bytes.fromhex(after['tables'][key]))
             old = bytes.fromhex(table_allocations(before)[obj])
             new = bytes.fromhex(table_allocations(after)[obj])

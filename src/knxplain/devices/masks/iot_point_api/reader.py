@@ -67,6 +67,8 @@ def decode_json(payload):
     try:
         return json.loads(payload, object_pairs_hook=pairs,
                           parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value)))
+    except UnsupportedLayout:
+        raise
     except (ValueError, UnicodeError, RecursionError) as error:
         raise UnsupportedLayout(t("Invalid IoT JSON representation.")) from error
 

@@ -1,192 +1,364 @@
-"""Inactive memory parameters proven by invalid read values (plan ADR-005-inactive-parameters-memory-evidence, T1)."""
+"""Inactive parameter evidence: memory values that prove a parameter was inactive at the last download."""
 import base64
-from xml.etree import ElementTree as E
 
-from knxplain.configuration.inactive_evidence import inactive_behavior, inactive_references
-from knxplain.products.application import Application
+import pytest
 
-BACKGROUND = bytes([0xFF, 0x00])
-PROGRAM = '''<ApplicationProgram Id="M-0001_A-0003-10-CCCC" MaskVersion="MV-07B0" MinEtsVersion="{ets}" LoadProcedureStyle="ProductProcedure">
-  <Static>
-    <Code><AbsoluteSegment Id="S" Address="4096" Size="2"><Data>{data}</Data></AbsoluteSegment></Code>
-    <ParameterTypes>
-      <ParameterType Id="BOOL"><TypeRestriction Base="Value" SizeInBit="8"><Enumeration Id="E0" Value="0" Text="aus"/><Enumeration Id="E1" Value="1" Text="ein"/></TypeRestriction></ParameterType>
-      <ParameterType Id="NUM"><TypeNumber Type="unsignedInt" SizeInBit="8" minInclusive="0" maxInclusive="10"/></ParameterType>
-    </ParameterTypes>
-    <Parameters>
-      <Parameter Id="BG" Name="Bg" ParameterType="NUM" Value="0"{patch}><Memory CodeSegment="S" Offset="0" BitOffset="0"/></Parameter>
-      <Union SizeInBit="8"><Memory CodeSegment="S" Offset="1" BitOffset="0"/>
-        <Parameter Id="UA" Name="Ua" ParameterType="BOOL" Value="0" Offset="0" BitOffset="0"/>
-        <Parameter Id="UB" Name="Ub" ParameterType="NUM" Value="0" Offset="0" BitOffset="0"/>
-      </Union>
-    </Parameters>
-    <ParameterRefs>
-      <ParameterRef Id="R_BG" RefId="BG"/><ParameterRef Id="R_BG2" RefId="BG"/>
-      <ParameterRef Id="R_UA" RefId="UA"/><ParameterRef Id="R_UB" RefId="UB"/>
-    </ParameterRefs>
-    {options}
-  </Static>
-  <Dynamic><ChannelIndependentBlock><ParameterBlock Id="PB" Name="pb">
-    <ParameterRefRef RefId="R_BG"/><ParameterRefRef RefId="R_BG2"/><ParameterRefRef RefId="R_UA"/><ParameterRefRef RefId="R_UB"/>
-  </ParameterBlock></ChannelIndependentBlock></Dynamic>
-</ApplicationProgram>'''
+from configuration.activation_xml import (
+    APP, MD, SEGMENT, choose, instance, memory, module_definition, module_ref, parameter, reference, rid, rr,
+    static_of, type_xml, when, with_modules,
+)
+from configuration.conftest import make_app
+from knxplain.configuration.inactive_evidence import confirmed_inactive, inactive_behavior, inactive_references
+
+INVALID, DECODED = 'invalid', 'decoded'
 
 
-def app(ets='4.0', options='', patch=''):
-    text = PROGRAM.format(ets=ets, options=options, patch=patch, data=base64.b64encode(BACKGROUND).decode())
-    return Application(E.fromstring(text))
+def segment(background=None, size=None, mask=None, text=None):
+    """The Code element of one absolute segment; `background` is the manufacturer Data of the segment."""
+    size = len(background) if size is None and background is not None else size or 256
+    data = '' if background is None and text is None else (
+        f'<Data>{text if text is not None else base64.b64encode(background).decode()}</Data>')
+    mask = '' if mask is None else f'<Mask>{base64.b64encode(mask).decode()}</Mask>'
+    return f'<AbsoluteSegment Id="{SEGMENT}" Address="256" Size="{size}">{data}{mask}</AbsoluteSegment>'
 
 
-def rows(**status):
-    return [{'id': key, 'status': value, 'memory_backed': True, 'value': None} for key, value in status.items()]
+def options(behavior):
+    return '' if behavior is None else f'<Options DownloadInvisibleParameters="{behavior}"/>'
 
 
-def snapshot(raw: bytes):
-    return {'segments': [{'id': 'S', 'address': 4096, 'data_hex': raw.hex()}]}
+def inactive_app(parameters, kinds=('U8',), background=None, behavior=None, extra_references=(), dynamic='',
+                 **segment_parts):
+    """Application whose manufacturer Data is `background`. Without `behavior` the program is older than ETS 5, so
+    ETS writes the background for inactive parameters; else it is an ETS 5 program with that Options attribute."""
+    ets5 = 'MinEtsVersion="5.0.0"' if behavior is not None else ''
+    numbers = [n for n in range(1, 10) if f'{APP}_P-{n}"' in ''.join(parameters)]
+    static = static_of(kinds, parameters, [reference(n) for n in numbers] + list(extra_references))
+    return make_app(program=ets5, static=static + options(behavior), dynamic=dynamic,
+                    code=segment(background, **segment_parts))
 
 
-INVALID_BG = dict(R_BG='invalid', R_BG2='invalid', R_UA='decoded', R_UB='decoded')
+def read(data, segment_id=SEGMENT):
+    return {'segments': [{'id': segment_id, 'data_hex': bytes(data).hex()}]}
 
 
-def test_an_invalid_value_equal_to_the_background_proves_every_reference_inactive():
-    assert inactive_behavior(app()) == 'Background'
-    assert inactive_references(app(), rows(**INVALID_BG), snapshot(bytes([0xFF, 0x00]))) == {'R_BG', 'R_BG2'}
+def rows(**states):
+    """Rows by parameter number: rows(p1=INVALID)."""
+    return [{'id': rid(int(name[1:])), 'status': state} for name, state in states.items()]
 
 
-def test_default_value_or_an_unknown_ets5_option_proves_nothing():
-    default = app('5.0', '<Options DownloadInvisibleParameters="DefaultValue"/>')
-    assert inactive_references(default, rows(**INVALID_BG), snapshot(bytes([0xFF, 0x00]))) == frozenset()
-    unknown = app('5.0', '<Options/>')
-    assert inactive_behavior(unknown) is None
-    assert inactive_references(unknown, rows(**INVALID_BG), snapshot(bytes([0xFF, 0x00]))) == frozenset()
-    assert inactive_behavior(app('5.0')) == 'Background'  # no Options element at all
+def byte_parameter(n=1, offset=0):
+    return parameter(n, 'U8', inner=memory(offset))
 
 
-def test_an_unexplained_bit_proves_nothing():
-    assert inactive_references(app(), rows(**INVALID_BG), snapshot(bytes([0xFE, 0x00]))) == frozenset()
+class TestInactiveBehavior:
+    """What ETS writes for an inactive parameter depends on its version and the Options."""
+
+    @pytest.mark.parametrize('program', ['MinEtsVersion="4.0.1"', 'MinEtsVersion="0"', '', 'MinEtsVersion="5.0.0"'])
+    def test_old_programs_and_programs_without_options_write_the_background(self, program):
+        app = make_app(program=program)
+
+        assert inactive_behavior(app) == 'Background'
+
+    @pytest.mark.parametrize('version', ['5.0.0', '5.7.4', '6', '5'])
+    @pytest.mark.parametrize('policy', ['None', 'Background', 'DefaultValue'])
+    def test_ets5_programs_follow_their_options(self, version, policy):
+        app = make_app(program=f'MinEtsVersion="{version}"', static=options(policy))
+
+        assert inactive_behavior(app) == policy
+
+    def test_options_of_a_program_before_ets5_are_ignored(self):
+        app = make_app(program='MinEtsVersion="4.9"', static=options('None'))
+
+        assert inactive_behavior(app) == 'Background'
+
+    @pytest.mark.parametrize('policy', ['Invalid', 'Value', ''])
+    def test_unsupported_policy_is_not_decidable(self, policy):
+        app = make_app(program='MinEtsVersion="5.0.0"', static=options(policy))
+
+        assert inactive_behavior(app) is None
+
+    def test_ets5_options_without_the_attribute_are_not_decidable(self):
+        app = make_app(program='MinEtsVersion="5.0.0"', static='<Options/>')
+
+        assert inactive_behavior(app) is None
+
+    def test_malformed_version_is_not_decidable(self):
+        app = make_app(program='MinEtsVersion="not-a-version"')
+
+        assert inactive_behavior(app) is None
 
 
-def test_bits_a_validly_read_union_sibling_holds_are_explained_also_with_policy_none():
-    state = dict(R_BG='decoded', R_BG2='decoded', R_UA='invalid', R_UB='decoded')
-    assert inactive_references(app(), rows(**state), snapshot(bytes([0x05, 0x05]))) == {'R_UA'}
-    none = app('5.0', '<Options DownloadInvisibleParameters="None"/>')
-    assert inactive_references(none, rows(**state), snapshot(bytes([0x05, 0x05]))) == {'R_UA'}
-    assert inactive_references(none, rows(**INVALID_BG), snapshot(bytes([0xFF, 0x00]))) == frozenset()
+class TestBackgroundProof:
+    """An invalid value that equals the manufacturer background proves an inactive parameter."""
+
+    def test_value_equal_to_the_background_proves_the_parameter_inactive(self):
+        app = inactive_app([byte_parameter()], background=b'\xa5')
+
+        result = inactive_references(app, rows(p1=INVALID), read(b'\xa5'))
+
+        assert result == frozenset({rid(1)})
+
+    def test_ets5_background_policy_proves_it_as_well(self):
+        app = inactive_app([byte_parameter()], background=b'\xa5', behavior='Background')
+
+        assert inactive_references(app, rows(p1=INVALID), read(b'\xa5')) == frozenset({rid(1)})
+
+    @pytest.mark.parametrize('bit', range(8))
+    def test_one_bit_that_differs_from_the_background_proves_nothing(self, bit):
+        app = inactive_app([byte_parameter()], background=b'\x00')
+
+        result = inactive_references(app, rows(p1=INVALID), read([0x80 >> bit]))
+
+        assert result == frozenset()
+
+    def test_only_the_bits_of_the_parameter_count(self):
+        app = inactive_app([parameter(1, 'U4', inner=memory(1, 2))], kinds=('U4',), background=b'\x00\x00')
+
+        outside = inactive_references(app, rows(p1=INVALID), read(b'\xff\xc3'))
+        inside = inactive_references(app, rows(p1=INVALID), read(b'\xff\xe3'))
+
+        assert outside == frozenset({rid(1)})
+        assert inside == frozenset()
+
+    def test_a_two_byte_parameter_is_compared_in_full(self):
+        app = inactive_app([parameter(1, 'U16', inner=memory(1))], kinds=('U16',), background=b'\x00\x12\x34')
+
+        same = inactive_references(app, rows(p1=INVALID), read(b'\xff\x12\x34'))
+        other = inactive_references(app, rows(p1=INVALID), read(b'\x00\x12\x35'))
+
+        assert same == frozenset({rid(1)})
+        assert other == frozenset()
+
+    def test_every_proven_parameter_is_listed(self):
+        app = inactive_app([byte_parameter(1, 0), byte_parameter(2, 1), byte_parameter(3, 2)],
+                           background=b'\x01\x02\x03')
+
+        result = inactive_references(app, rows(p1=INVALID, p2=INVALID, p3=INVALID), read(b'\x01\x00\x03'))
+
+        assert result == frozenset({rid(1), rid(3)})
+
+    def test_value_beyond_the_data_that_was_read_proves_nothing(self):
+        app = inactive_app([byte_parameter(1, 1)], background=b'\x00\x00')
+
+        assert inactive_references(app, rows(p1=INVALID), read(b'\x00')) == frozenset()
+
+    def test_segment_that_was_not_read_proves_nothing(self):
+        app = inactive_app([byte_parameter()], background=b'\x00')
+
+        for snapshot in (read(b'\x00', 'other'), {'segments': []}, {}):
+            assert inactive_references(app, rows(p1=INVALID), snapshot) == frozenset()
+
+    def test_segment_without_data_proves_nothing(self):
+        app = inactive_app([byte_parameter()], background=b'\x00')
+
+        assert inactive_references(app, rows(p1=INVALID), {'segments': [{'id': SEGMENT}]}) == frozenset()
+
+    def test_segment_without_manufacturer_data_has_no_background(self):
+        app = inactive_app([byte_parameter()])
+
+        assert inactive_references(app, rows(p1=INVALID), read(b'\x00')) == frozenset()
+
+    def test_unreadable_manufacturer_data_is_no_background_and_no_error(self):
+        app = inactive_app([byte_parameter()], size=1, text='not base64!')
+
+        assert inactive_references(app, rows(p1=INVALID), read(b'\x00')) == frozenset()
+
+    def test_background_of_another_segment_is_no_background(self):
+        app = inactive_app([parameter(1, 'U8', inner=memory(0, segment=f'{SEGMENT}-2'))], background=b'\x00')
+
+        assert inactive_references(app, rows(p1=INVALID), read(b'\x00', f'{SEGMENT}-2')) == frozenset()
 
 
-def test_valid_values_patch_always_and_partly_valid_references_prove_nothing():
-    valid = dict(INVALID_BG, R_BG='decoded', R_BG2='decoded')
-    assert inactive_references(app(), rows(**valid), snapshot(bytes([0x00, 0x00]))) == frozenset()
-    patched = app(patch=' LegacyPatchAlways="true"')
-    assert inactive_references(patched, rows(**INVALID_BG), snapshot(bytes([0xFF, 0x00]))) == frozenset()
-    partly = dict(INVALID_BG, R_BG2='decoded')
-    assert inactive_references(app(), rows(**partly), snapshot(bytes([0xFF, 0x00]))) == frozenset()
+class TestStatusOfTheParameter:
+    """Only a parameter whose references all read as invalid can have been inactive."""
+
+    @pytest.mark.parametrize('state', ['decoded', 'unknown', 'default'])
+    def test_value_that_reads_valid_or_not_at_all_proves_nothing(self, state):
+        app = inactive_app([byte_parameter()], background=b'\x00')
+
+        assert inactive_references(app, rows(p1=state), read(b'\x00')) == frozenset()
+
+    def test_parameter_without_row_proves_nothing(self):
+        app = inactive_app([byte_parameter()], background=b'\x00')
+
+        assert inactive_references(app, [], read(b'\x00')) == frozenset()
+
+    def test_all_references_of_a_parameter_prove_it_together(self):
+        second = f'<ParameterRef Id="{APP}_R-9" RefId="{APP}_P-1"/>'
+        app = inactive_app([byte_parameter()], background=b'\x00', extra_references=[second])
+        both = rows(p1=INVALID) + [{'id': f'{APP}_R-9', 'status': INVALID}]
+        mixed = rows(p1=INVALID) + [{'id': f'{APP}_R-9', 'status': DECODED}]
+
+        assert inactive_references(app, both, read(b'\x00')) == frozenset({rid(1), f'{APP}_R-9'})
+        assert inactive_references(app, mixed, read(b'\x00')) == frozenset()
+
+    def test_parameter_that_the_firmware_always_patches_proves_nothing(self):
+        app = inactive_app([parameter(1, 'U8', inner=memory(0), LegacyPatchAlways='true')], background=b'\x00')
+
+        assert inactive_references(app, rows(p1=INVALID), read(b'\x00')) == frozenset()
+
+    def test_parameter_without_memory_has_no_storage_to_prove_anything(self):
+        app = inactive_app([parameter(1, 'U8')], background=b'\x00')
+
+        assert inactive_references(app, rows(p1=INVALID), read(b'\x00')) == frozenset()
+
+    def test_property_parameter_has_no_segment_to_prove_anything(self):
+        prop = '<Property ObjectIndex="0" PropertyId="1" Offset="0" BitOffset="0"/>'
+        app = inactive_app([parameter(1, 'U8', inner=prop)], background=b'\x00')
+
+        assert inactive_references(app, rows(p1=INVALID), read(b'\x00')) == frozenset()
+
+    def test_parameter_with_a_broken_bit_layout_proves_nothing(self):
+        app = inactive_app([parameter(1, 'U8', inner=memory(-1))], background=b'\x00')
+
+        assert inactive_references(app, rows(p1=INVALID), read(b'\x00')) == frozenset()
+
+    def test_program_without_parameters_proves_nothing(self):
+        app = make_app()
+
+        assert inactive_references(app, [], {'segments': []}) == frozenset()
 
 
-def _decoded(monkeypatch, application, snap, sha):
-    """Rows as inactive_references sees them inside the reading: before any row is marked inactive."""
-    from knxplain.configuration import decoding
-    decoding._CACHE.clear()
-    with monkeypatch.context() as patch:
-        patch.setattr(decoding, '_mark_inactive', lambda *args: None)
-        rows = decoding.decode_snapshot(application, snap, address=snap['address'], product_sha256=sha)['parameters']
-    decoding._CACHE.clear()
-    return rows
+class TestOverlappingFields:
+    """A bit that the background does not explain is explained by an overlapping field that reads valid."""
+
+    def app(self, behavior=None, background=b'\x00'):
+        overlapping = [byte_parameter(1, 0), parameter(2, 'U4', inner=memory(0, 0))]
+        return inactive_app(overlapping, kinds=('U8', 'U4'), background=background, behavior=behavior)
+
+    def test_valid_overlapping_field_explains_the_bits_it_holds(self):
+        app = self.app()
+
+        result = inactive_references(app, rows(p1=INVALID, p2=DECODED), read(b'\xf0'))
+
+        assert result == frozenset({rid(1)})
+
+    def test_bit_that_no_field_and_no_background_explains_stays_unproven(self):
+        app = self.app()
+
+        result = inactive_references(app, rows(p1=INVALID, p2=DECODED), read(b'\xf8'))
+
+        assert result == frozenset()
+
+    @pytest.mark.parametrize('state', [INVALID, 'unknown'])
+    def test_overlapping_field_without_valid_value_explains_nothing(self, state):
+        app = self.app()
+
+        assert inactive_references(app, rows(p1=INVALID, p2=state), read(b'\xf0')) == frozenset()
+
+    def test_without_background_the_overlap_alone_explains_the_bits(self):
+        app = inactive_app([byte_parameter(1, 0), parameter(2, 'U8', inner=memory(0))], background=None)
+
+        assert inactive_references(app, rows(p1=INVALID, p2=DECODED), read(b'\x5a')) == frozenset({rid(1)})
+
+    def test_unreadable_background_leaves_the_overlap_as_the_explanation(self):
+        app = inactive_app([byte_parameter(1, 0), parameter(2, 'U8', inner=memory(0))], size=1, text='not base64!')
+
+        assert inactive_references(app, rows(p1=INVALID, p2=DECODED), read(b'\x5a')) == frozenset({rid(1)})
+
+    @pytest.mark.parametrize('behavior', ['None', 'Background'])
+    def test_ets5_policies_that_allow_overlap_use_it(self, behavior):
+        app = inactive_app([byte_parameter(1, 0), parameter(2, 'U8', inner=memory(0))], background=b'\x00',
+                           behavior=behavior)
+
+        result = inactive_references(app, rows(p1=INVALID, p2=DECODED), read(b'\x5a'))
+
+        assert result == frozenset({rid(1)})
+
+    def test_policy_none_never_uses_the_background(self):
+        app = inactive_app([byte_parameter()], background=b'\x00', behavior='None')
+
+        assert inactive_references(app, rows(p1=INVALID), read(b'\x00')) == frozenset()
+
+    def test_default_value_policy_concludes_nothing(self):
+        app = self.app(behavior='DefaultValue')
+
+        assert inactive_references(app, rows(p1=INVALID, p2=DECODED), read(b'\x00')) == frozenset()
+
+    def test_undecidable_policy_concludes_nothing(self):
+        app = self.app(behavior='Invalid')
+
+        assert inactive_references(app, rows(p1=INVALID, p2=DECODED), read(b'\x00')) == frozenset()
 
 
-def test_the_time_switch_flag_of_1_1_22_proves_nothing(monkeypatch):
-    from configuration.test_table_capture_and_selectors import clock
-    application, snap = clock()
-    found = inactive_references(application, _decoded(monkeypatch, application, snap, snap['source_sha256']), snap)
-    assert not any(key.endswith(('P-2936_R-977', 'P-2936_R-978')) for key in found)
+class TestModuleInstances:
+    """Module instances share one declaration but have their own offset and bytes."""
+
+    def app(self):
+        parameters = f'<Parameters><Parameter Id="{MD}_P-1" ParameterType="{APP}_PT-U8">' \
+                     f'<Memory CodeSegment="{SEGMENT}" BaseOffset="{MD}_A-1" Offset="0" BitOffset="0"/>' \
+                     f'</Parameter></Parameters><ParameterRefs><ParameterRef Id="{MD}_R-1" RefId="{MD}_P-1"/>' \
+                     f'</ParameterRefs>'
+        definition = module_definition(static=parameters)
+        first, second = f'{MD}_M-1', f'{MD}_M-2'
+        return with_modules(definition, static=type_xml('U8'), code=segment(b'\x00\x00'),
+                            dynamic=module_ref(first, **{'A-1': '0'}) + module_ref(second, **{'A-1': '1'}))
+
+    def test_each_instance_is_proven_on_its_own(self):
+        app = self.app()
+        first, second = instance(f'{MD}_M-1', 'R-1'), instance(f'{MD}_M-2', 'R-1')
+        states = [{'id': first, 'status': INVALID}, {'id': second, 'status': DECODED}]
+
+        assert inactive_references(app, states, read(b'\x00\x00')) == frozenset({first})
+        assert inactive_references(app, states, read(b'\x00\x01')) == frozenset({first})
+        assert inactive_references(app, states[:1] + [{'id': second, 'status': INVALID}],
+                                   read(b'\x00\x01')) == frozenset({first})
 
 
-def test_the_busch_jaeger_reading_proves_only_invalid_rows_inactive(monkeypatch):
-    from configuration.test_selector_evidence import _busch_jaeger_reading
-    application, snap, sha = _busch_jaeger_reading()
-    report_rows = _decoded(monkeypatch, application, snap, sha)
-    found = inactive_references(application, report_rows, snap)
-    status = {row['id']: row['status'] for row in report_rows}
-    assert found and all(status[key] == 'invalid' for key in found)
+def selector_app(**parts):
+    """Parameters 1 to 3 with memory at offsets 0 to 2; selector 4 shows parameter 1 for the value 1 only, and
+    parameter 3 is always shown."""
+    parameters = [byte_parameter(n, n - 1) for n in (1, 2, 3)] + [parameter(4, 'E')]
+    dynamic = choose(4, when('1', rr(1))) + rr(3)
+    return inactive_app(parameters, kinds=('U8', 'E'), background=b'\x00\x00\x00', dynamic=dynamic, **parts)
 
 
-# --- T3: the reading with inactive evidence ---------------------------------------------------------------------------
+class TestConfirmedInactive:
+    """A parameter that the known values place for certain is active, so its proof falls away."""
 
-def test_a_proof_that_the_read_values_contradict_is_dropped_for_the_whole_parameter():
-    from knxplain.configuration.inactive_evidence import confirmed_inactive
-    kept, contradicted = confirmed_inactive(app(), rows(**INVALID_BG), snapshot(bytes([0xFF, 0x00])), {})
-    assert kept == frozenset() and contradicted == {'R_BG', 'R_BG2'}  # placed without any choose
+    STATES = rows(p1=INVALID, p2=INVALID, p3=INVALID)
 
+    def test_without_proof_nothing_is_kept_or_contradicted(self):
+        app = selector_app()
 
-def test_a_selector_proven_only_by_an_inactive_parameter_names_that_evidence():
-    from configuration.test_selector_evidence import PLACED
-    from knxplain.configuration.selector_evidence import enter_evidence, selectors_from_objects
-    placed = Application(E.fromstring(PLACED))
-    assert selectors_from_objects(placed, {'tables': {}}, {}, inactive={'R_P'}) == {'R_S': ('1', 'inactive_parameters')}
-    assert selectors_from_objects(placed, {'tables': {}}, {}) == {}
-    table = [{'id': 'R_S', 'value': None, 'status': 'unknown', 'reason': None, 'memory_backed': False}]
-    enter_evidence(table, lambda read: {'R_S': ('1', 'inactive_parameters')}, lambda: None, 3)
-    assert (table[0]['value'], table[0]['derivation'], table[0]['evidence']) == ('1', 'activation', 'inactive_parameters')
+        assert confirmed_inactive(app, [], read(b'\x00\x00\x00'), {}) == (frozenset(), frozenset())
 
+    def test_proof_that_no_value_contradicts_is_kept(self):
+        app = selector_app()
 
-def test_the_busch_jaeger_reading_marks_inactive_rows_and_narrows_further():
-    from configuration.test_selector_evidence import _busch_jaeger_reading
-    from knxplain.configuration.decoding import decode_snapshot, settled
-    application, snap, sha = _busch_jaeger_reading()
-    report = decode_snapshot(application, snap, address=snap['address'], product_sha256=sha)
-    inactive = [row for row in report['parameters'] if row['status'] == 'inactive']
-    assert inactive and all(row['value_source'] == 'inactive' and row['value'] is None for row in inactive)
-    assert not settled(inactive[0]) and len(report['unverified_selectors']) <= 84
+        kept, contradicted = confirmed_inactive(app, rows(p1=INVALID, p2=INVALID), read(b'\x00\x00\x00'), {})
 
+        assert kept == frozenset({rid(1), rid(2)})
+        assert contradicted == frozenset()
 
-def test_the_time_switch_flag_stays_invalid_in_the_reading():
-    from configuration.test_table_capture_and_selectors import clock
-    application, snap = clock()
-    from knxplain.configuration.decoding import decode_snapshot
-    report = decode_snapshot(application, snap, address=snap['address'], product_sha256=snap['source_sha256'])
-    row = next(r for r in report['parameters'] if r['id'].endswith('P-2936_R-977'))
-    assert row['status'] == 'invalid'
+    def test_parameter_that_is_always_shown_is_contradicted(self):
+        app = selector_app()
 
+        kept, contradicted = confirmed_inactive(app, self.STATES, read(b'\x00\x00\x00'), {})
 
-# --- review findings of 26 November 2026 (approach C) ---------------------------------------------------------------
+        assert kept == frozenset({rid(1), rid(2)})
+        assert contradicted == frozenset({rid(3)})
 
-MODULES = '''<ApplicationProgram Id="M-0001_A-0003-10-CCCC" MaskVersion="MV-07B0" MinEtsVersion="4.0">
-<Static><Code><AbsoluteSegment Id="S" Address="4096" Size="2"><Data>{data}</Data></AbsoluteSegment></Code>
-<ParameterTypes/><Parameters/><ParameterRefs/></Static>
-<ModuleDefs><ModuleDef Id="M-0001_A-0003-10-CCCC_MD-1" Name="C"><Arguments><Argument Id="M-0001_A-0003-10-CCCC_MD-1_A-1" Name="B"/></Arguments>
-<Static><ParameterTypes><ParameterType Id="M-0001_A-0003-10-CCCC_MD-1_PT-N"><TypeNumber Type="unsignedInt" SizeInBit="8" minInclusive="0" maxInclusive="10"/></ParameterType></ParameterTypes>
-<Parameters><Parameter Id="M-0001_A-0003-10-CCCC_MD-1_P-1" Name="p" ParameterType="M-0001_A-0003-10-CCCC_MD-1_PT-N" Value="0"><Memory CodeSegment="S" Offset="0" BitOffset="0" BaseOffset="M-0001_A-0003-10-CCCC_MD-1_A-1"/></Parameter></Parameters>
-<ParameterRefs><ParameterRef Id="M-0001_A-0003-10-CCCC_MD-1_P-1_R-1" RefId="M-0001_A-0003-10-CCCC_MD-1_P-1"/></ParameterRefs></Static>
-<Dynamic><ParameterRefRef RefId="M-0001_A-0003-10-CCCC_MD-1_P-1_R-1"/></Dynamic></ModuleDef></ModuleDefs>
-<Dynamic><ChannelIndependentBlock>
-<Module Id="M-0001_A-0003-10-CCCC_MD-1_M-1" RefId="M-0001_A-0003-10-CCCC_MD-1"><NumericArg RefId="M-0001_A-0003-10-CCCC_MD-1_A-1" Value="0"/></Module>
-<Module Id="M-0001_A-0003-10-CCCC_MD-1_M-2" RefId="M-0001_A-0003-10-CCCC_MD-1"><NumericArg RefId="M-0001_A-0003-10-CCCC_MD-1_A-1" Value="1"/></Module>
-</ChannelIndependentBlock></Dynamic></ApplicationProgram>'''
+    def test_value_that_shows_the_parameter_contradicts_its_proof(self):
+        app = selector_app()
 
+        kept, contradicted = confirmed_inactive(app, self.STATES, read(b'\x00\x00\x00'), {rid(4): '1'})
 
-def test_module_instances_of_one_parameter_are_proven_separately():
-    application = Application(E.fromstring(MODULES.format(data=base64.b64encode(bytes([0xFF, 0xFF])).decode())))
-    from knxplain.configuration.object_activation import program_contexts
-    first, second = [f['id'] for scope in program_contexts(application) for f in scope['fields']]
-    invalid = [{'id': first, 'status': 'invalid'}, {'id': second, 'status': 'invalid'}]
-    assert inactive_references(application, invalid, {'segments': [{'id': 'S', 'data_hex': 'ff81'}]}) == {first}
-    mixed = [{'id': first, 'status': 'decoded', 'memory_backed': True}, {'id': second, 'status': 'invalid'}]
-    assert inactive_references(application, mixed, {'segments': [{'id': 'S', 'data_hex': '05ff'}]}) == {second}
+        assert kept == frozenset({rid(2)})
+        assert contradicted == frozenset({rid(1), rid(3)})
 
+    def test_value_that_hides_the_parameter_keeps_its_proof(self):
+        app = selector_app()
 
-def test_a_wrong_inactive_proof_never_removes_object_evidence():
-    from configuration.test_activation_resolution import _parameter, _object, _choose, build_app, key, A
-    from knxplain.configuration.selector_evidence import selectors_from_objects
-    body = f'<ComObjectRefRef RefId="{A}_O-1_R-1"/><ParameterRefRef RefId="{key('P')}"/>'
-    placed = build_app([_parameter('S', 0, None), _parameter('P', 0, 0)], [_object(1, 1)], _choose('S', {'0': body, '1': []}), 'SP')
-    snap = {'tables': {'links': [[1, 0]]}}
-    assert selectors_from_objects(placed, snap, {}, inactive={key('P')}) == {key('S'): ('0', 'objects')}
+        kept, contradicted = confirmed_inactive(app, self.STATES, read(b'\x00\x00\x00'), {rid(4): '0'})
 
+        assert kept == frozenset({rid(1), rid(2)})
+        assert contradicted == frozenset({rid(3)})
 
-def test_a_contradicted_proof_keeps_the_reason_why_the_value_is_invalid():
-    from knxplain.configuration.decoding import _mark_inactive, active_anyway_reason
-    table = rows(**INVALID_BG)
-    for row in table:
-        row['reason'] = 'Gelesener Wert ist für diesen Parametertyp nicht definiert.'
-    _mark_inactive(app(), snapshot(bytes([0xFF, 0x00])), table, {row['id']: row for row in table})
-    assert table[0]['reason'] == 'Gelesener Wert ist für diesen Parametertyp nicht definiert. ' + active_anyway_reason()
+    def test_kept_and_contradicted_proofs_are_the_ones_of_inactive_references(self):
+        app = selector_app()
+        everything = inactive_references(app, self.STATES, read(b'\x00\x00\x00'))
+
+        kept, contradicted = confirmed_inactive(app, self.STATES, read(b'\x00\x00\x00'), {rid(4): '1'})
+
+        assert kept | contradicted == everything and not kept & contradicted

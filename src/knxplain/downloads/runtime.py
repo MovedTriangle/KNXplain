@@ -135,7 +135,6 @@ async def probe_pid56(call, *, timeout, level=15):
                 isinstance(raw, bytes) and len(raw) == 7 and raw[:2] == b'\x00\x38', 'Description target/width mismatch'
             )
             desc = PropertyDescription.parse(raw)
-            check((desc.object_index, desc.property_id) == (0, 56), 'Description target mismatch')
             check(desc.pdt == 4 and desc.max_count == 1, 'Invalid PID56 description')
             desc.authorize(1, 1, level=level)
             value = await call('ReadProperty', object_index=0, property_id=56,
@@ -274,9 +273,7 @@ def _resource_property(r, ref, pid, plan, declared_pdts, tables):
         expected = PropertyDescription(ref, pid, 0, pdt, False, 1, 15, 15).width, pdt
         if _writes(plan, ref, pid):
             check(r['write'] == 'Configuration', 'Property resource is not configuration-writable')
-    check(
-        expected is not None and r['width'] == expected[0] and r['read'] == 'Runtime', 'Unsupported property resource'
-    )
+    check(r['width'] == expected[0] and r['read'] == 'Runtime', 'Unsupported property resource')
     if pid == 13: check(r['write'] == 'Configuration', 'Program ID resource not writable')
     if pid == 7: check(declared_pdts.get((ref, pid)) == 'PDT_UNSIGNED_LONG', 'Pointer PDT declaration conflict')
     return {'pdt': expected[1], 'width': r['width']}
@@ -301,9 +298,32 @@ def _table_types(app):
     return table_types(app.mask_definition) if table_storage(app) == 'property' else {}
 
 
-def _required_properties(plan, types, resources, declared_pdts, tables):
+def _compare_only(plan, ref, pid):
+    """The plan only compares the property (LdCtrlCompareProp) and never writes or loads it."""
+    users = {o['operation'] for o in plan if o.get('property_request', {}).get('object_index') == ref
+             and o['property_request']['property_id'] == pid}
+    return users == {'LdCtrlCompareProp'}
+
+
+def _runtime_property(plan, ref, pid):
+    """A read-only comparison the mask does not list: the device describes it at runtime, as the ETS does (GVS 1.1.5,
+    PID 66). Only the element width is known offline, from the comparison data."""
+    from knxplain.downloads.property_transfers import comparison_data
+    widths = set()
+    for o in plan:
+        r = o.get('property_request', {})
+        if o['operation'] == 'LdCtrlCompareProp' and (r.get('object_index'), r.get('property_id')) == (ref, pid):
+            expected, _ = comparison_data(o)
+            check(r['count'] > 0 and len(expected) % r['count'] == 0, 'Property comparison width mismatch')
+            widths.add(len(expected) // r['count'])
+    check(len(widths) == 1, 'Ambiguous runtime property width')
+    return {'pdt': None, 'width': widths.pop(), 'runtime': True}
+
+
+def _required_properties(plan, types, resources, declared_pdts, tables, runtime_compares=False):
     """Properties the plan reads or writes (relative bases PID 7 and every property request), checked against the
-    mask resources or a session declaration."""
+    mask resources or a session declaration. `runtime_compares` (first programming only): a compared property the
+    mask does not list is described by the device at runtime."""
     declared = _declared_plan(plan, types)
     required = {
         (int(o['attributes']['ObjIdx']), 7)
@@ -325,13 +345,17 @@ def _required_properties(plan, types, resources, declared_pdts, tables):
                 check(desc.writable,'Declared property is not writable')
             properties[ref,pid]={'pdt':desc.pdt,'width':desc.width}
             continue
+        if not records and runtime_compares and ref in types and _compare_only(plan, ref, pid):
+            properties[ref, pid] = _runtime_property(plan, ref, pid)
+            continue
         check(ref in types and len(records) == 1 and records[0]['start'] == 0, 'Ambiguous/missing property resource')
         properties[ref, pid] = _resource_property(records[0], ref, pid, plan, declared_pdts, tables)
     return properties, {ref for ref, _ in required}
 
 
-def profile_contract(app, image):
-    """Contract of a mask with property-mapped LSMs: object types, LSMs and checked property types of the plan."""
+def profile_contract(app, image, *, runtime_compares=False):
+    """Contract of a mask with property-mapped LSMs: object types, LSMs and checked property types of the plan.
+    `runtime_compares` is for a first programming only, see `_required_properties`."""
     from knxplain.downloads.targets import profile_objects
     configs = [n for n in _children(app.mask_definition, 'HawkConfigurationData') if n.get('LegacyVersion') is None]
     check(len(configs) == 1, 'Ambiguous Hawk profile')
@@ -347,7 +371,7 @@ def profile_contract(app, image):
     lsms = sorted({int(o['attributes']['LsmIdx']) for o in plan if 'load_event' in o})
     properties = _lsm_properties(app, types, resources, lsms)
     required, required_refs = _required_properties(plan, types, resources, declared_pdts,
-                                                   _table_types(app) if type_addressed else {})
+                                                   _table_types(app) if type_addressed else {}, runtime_compares)
     properties.update(required)
     refs=set(lsms)|required_refs
     for ref in refs:

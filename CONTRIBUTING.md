@@ -18,7 +18,7 @@ They can contain the layout of your home and security keys.
 ## Safety rule for real devices
 
 KNXplain can write to real KNX devices. A pull request must not remove or weaken an approval step.
-A test must never access a real bus. Tests use the fixtures under `tests/fixtures/` and a simulation.
+A test must never access a real bus. Tests build their data in memory or in a temporary folder and use a simulation.
 
 ## Set up a development checkout
 

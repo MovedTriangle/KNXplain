@@ -6,6 +6,8 @@ from __future__ import annotations
 import asyncio
 from datetime import datetime, timezone
 
+from xknx.telegram import IndividualAddress
+
 from knxplain.devices.identity import serial_hex
 from knxplain.i18n import t
 
@@ -108,7 +110,7 @@ def _slots(slots):
     if not slots:
         return None
     return [{'address': str(address), 'usable': bool(status.usable), 'free': bool(status.free)}
-            for address, status in sorted(slots.items(), key=lambda item: str(item[0]))]
+            for address, status in sorted(slots.items(), key=lambda item: IndividualAddress(item[0]).raw)]
 
 
 def description_problem(description, *, address=None, serial=None):

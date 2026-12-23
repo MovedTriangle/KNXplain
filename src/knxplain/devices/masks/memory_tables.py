@@ -38,10 +38,6 @@ class ByteTables:
         from knxplain.devices.masks.system7.schema import parse_memory_image
         return parse_memory_image(self.address, self.association)
 
-    def details(self):
-        return {'pl_responders': [bool(int.from_bytes(self.address[i:i+2], 'big') & 0x8000)
-                                  for i in range(3, len(self.address), 2)] if self.pl else None}
-
 
 async def read_byte_tables(resources, *, pl=False):
     address_location, addresses = await resources.byte_table('GroupAddressTable')

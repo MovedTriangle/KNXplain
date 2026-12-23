@@ -9,7 +9,7 @@ import re
 from functools import lru_cache
 
 COMMENTS = re.compile(r'/\*.*?\*/|//[^\n]*', re.S)
-ASSIGNMENT = re.compile(r'(?:var\s+)?([A-Za-z_$][\w$]*)\s*=(?!=)(.*)', re.S)
+ASSIGNMENT = re.compile(r'(?:(?:var|let|const)\s+)?([A-Za-z_$][\w$]*)\s*=(?!=)(.*)', re.S)
 NAME = re.compile(r'(?<![\w$.])[A-Za-z_$][\w$]*')
 FORBIDDEN = re.compile(r'[{}\[\]"\'`]|(?<![=!<>])=(?!=)|<<=|>>=|\+\+|--|=>')
 CONSTANTS = {'true', 'false', 'null', 'undefined', 'NaN', 'Infinity'}

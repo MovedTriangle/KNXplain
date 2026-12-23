@@ -14,18 +14,20 @@ relative to `tests/`.
 
 | Change | Start in | Tests |
 | --- | --- | --- |
-| App startup, project picker or HTTP routing | `__main__.py`, `web/launcher.py`, `web/app.py`, `web/routes/` | `projects/test_launcher.py`, `web/` |
+| App startup, project picker or HTTP routing | `__main__.py`, `web/launcher.py`, `web/app.py`, `web/routes/` | `web/` |
 | Browser interaction | `web/static/nav.js`, `app.js`, feature module and matching `*-view.js` in `web/static/` | `js/`, `web/test_api_contracts.py` |
+| Interface v2 at `/v2/` (layered rooms, links and expert views, management screens) | `frontend/` in the repository root, see [its README](../../frontend/README.md). `web/app.py` mounts it. | `js/v2-*.test.mjs`, `web/test_app.py` |
 | Project edits, groups, links and rooms | `projects/model.py`, `storage.py`, `functions.py`, `addressing.py`, `room_templates.py` in `projects/` | `projects/` |
+| Dummy devices (stand-ins for outside systems, hardware "Dummy") | `projects/dummies.py` (pure edits: value types, directions, next free address, add, change, remove), `web/routes/dummies.py` (`/api/dummies`, every change through `web.edit`), `ProjectModel.is_dummy` and `real_devices` in `projects/model.py` | `projects/test_dummies.py`, `web/test_routes_dummies.py` |
 | Manufacturer data and parameter metadata | `products/application.py`, `database.py`, `parameters.py` in `products/` | `products/` |
 | Device identity, mask selection and capture provenance | `devices/reader.py`, `identity.py`, `profile_store.py`, `masks/registry.py` in `devices/` | `devices/` |
 | Draft validation, parameter decoding or table generation | `configuration/service.py`, `decoding.py`, `image.py`, `table_formats/` in `configuration/` | `configuration/` |
-| Load instructions, transfer planning and preflight | `downloads/plan.py`, `engine.py`, `preflight.py` in `downloads/` | `downloads/`, `specification/` |
+| Load instructions, transfer planning and preflight | `downloads/plan.py`, `engine.py`, `preflight.py` in `downloads/` | `downloads/` |
 | Programming job or recovery | `programming/service.py`, `job.py`, `release_gate.py`, `execution_registry.py` in `programming/` | `programming/` |
-| Individual address and coupler jobs | `commissioning/service.py`, `serial.py`, `coupler.py` in `commissioning/` | `commissioning/` |
+| Individual address and coupler jobs | `commissioning/service.py` (facade `AddressCommissioning`) with `reviews.py`, `device_jobs.py`, `coupler_jobs.py`, `publishing.py`, `recovery.py`, plus `serial.py`, `coupler.py`, `new_devices.py`, `new_device_button.py` in `commissioning/` | `commissioning/` |
 | Transport or a local device model | `transport/monitor.py`, `download_channel.py`, `simulation/` | `transport/`, `simulation/` |
-| File publication, locks and diagnostics | `storage/atomic.py`, `storage/locks.py`, `diagnostics/` | `cross_cutting/`, `diagnostics/` |
-| UI translations | `i18n/__init__.py`, `i18n/de.json` | `cross_cutting/test_i18n_*.py`, `js/` |
+| File publication, locks and diagnostics | `storage/atomic.py`, `storage/locks.py`, `diagnostics/` | `storage/`, `diagnostics/` |
+| UI translations | `i18n/__init__.py`, `i18n/de.json` | `i18n/`, `web/test_i18n_route.py`, `js/v2-i18n.test.mjs` |
 
 ## Follow a programming change
 
@@ -54,7 +56,7 @@ stay in the package itself.
 | --- | --- |
 | `programming/adapter/` | Real executors and bus adapters: `system7.py` (mask `0705`, `RealSystem7Execution` and `RealSystem7Adapter`) and `system_b.py` (mask `07B0`, `RealSystemBExecution` and `RealSystemBAdapter`). `job.py` (`context_for`) admits the real System B job only as the first hardware attempt or after mask evidence. A real partial mode additionally needs the evidence `PARTIAL_SELECTION:<mode>`. Completed real jobs of the same device supply this evidence (`release_gate.proven_partial_modes`). The service passes it on. |
 | `transport/adapter/` | `management.py`: the prepared real management adapter over KNXnet/IP |
-| `commissioning/adapter/` | `xknx.py` (real tunnel, plus `XknxCouplerAdapter` and `XknxGatewayAdapter` for the gateway itself) and `virtual.py` (model, plus `VirtualGatewayAdapter`) for address assignment |
+| `commissioning/adapter/` | Adapters for address assignment. `xknx.py` holds the real tunnel adapters: `XknxAddressAdapter`, `XknxCouplerAdapter`, `XknxGatewayAdapter` for the gateway itself and `XknxNewDeviceAdapter` for factory-new devices. `virtual.py` holds the models: `VirtualAddressAdapter`, `VirtualGatewayAdapter` and `VirtualNewDeviceAdapter`. |
 | `downloads/adapter/` | `protocol.py` (the protocol `DownloadAdapter`) and `read_only.py` (read-only adapter of the preliminary check) |
 | `simulation/adapter/` | The local adapters of the device models: `management.py`, `simulator.py`, `system7.py`, `system2.py`, `system1.py`, `system300.py`, `system_b.py`, `virtual_cemi.py`, `virtual_download.py` |
 
@@ -279,15 +281,14 @@ no services and contain no old import forwards.
 
 ## Start and verification
 
-Follow [local development and checks](development.md) for setup, the
-bus-disabled showcase and the test commands.
+Follow [local development and checks](development.md) for setup
+and the test commands.
 
 ## Docs and tests follow the packages
 
 Place an implementation test under `tests/<package>/`. Use
-`tests/cross_cutting/` for shared contracts, `tests/web/` for HTTP
-contracts and route behavior, and `tests/js/` for JavaScript view models.
-Use [stable fixtures](../../tests/fixtures/README.md) and temporary copies.
+`tests/web/` for HTTP contracts and route behavior, and `tests/js/` for JavaScript view models.
+Build the data of a test in memory or in `tmp_path`.
 
 Use [web interface development](web/README.md) for browser architecture
 and translations. Keep current contracts under `docs/developer/` and

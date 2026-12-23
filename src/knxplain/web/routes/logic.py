@@ -17,6 +17,8 @@ from knxplain.web.models import LogicCaseRequest, LogicStimulusRequest
 
 def document_head(web: WebContext) -> Raw:
     """What a printed page names: the change time of the project file, the project version and the project name."""
+    if web.ctx.store is None:
+        raise HTTPException(status_code=409, detail=t("This project is read-only."))
     stamp = datetime.fromtimestamp(web.ctx.store.path.stat().st_mtime, timezone.utc).isoformat(timespec="seconds")
     return {
         "as_of": stamp,
@@ -61,7 +63,7 @@ def register(app: FastAPI, web: WebContext) -> None:
     def logic_cases_with_results() -> list[Raw]:
         return [
             {**case_labels(web.draft.model, case), "result": run_test_case(web.draft.model, case)}
-            for case in case_list(web.ctx.store.data)
+            for case in case_list(web.ctx.model.project_data())
         ]
 
     @app.get("/api/documents-archive")

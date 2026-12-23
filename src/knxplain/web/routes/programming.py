@@ -37,6 +37,7 @@ def register(app: FastAPI, web: WebContext) -> None:
     @app.post('/api/devices/{address}/programming/preview')
     async def programming_preview(address: str, wanted: ProgrammingPreviewRequest, request: Request):
         web.configuration_write_allowed(request)
+        web.refuse_dummy(address)
         if wanted.mode == 'real':
             await web.ensure_bus()
         return await run_in_threadpool(locked, lambda: web.programming.prepare(address, wanted.fingerprint,
@@ -58,6 +59,7 @@ def register(app: FastAPI, web: WebContext) -> None:
     async def programming_batch_preview(wanted: BatchPreviewRequest, request: Request):
         """Check every device of a collection like a single preview. Nothing is sent to a device."""
         web.configuration_write_allowed(request)
+        web.refuse_dummy(*(device.device_id for device in wanted.devices))
         if wanted.mode == 'real':
             await web.ensure_bus()
         return await run_in_threadpool(locked, lambda: web.programming.prepare_batch(

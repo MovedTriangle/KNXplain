@@ -28,12 +28,12 @@ from knxplain.configuration.image import IMAGE_VERSION, inventory, build_image, 
 from knxplain.configuration.table_formats import TableCapacityError, fixed_flags
 from knxplain.configuration.tables import TableConfigurationError
 from knxplain.configuration.archive import package_image
-from knxplain.devices.facts import PROBLEM_KEY, identity_only_text, is_identity_only
+from knxplain.devices.facts import PROBLEM_KEY, dummy_device_text, identity_only_text, is_identity_only
 from knxplain.devices.keys import require_device_id
 from knxplain.devices.readings import reading_bytes
 from knxplain.products.database import ProductDatabaseError, file_hash, product_files, xml_database
 from knxplain.downloads.policy import describe_selector_policy, validate_selector_policy
-from knxplain.i18n import t, t_plural
+from knxplain.i18n import message, t, t_plural
 
 Row = dict[str, Any]
 
@@ -229,6 +229,8 @@ class ConfigurationDraft:
         model = self.model()
         if not model.has_device(address):
             raise KeyError(address)
+        if model.is_dummy(address):
+            raise ConfigurationError(dummy_device_text())
         device = model.device_configuration_identity(address)
         if device.get(PROBLEM_KEY):
             raise ConfigurationError(device[PROBLEM_KEY]["detail"])
@@ -236,7 +238,7 @@ class ConfigurationDraft:
             raise ConfigurationError(identity_only_text())
         application_id = device.get("application") or ""
         match = re.match(r"^M-([0-9A-Fa-f]{4})_A-([0-9A-Fa-f]+)-([0-9A-Fa-f]+)-", application_id)
-        if not match or device.get("hardware_name") == "Dummy":
+        if not match:
             raise ConfigurationError(t("No application that can be evaluated is stored for this device."))
         files = product_files(self.products)
         selected, same_version = None, True
@@ -293,7 +295,7 @@ class ConfigurationDraft:
                 "properties": len(read_plan["properties"]),
             }
         except (ValueError, TypeError) as error:
-            read_support = {"supported": False, "reason": str(error)}
+            read_support = {"supported": False, "reason": message(error)}
         baseline, sources = {}, {}
         device_profile = None
         reading = {"available": False, "captured_at": None, "complete": False}
@@ -338,7 +340,8 @@ class ConfigurationDraft:
                             decoded=report,
                         )
                     except (ValueError, KeyError, TypeError) as error:
-                        reading["restoration"] = {"restore_ready": False, "download_ready": False, "error": str(error)}
+                        reading["restoration"] = {"restore_ready": False, "download_ready": False,
+                                                  "error": message(error)}
                 except (ValueError, KeyError, TypeError, OSError) as error:
                     reading["error"] = _unusable_reading(error)
         with self._lock:
@@ -496,7 +499,7 @@ class ConfigurationDraft:
                 app, links, secure_group_addresses(self.effective_model()._raw['group_addresses'])
             )
         except TableConfigurationError as error:
-            raise ConfigurationError(str(error)) from error
+            raise ConfigurationError(*error.args) from error
 
     def offline_image(self, address: str, values: dict[str, str], fingerprint: str, download_options=None) -> Row:
         """Generate and independently regenerate an artifact without bus access."""
@@ -554,7 +557,7 @@ class ConfigurationDraft:
                                 load_context={'load_selector_values': download_options} if download_options else None,
                                 table_configuration=table_configuration)
         except (TableCapacityError, TableConfigurationError) as error:
-            raise ConfigurationError(str(error)) from error
+            raise ConfigurationError(*error.args) from error
         verify_image(app, image, address=device['individual_address'], product_sha256=checksum)
         self.describe(address, values, fingerprint, download_options)
         return image
@@ -781,7 +784,7 @@ class ConfigurationDraft:
                     {
                         "device": address,
                         "name": self.model().device_name(address),
-                        "plan": {"download_ready": False, "written": False, "edits": [], "blockers": [str(error)]},
+                        "plan": {"download_ready": False, "written": False, "edits": [], "blockers": [message(error)]},
                     }
                 )
         return result
@@ -805,7 +808,8 @@ class ConfigurationDraft:
         return sum(1 for edit in edits if not (edit.get("local") is True or edit.get("written") is False))
 
     def _link_draft_devices(self) -> set[str]:
-        """Devices whose links the connection draft changes: their tables need a job even without parameter values."""
+        """Devices whose links the connection draft changes: their tables need a job even without parameter values.
+        A dummy device has no tables on the bus, so it never needs one."""
         before, after = self.model().objects, self.effective_model().objects
         changed = {
             obj.device
@@ -816,7 +820,7 @@ class ConfigurationDraft:
             self.rewrite_stale_links()
         ):  # after a new start: also every device that still holds links the project dropped
             changed |= {row["id"] for row in self.model().device_summaries() if self.stale_links(row["id"])}
-        return changed
+        return {device for device in changed if not self.model().is_dummy(device)}
 
     def _set(self, entries: dict[str, Row]) -> None:
         if self.path is not None:

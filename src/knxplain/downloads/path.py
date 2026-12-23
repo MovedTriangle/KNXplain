@@ -99,7 +99,8 @@ def coupler_candidates(local, target):
     if a != b:
         candidates += [f'{a}.0.0', f'{b}.0.0']
     if m: candidates.append(f'{b}.{m}.0')
-    return list(dict.fromkeys(address for address in candidates if address not in {local, target, '0.0.0'}))
+    # The candidates never repeat: (a, l) == (b, m) returned above, and l, m are not 0 where they are used.
+    return [address for address in candidates if address not in {local, target, '0.0.0'}]
 
 
 async def inspect_router(reader):

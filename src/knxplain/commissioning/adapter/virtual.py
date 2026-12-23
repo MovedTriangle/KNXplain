@@ -45,6 +45,56 @@ class VirtualAddressAdapter:
         self.address = str(request.address)
 
 
+SIMULATED_SERIAL = '00fa00000001'
+
+
+class VirtualNewDeviceAdapter:
+    """Socket-free factory-new device at the plan's current address; it shows the flow, not hardware support.
+
+    In the button path the device starts in programming mode and leaves it on restart.
+    """
+    simulated = True
+
+    def __init__(self, plan):
+        self.plan, self.address = plan, plan.current_address
+        self.serial = plan.serial_number or SIMULATED_SERIAL
+        self.programming = plan.method == 'button'
+        self.writes = []
+
+    async def serial_responders(self):
+        return [{'source_address': self.address, 'serial_number': self.serial}]
+
+    async def programming_mode(self):
+        return [self.address] if self.programming else []
+
+    async def occupied(self, address):
+        return address == self.address
+
+    async def write(self):
+        target = IndividualAddress(self.plan.target_address)
+        if self.plan.method == 'button':
+            raw = bytes(apci.IndividualAddressWrite(address=target).to_knx())
+            request = apci.IndividualAddressWrite.from_knx(raw)
+        else:
+            raw = bytes(apci.IndividualAddressSerialWrite(serial=bytes.fromhex(self.serial), address=target).to_knx())
+            request = apci.IndividualAddressSerialWrite.from_knx(raw)
+        self.writes.append(raw.hex())
+        self.address = str(request.address)
+
+    async def restart(self, address):
+        if address == self.address:
+            self.programming = False
+
+    async def identity(self, address):
+        if address != self.address:
+            raise TimeoutError(t("No virtual device at this address."))
+        serial = self.serial
+        return {'address': address, 'complete': True, 'read_only': True, 'written': False,
+                'mask': '0x0705', 'program': None, 'serial_number': serial, 'serial_repeat_hex': serial,
+                'serial_address_read': {'request_serial': serial, 'addresses': [address],
+                                        'responses': [{'source_address': address, 'serial_number': serial}]}}
+
+
 class VirtualGatewayAdapter(VirtualAddressAdapter):
     """Socket-free model of the own gateway for the simulation: writes move the model, the reconnect starts a new epoch.
 

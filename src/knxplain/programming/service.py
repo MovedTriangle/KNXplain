@@ -21,10 +21,9 @@ from knxplain.programming.gate_report import recent_history_snapshots
 from knxplain.downloads.candidate import archive_input
 from knxplain.programming.release_gate import GateEvidence, inspect_release_evidence, proven_partial_modes
 from knxplain.programming.backend import ProgrammingBackend
-from knxplain.programming.virtual import VirtualProgrammingBackend
 from knxplain.programming.offline import OfflineProgrammingBackend
-from knxplain.programming.execution_registry import offline_executions, simulation_profiles
-from knxplain.devices.facts import identity_only_text, is_identity_only, objects_of
+from knxplain.programming.execution_registry import simulation_profiles
+from knxplain.devices.facts import dummy_device_text, identity_only_text, is_identity_only, objects_of
 from knxplain.projects.format import read_project
 from knxplain.projects.model import ProjectModel
 from knxplain.projects.object_flags import settings_update
@@ -348,6 +347,8 @@ class Programming:
         """Refuse what may never be prepared; returns the connected bus."""
         if download_mode not in {'full', 'par', 'grp', 'par,grp', 'auto'}:
             raise ValueError(t("Unknown programming scope."))
+        if self.ctx.model.is_dummy(address):
+            raise ValueError(dummy_device_text())
         if is_identity_only(self.ctx.store.data['devices'].get(address, {})):
             raise ValueError(identity_only_text())
         if first_hardware_trial and (parameters or download_options or download_mode == 'auto'):
@@ -451,7 +452,8 @@ class Programming:
 
         plan['execution_contract'] = execution_preview(
             image,
-            session={'connection_epoch': str(getattr(bus, 'connection_epoch', 'offline'))},
+            # Only a real job binds the connection: a virtual batch must not stop when the tunnel changes
+            session={'connection_epoch': str(bus.connection_epoch) if mode == 'real' else 'offline'},
             contract=context.contract(),
         )
         plan['state_notes'] = state_notes(image, context.contract())
@@ -731,9 +733,7 @@ class Programming:
 
     def backend(self, context, simulated, *, offline=False):
         if simulated:
-            if type(context) in offline_executions():
-                return OfflineProgrammingBackend(context)
-            return VirtualProgrammingBackend(context)
+            return OfflineProgrammingBackend(context)  # refuses each other context
         bus = self.connected_bus()
         if bus is None:
             if offline:
@@ -804,7 +804,7 @@ class Programming:
             record = json.loads((job.folder / 'verified-reading.json').read_text())
             check_snapshot(job.context, record['snapshot'], desired=True)
             if not transaction.path.exists():
-                notes = self.prepare_publication(job, transaction, source, record, paths)
+                notes = self.prepare_publication(job, transaction, record, paths)
             else:
                 notes = list(report.get('project_changes') or [])  # saved before the transaction was prepared
                 prepared = {entry['target'] for entry in json.loads(transaction.path.read_text())['entries']}
@@ -819,7 +819,7 @@ class Programming:
             if notes:
                 job.save(project_changes=notes)
 
-    def prepare_publication(self, job, transaction, source, record, paths):
+    def prepare_publication(self, job, transaction, record, paths):
         """Stage reading, drafts and the reconciled project. Returns the notes, saved before the transaction exists."""
         address = job.report['device_id']
         self.guard(job.report['job_id'], check_connection=False)

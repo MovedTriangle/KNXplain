@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from knxplain.devices.controls import SwitchControls
@@ -21,28 +22,19 @@ from knxplain.projects.storage import ProjectStore
 from knxplain.transport.monitor import BusEvent, BusMonitor
 from knxplain.transport.plain_text import describe_telegram
 from knxplain.web import i18n_route
-from knxplain.web.context import Hub, WebContext, lock_off_loop  # noqa: F401  (lock_off_loop re-exported for tests)
-from knxplain.web.models import (  # noqa: F401  (re-exported for tests)
-    LinkRequest, FunctionRequest, FunctionCommitRequest, ConnectionEntry, ConsumerEntry, ConnectionsRequest,
-    ConnectionsCommitRequest, FunctionEditRequest, FunctionEditCommitRequest, FunctionGroupEntryRequest,
-    FunctionGroupRequest, FunctionGroupUpdateRequest, FunctionGroupDeleteRequest, RoomTemplateFunctionRequest,
-    RoomTemplateRequest, RoomTemplateUpdateRequest, LogicStimulusRequest, LogicExpectationRequest, LogicCaseRequest,
-    RoomTemplateDeleteRequest, RoomTemplateApplyRequest, RoomTemplateCommitRequest, FunctionDuplicateRequest,
-    FunctionDuplicateCommitRequest, SwitchRequest, BusTestSendRequest, ObjectFlagsRequest, ConfigurationRequest,
-    ChannelIntentRequest, ChannelCopyRequest, ConfigurationReadRequest, ProgrammingPreviewRequest, BatchDevice,
-    BatchPreviewRequest, BatchExecuteRequest, AddressPreviewRequest, AddressExecuteRequest, AddressRollbackRequest,
-    ScanRequest, RefreshRequest, DiscoveryRequest, DevicePatch, NamePatch, AdoptRequest, SpaceCreate, SpacePatch,
-    AddressBody, CommunicationBody, DetailsRequest,
-)
+from knxplain.web.context import Hub, WebContext
 from knxplain.web.routes import (
     building as building_routes, bus as bus_routes, commissioning as commissioning_routes, devices as devices_routes,
-    functions as functions_routes, jobs as jobs_routes, links as links_routes,
+    dummies as dummies_routes, functions as functions_routes, jobs as jobs_routes, links as links_routes,
     logic as logic_routes,
     programming as programming_routes, project as project_routes,
 )
 
 log = logging.getLogger("knxplain")
 STATIC = Path(__file__).parent / "static"
+# The interface v2: plain ES modules in frontend/ of the repository, served under /v2/ and the default at the root.
+FRONTEND_V2 = Path(__file__).resolve().parents[3] / "frontend"
+V2_PATH = "/v2"
 
 # Major version of the contract between server and frontend (static/api-contract.json). Raise it with every change that
 # breaks a field the frontend reads: an open browser tab with the old JavaScript then shows a version conflict.
@@ -205,6 +197,7 @@ def create_app(
         programming_routes,
         devices_routes,
         building_routes,
+        dummies_routes,
         logic_routes,
         functions_routes,
         links_routes,
@@ -215,8 +208,34 @@ def create_app(
     i18n_route.register(
         app
     )  # also without the launcher (demo and check servers): the language and the catalog of the page
+    _mount_v2(app)
     app.mount("/", StaticFiles(directory=STATIC, html=True), name="static")
     return app
+
+
+class RevalidatedFiles(StaticFiles):
+    """StaticFiles whose every answer carries `Cache-Control: no-cache`: the browser asks again (ETag, 304) before it
+    uses a cached file. The v2 modules carry no version in their names: after an update no old module stays in use."""
+
+    def file_response(self, *args, **kwargs):
+        response = super().file_response(*args, **kwargs)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
+def _mount_v2(app: FastAPI) -> None:
+    """/v2/ serves the interface v2 when its folder is there (a checkout; an installed package has none).
+    /v2 leads to /v2/: the page loads its scripts and styles by relative paths.
+    The root leads to /v2/ too: v2 is the default interface. The classic interface stays at /index.html."""
+    if not (FRONTEND_V2 / "index.html").is_file():
+        return
+
+    @app.get("/", include_in_schema=False)
+    @app.get(V2_PATH, include_in_schema=False)
+    def v2_with_slash() -> RedirectResponse:
+        return RedirectResponse(f"{V2_PATH}/", status_code=307)
+
+    app.mount(V2_PATH, RevalidatedFiles(directory=FRONTEND_V2, html=True), name="v2")
 
 
 async def _start_bus(

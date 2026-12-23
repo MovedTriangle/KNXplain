@@ -165,16 +165,23 @@ async def _read_serial(conn, result):
     return raw
 
 
-async def _read_serial_responders(management, raw, address, result):
+async def read_serial_responders(management, raw, timeout=3):
+    """Collect every serial-address reply within the timeout; a single reply proves no uniqueness."""
+    responses = []
     request = apci.IndividualAddressSerialRead(serial=raw)
-    result['serial_address_read'] = {'request_serial': raw.hex(), 'responses': []}
-    async for reply in management.broadcast.request(request, timeout=3):
-        if type(reply.payload) is not apci.IndividualAddressSerialResponse or reply.payload.serial != raw:
+    async for reply in management.broadcast.request(request, timeout=timeout):
+        if type(reply.payload) is not apci.IndividualAddressSerialResponse:
             continue
-        result['serial_address_read']['responses'].append({
+        responses.append({
             'source_address': str(reply.source_address), 'serial_number': reply.payload.serial.hex(),
             'payload_address_raw': str(reply.payload.address)})
-    addresses = sorted({r['source_address'] for r in result['serial_address_read']['responses']})
+    return responses
+
+
+async def _read_serial_responders(management, raw, address, result):
+    responses = [r for r in await read_serial_responders(management, raw) if r['serial_number'] == raw.hex()]
+    result['serial_address_read'] = {'request_serial': raw.hex(), 'responses': responses}
+    addresses = sorted({r['source_address'] for r in responses})
     result['serial_address_read'].update(addresses=addresses,
         status='confirmed_at_expected_address' if addresses == [address] else
                'no_response' if not addresses else 'conflicting_responses')

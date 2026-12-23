@@ -19,6 +19,21 @@ from knxplain.devices.identity import serial_hex
 from knxplain.i18n import t
 
 
+class WriteNotSent(ValueError):
+    """A guard refused the write before anything was sent. The job ends as rejected, not as delivery_unknown."""
+
+
+def gateway_address(value):
+    """The IPv4 address of the KNXnet/IP gateway, with a translated refusal for anything else."""
+    try:
+        if type(value) is not str:
+            raise TypeError(value)  # IPv4Address also takes integers; a gateway is written as text
+        ipaddress.IPv4Address(value)
+    except (TypeError, ValueError):
+        raise ValueError(t('The gateway needs an IPv4 address.')) from None
+    return value
+
+
 def device_address(value):
     if type(value) is not str:
         raise ValueError(t('A canonical physical address is required.'))
@@ -59,7 +74,7 @@ class AddressPlan:
             raise ValueError(t('The device address and the tunnel interface must not be the same.'))
         if type(self.serial_number) is not str or serial_hex(bytes.fromhex(self.serial_number)) != self.serial_number:
             raise ValueError(t('The serial number must be in canonical form as twelve hex characters.'))
-        ipaddress.IPv4Address(self.gateway)
+        gateway_address(self.gateway)
         for value, maximum in [(self.mask, 65535), (self.manufacturer, 65535),
                                (self.program_number, 65535), (self.program_version, 255)]:
             if type(value) is not int or not 0 <= value <= maximum:
@@ -80,6 +95,15 @@ class AddressPlan:
                 'service': 'IndividualAddressSerialWrite', 'apdu_hex': bytes(payload.to_knx()).hex(),
                 'address_change': self.current_address != self.target_address,
                 'programming_button_required_by_workflow': False, 'device_support_verified': False}
+
+
+async def send_once(write, report, *args):
+    """Run the single write. A guard refusal means nothing left the tunnel, so the attempt is withdrawn."""
+    try:
+        return await write(*args)
+    except WriteNotSent:
+        report['write_attempted'] = False
+        raise
 
 
 def _check_identity(observation, plan, address):
@@ -142,7 +166,7 @@ class AddressJob:
                 self.check_identity(await self.adapter.identity(self.plan.current_address), self.plan.current_address)
                 self.report.update(status='delivery_unknown', write_attempted=True)
                 self.save()
-                await self.adapter.write()
+                await send_once(self.adapter.write, self.report)
                 after = await self.adapter.identity(self.plan.target_address)
                 self.check_identity(after, self.plan.target_address)
                 self.report.update(status='verified', verified=True, identity_after=after,

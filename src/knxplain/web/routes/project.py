@@ -139,11 +139,13 @@ def register(app: FastAPI, web: WebContext) -> None:
         return (products[0].product_text if products else fallback), (numbers[0] if numbers else ""), manufacturer
 
     def project_devices() -> list[DeviceProduct]:
-        """Every device of the project with its product. A device without readable product data has application id
-        ""."""
+        """Every real device of the project with its product. A device without readable product data has application
+        id "". A dummy device has no product data and needs none."""
         facts: dict[str, tuple[str, str, str]] = {}
         devices = []
         for row in web.ctx.model.device_summaries():
+            if web.ctx.model.is_dummy(row["id"]):
+                continue
             try:
                 application, product_file, _, _, _ = web.configuration._catalog(row["id"])
             except (ValueError, KeyError, OSError):
@@ -232,14 +234,19 @@ def register(app: FastAPI, web: WebContext) -> None:
 
     # --- product files page: one block per device type with its product database and its manuals ---
 
+    def product_data_folder() -> Path:
+        if web.ctx.store is None:
+            raise HTTPException(status_code=409, detail=t("This project is read-only."))
+        return web.ctx.store.product_data_folder
+
     @app.get("/api/project/product-files")
     def product_files() -> dict[str, Any]:
-        names = [f["name"] for f in list_product_files(web.ctx.store.product_data_folder)]
+        names = [f["name"] for f in list_product_files(product_data_folder())]
         return {**overview(project_devices(), names, manual_store().all()), "editable": web.ctx.editable}
 
     def product_path(name: str) -> Path:
         try:
-            return product_file_path(web.ctx.store.product_data_folder, name)
+            return product_file_path(product_data_folder(), name)
         except ProductFileMissing as missing:
             raise HTTPException(status_code=404, detail=str(missing)) from missing
         except ProductDatabaseError as invalid:

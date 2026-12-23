@@ -187,7 +187,7 @@ def _capture_extents(app, record, plan) -> tuple[list[dict], dict, str]:
     try:
         extents = dynamic_extents(app, record['tables'], plan['segments'])
     except DynamicTableBounds as error:
-        raise ConfigurationReadError(str(error)) from error
+        raise ConfigurationReadError(error.args[0]) from error
     return extents, {key: record['tables'][f'{key}_location'] for _, _, key in _TABLES}, DEVICE_POINTER
 
 

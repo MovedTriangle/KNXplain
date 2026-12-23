@@ -102,11 +102,6 @@ def bind_absolute_transfers(app, image, bound_plan):
         plan['bindings'].append(
             {'index': pos, 'rule': 'captured_absolute_load_data', 'before_operation': completion, 'bytes': size}
         )
-        plan['blockers'] = [
-            b
-            for b in plan['blockers']
-            if not (b.get('index') == pos and b['code'] == 'implicit_segment_transfer_not_compiled')
-        ]
 
     for op in plan['operations']:
         name,attrs,pos = op['operation'],op['attributes'],op['index']

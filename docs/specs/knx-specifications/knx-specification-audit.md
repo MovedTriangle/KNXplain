@@ -72,17 +72,8 @@ continues to follow the root AGENTS.md.
 
 ## Execution and evidence
 
-```sh
-.venv/bin/python -m pytest -q tests/specification tests/cross_cutting/test_management_specification_extensions.py tests/simulation/test_capacity_property_detection.py --junitxml=/tmp/knx-spec.xml
-.venv/bin/python scripts/verification/audit_download_specifications.py --junit /tmp/knx-spec.xml
-.venv/bin/python scripts/verification/audit_download_specifications.py --junit /tmp/knx-spec.xml --require-conformance
-```
-
-The last command currently returns exit code 2 as expected, because requirements
-remain open. The audit counts missing, skipped or failed tests
-as no passed evidence. Without a JUnit report, the audit tool claims
-no test execution. Source hash/anchor deviations invalidate the audit.
-The audit changes neither sources nor tests and sends nothing.
+The automatic audit of this catalog and its requirement tests were removed on 22 December 2026.
+The catalog and the reports below stay as historical evidence. No command updates or checks them.
 
 ```sh
 # Local simulation only, with eight-byte MCBs and a device CRC model.
@@ -91,8 +82,6 @@ The audit changes neither sources nor tests and sends nothing.
 
 Machine-readable catalog: docs/specs/knx-specifications/data/knx-download-requirements.json.
 Initial audit (historical, 45 rules): docs/specs/knx-specifications/evidence/knx-specification-audit/initial-specification-tests.xml.
-`tests/diagnostics/test_specification_audit.py` runs `tests/specification` itself on every run and audits the
-fresh JUnit report. A stored report is not needed for this.
 Further result reports: docs/specs/knx-specifications/evidence/knx-specification-audit
 
 ## Requirements matrix

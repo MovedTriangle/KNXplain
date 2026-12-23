@@ -221,7 +221,7 @@ class DraftStore:
         try:
             data = json.loads(self._path.read_text())
             reject_unsupported_artifact(data, 'knxplain-link-draft', 'plans')
-            if data.get('format') != 'knxplain-link-draft' or data.get('version') != 2:
+            if not isinstance(data, dict) or data.get('format') != 'knxplain-link-draft' or data.get('version') != 2:
                 raise ValueError('Dieses Entwurfsformat wird nicht unterstützt.')  # i18n-ok: caught below, only logged
             self._set(data['plans'])
         except UnsupportedArtifact:

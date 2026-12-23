@@ -134,7 +134,7 @@ def _custom_link(model: ProjectModel, sender: ObjectInfo, receiver: ObjectInfo, 
                     preview_token=token, reservation_warnings=(warning,) if warning else ())
 
 
-def plan_link(model: ProjectModel, sender_id: str, receiver_id: str, name: str | None = None, group: str | None = None,
+def plan_link(model: ProjectModel, sender_id: str, receiver_id: str, name: str | None = None,
               *, custom_address: str | None = None, dpt: str | None = None) -> LinkPlan:
     sender, receiver = model.objects.get(sender_id), model.objects.get(receiver_id)
     errors = _check_objects(sender, receiver)

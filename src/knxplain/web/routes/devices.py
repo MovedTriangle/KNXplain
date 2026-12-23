@@ -24,6 +24,7 @@ from knxplain.products.manuals import find_passages
 from knxplain.products.parameters import describe_parameters
 from knxplain.projects.editing import move_device, remove_device, rename_device
 from knxplain.projects.object_flags import set_object_flags, settings_update
+from knxplain.projects.object_texts import object_text_values
 from knxplain.projects.parameter_channels import device_channel_copy, device_intent, device_intent_options
 from knxplain.projects.parameter_objects import device_channel_objects
 from knxplain.projects.parameter_search import device_parameter_search
@@ -166,6 +167,7 @@ def register(app: FastAPI, web: WebContext) -> None:
     @app.post("/api/devices/{address}/configuration/download-preflight")
     async def inspect_download_target(address: str, wanted: ConfigurationReadRequest, request: Request) -> Raw:
         web.configuration_write_allowed(request)  # same-origin guard; device reads only
+        web.refuse_dummy(address)
         bus = await web.ensure_bus()
         if bus is None:
             raise HTTPException(status_code=409, detail=t("The bus is not connected."))
@@ -208,6 +210,7 @@ def register(app: FastAPI, web: WebContext) -> None:
     @app.post("/api/devices/{address}/configuration/read")
     async def read_current_configuration(address: str, wanted: ConfigurationReadRequest, request: Request) -> Raw:
         web.configuration_write_allowed(request)  # persists a local acquisition, no device write
+        web.refuse_dummy(address)
         return await read_and_store(address, wanted.fingerprint)
 
     def derive_objects(address: str, app_data: Any, values: dict[str, str], snapshot: dict[str, Any]) -> list[str]:
@@ -420,11 +423,12 @@ def register(app: FastAPI, web: WebContext) -> None:
         """Read the configuration of all (or the chosen) devices and store it in their profiles. Only reads from the
         devices."""
         web.configuration_write_allowed(request)  # persists local readings, no device write
+        web.refuse_dummy(*(wanted.device_ids or []))
         if await web.ensure_bus() is None:
             raise HTTPException(status_code=409, detail=t("The bus is not connected."))
         if web.bus_busy():
             raise HTTPException(status_code=409, detail=bus_busy_text())
-        known = [row["id"] for row in web.ctx.model.device_summaries()]
+        known = web.ctx.model.real_devices()  # a dummy device is never read
         chosen = known if wanted.device_ids is None else wanted.device_ids
         unknown = [device_id for device_id in chosen if device_id not in known]
         if unknown or not chosen:
@@ -441,6 +445,7 @@ def register(app: FastAPI, web: WebContext) -> None:
     async def read_device_identity(address: str, wanted: ConfigurationReadRequest, request: Request) -> Raw:
         """Read the KNX serial number (read-only) and store it as the device identity of the project."""
         web.configuration_write_allowed(request)  # stores the observation in the project, no device write
+        web.refuse_dummy(address)
         bus = await web.ensure_bus()
         if bus is None:
             raise HTTPException(status_code=409, detail=t("The bus is not connected."))
@@ -562,9 +567,14 @@ def register(app: FastAPI, web: WebContext) -> None:
     def with_fixed_flags(detail: dict[str, Any]) -> dict[str, Any]:
         return {**detail, "fixed_flags": sorted(web.configuration.fixed_flags(detail["id"]))}
 
+    def device_detail(address: str) -> dict[str, Any] | None:
+        """The device with its object texts filled from its text parameters like ETS (`{{0}}`)."""
+        model = web.ctx.model
+        return model.device_detail(address, object_text_values(web.configuration, model, address))
+
     @app.get("/api/devices/{address}")
     def device(address: str) -> dict[str, Any]:
-        detail = web.ctx.model.device_detail(address)
+        detail = device_detail(address)
         if detail is None:
             raise HTTPException(status_code=404, detail=t("Unknown device"))
         return with_fixed_flags(with_product_data([detail])[0])
@@ -574,8 +584,6 @@ def register(app: FastAPI, web: WebContext) -> None:
         """Add the product data of a project device that was taken over without it. Changes only the project, no bus
         access."""
         web.configuration_write_allowed(request)
-        if not web.ctx.editable:
-            raise HTTPException(status_code=409, detail=t("This project is read-only."))
         if not web.ctx.model.has_device(address):
             raise HTTPException(status_code=404, detail=t("Unknown device"))
         with web.edit_lock:
@@ -589,7 +597,7 @@ def register(app: FastAPI, web: WebContext) -> None:
             result = web.change(
                 "adopt_product_data", messages, new_raw, settings_update(new_raw, web.ctx.store.settings)
             )
-        return {**result, "device": with_product_data([web.ctx.model.device_detail(address)])[0]}
+        return {**result, "device": with_product_data([device_detail(address)])[0]}
 
     @app.patch("/api/devices/{address}/object-flags")
     def patch_object_flags(address: str, patch: ObjectFlagsRequest, request: Request):
@@ -600,7 +608,7 @@ def register(app: FastAPI, web: WebContext) -> None:
             web.configuration_write_allowed(request)
             return set_object_flags(raw, address, patch.object_id, patch.flags, patch.expected, fixed)
         result = web.edit('edit_object_flags', operation, save_settings=True)
-        return {**result, 'device': with_fixed_flags(web.ctx.model.device_detail(address))}
+        return {**result, 'device': with_fixed_flags(device_detail(address))}
 
     @app.patch("/api/devices/{address}")
     def patch_device(address: str, patch: DevicePatch) -> dict[str, Any]:
@@ -618,7 +626,7 @@ def register(app: FastAPI, web: WebContext) -> None:
                 messages += done
             return raw, messages
 
-        return {**web.edit("edit_device", operation), "device": web.ctx.model.device_detail(address)}
+        return {**web.edit("edit_device", operation), "device": device_detail(address)}
 
     @app.delete("/api/devices/{address}")
     def delete_device(address: str) -> dict[str, Any]:

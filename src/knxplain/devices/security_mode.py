@@ -10,7 +10,6 @@ OBJECT_TYPE = 17
 INSTANCE = 1
 PROPERTY_ID = 51
 QUERY = bytes(2)
-STATES = ('off', 'on', 'unknown')
 
 
 def is_query(object_type, instance, property_id, data) -> bool:

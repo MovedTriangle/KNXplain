@@ -57,7 +57,7 @@ def _validate_overlaps(segments, tables, supplemental):
         for other in relative[i+1:]:
             if s['object_index'] != other['object_index']:continue
             a,b=s.get('offset',0),other.get('offset',0)
-            _check(a+s['size']<=b or b+other['size']<=a,'Overlapping symbolic relative regions')
+            _check(a+s['size']<=b or b+other['size']<=a, t("Relative memory regions of the same object overlap."))
     if tables is not None and tables.get("layout") == "memory":
         ranges += [(tables[k + "_location"], bytes.fromhex(tables[k + "_hex"])) for k in ("address", "association")]
     for i, (start, raw) in enumerate(ranges):
@@ -788,11 +788,11 @@ def _descriptions(
         for key, value in derived.items():
             if key not in parameters: continue
             row = calculated[key]
-            _check(row['kind'] in {'integer','enum'}, 'Unsupported calculated parameter type')
+            _check(row['kind'] in {'integer','enum'}, t("A calculated parameter has an unsupported type."))
             _check(
                 (row['kind'] == 'integer' and int(row['min']) <= int(value) <= int(row['max']))
                 or (row['kind'] == 'enum' and value in {o['value'] for o in row['options']}),
-                'Calculated parameter out of range',
+                t("A calculated parameter is outside its allowed range."),
             )
             descriptions[key] = row
     return descriptions
@@ -953,7 +953,7 @@ def _apply_tables(
         edits.changes.extend(table_changes)
     if table_additions is not None:
         from knxplain.configuration.tables import apply_link_additions
-        _check(report['visibility_reliable'], 'Table edits require known selectors')
+        _check(report['visibility_reliable'], t("Table changes need known selector parameters."))
         edits.segments, tables, table_changes = apply_link_additions(app, snapshot, edits.segments, table_additions,
                                                                      {**report['values'], **parameters})
         edits.changes.extend(table_changes)

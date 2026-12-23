@@ -27,7 +27,7 @@ def summarize(row: dict) -> str:
 
 async def run(args: argparse.Namespace) -> list[dict]:
     model = ProjectModel.load(Path(args.project))
-    wanted = args.only or model.scannable_devices()
+    wanted = args.only or model.real_devices()
     config = ConnectionConfig(connection_type=ConnectionType.TUNNELING, gateway_ip=args.ip, route_back=True, auto_reconnect=False)
     rows = []
     async with XKNX(connection_config=config) as xknx:

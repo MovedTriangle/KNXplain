@@ -36,12 +36,12 @@
    the programming routes. A confirmation starts the reviewed batch via
    `programming.batch.execute`. The view reads status through the batch API.
 
-Use [the bus-disabled showcase](../development.md#run-the-app-locally) to
+Use [a project without a gateway](../development.md#run-the-app-locally) to
 try the workflow. For a change to the Jobs model, run
-`node --test tests/js/jobs.test.mjs`. For an HTTP change, run
+`node --test tests/js/v2-jobs.test.mjs`. For an HTTP change, run
 `tests/web/test_api_contracts.py`, `tests/web/test_api_version.py` and the
-affected route tests. The route inventory test protects registrations
-where FastAPI's route order matters.
+affected route tests (`tests/web/test_routes_<module>.py`). Keep the order of the
+registrations in `web/app.py`: with overlapping paths, FastAPI takes the first match.
 
 ## Texts and language
 
@@ -77,10 +77,9 @@ The programming CLI sends `?language=en` with every API request. This sets the l
 
 ### Tests
 
-Five tests check this:
+No test searches the server code or the classic interface for missing translations. These tests exist:
 
-- `tests/cross_cutting/test_i18n_catalog.py` finds texts without a German entry, unused entries, and placeholders that do not match.
-- `tests/cross_cutting/test_i18n_interface.py` finds German texts outside of `t()` and CSS texts without a German rule.
-- `tests/cross_cutting/test_i18n_server.py` finds German texts outside of `t()` in the Python files of the server, and texts that are translated at import.
-- `tests/cross_cutting/test_i18n_outside.py` finds German texts and `t()` calls in the code outside the interface and in `scripts/`, and German texts in log calls everywhere under `src/knxplain`.
-- The JS tests run in German through `tests/js/german.mjs` with the real catalog. `inEnglish()` checks individual texts in English. The Python tests also run in German and switch to English with `set_language("en")`.
+- The Python tests check that each refusal has a German catalog entry (`refused()` and `translated()` in `tests/configuration/conftest.py`).
+- `tests/i18n/` checks the translation functions, and `tests/web/test_i18n_route.py` checks `/i18n.js` and the language of a request.
+- `tests/js/v2-i18n.test.mjs` compares all texts of the interface v2 with its German catalogs.
+- The web tests start in English. A test that needs German sets the language itself (`tests/web/conftest.py`).

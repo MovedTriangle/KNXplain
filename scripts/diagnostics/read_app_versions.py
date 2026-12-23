@@ -26,7 +26,7 @@ async def loaded_version(conn, mask) -> tuple[int, int] | None:
 
 async def main(args: argparse.Namespace) -> None:
     model = ProjectModel.load(Path(args.project))
-    scannable = set(model.scannable_devices())
+    scannable = set(model.real_devices())
     targets = []
     for address in dict.fromkeys(args.only):
         device_id = model.device_id_at_address(address)

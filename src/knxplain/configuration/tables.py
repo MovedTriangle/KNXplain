@@ -126,7 +126,7 @@ def apply_table_configuration(app, snapshot, segments, configuration, values):
     except (TableCapacityError, TableConfigurationError):
         raise
     except ValueError as error:
-        raise TableConfigurationError(str(error)) from error
+        raise TableConfigurationError(*error.args) from error
 
 
 def _apply_configuration(app, snapshot, segments, configuration, values):
@@ -156,7 +156,7 @@ def _captured_base(app, snapshot, formatter) -> TableBytes:
     if isinstance(formatter, PropertyFormat):
         tables, group = _captured_tables(snapshot)
         return _snapshot_bytes(tables, group, _ENTRY_WIDTH[tables['layout']])
-    if tables['layout'] != 'memory':
+    if tables.get('layout') != 'memory':
         raise ValueError(t("Unsupported or missing communication table format"))
     locations = {'address': tables['address_location'], 'association': tables['association_location'],
                  'objects': table_address(app, 'ComObjectTable')}
@@ -230,14 +230,15 @@ def _apply_property(app, snapshot, segments, formatter, configuration, values):
     written = formatter.format(app, model, TableBytes(*(bytes.fromhex(old[obj]['data_hex']) for obj in _TABLES)))
     bodies = (written.address, written.association, written.objects)
     overlays = [_overlay(old[obj], body) for obj, body in zip(_TABLES, bodies)]
+    count = max(len(model.objects) - 1, 0)  # object 0 is no group object; an empty model has no entry at all
     address, association, objects = (body[_WORD:_WORD + size] for body, size in
                                      zip(bodies, (2 * len(model.addresses), width * len(model.associations),
-                                                  2 * (len(model.objects) - 1))))
+                                                  2 * count)))
     tables.update(address_hex=address.hex(), association_hex=association.hex(),
                   links=sorted([obj, format_group_address(ga)] for obj, ga in pairs))
     if 'acknowledge_hex' in tables:
         tables['acknowledge_hex'] = written.acknowledge.hex()
-    group.update(count=len(model.objects) - 1, data_hex=objects.hex(), sha256=hashlib.sha256(objects).hexdigest())
+    group.update(count=count, data_hex=objects.hex(), sha256=hashlib.sha256(objects).hexdigest())
     return (_apply_overlays(segments, overlays), copy.deepcopy(snapshot.get('table_segments', [])), tables, group,
             overlays, [_record(configuration, active, [*notes, *captured.warnings, *written.warnings])])
 
@@ -246,7 +247,7 @@ def _apply_object_properties(app, snapshot, segments, formatter, configuration, 
     """System 300: element data without count of OT 1/2 PID 23 and OT 9 PID 51 (6-byte object entries). The
     rebuilt tables replace the captured ones; build_resources turns them into the WriteProp data and counts."""
     tables, group = copy.deepcopy(snapshot.get('tables')), copy.deepcopy(snapshot.get('group_object_table'))
-    if not tables or tables['layout'] not in _ENTRY_WIDTH or not group or not snapshot.get('table_properties'):
+    if not tables or tables.get('layout') not in _ENTRY_WIDTH or not group or not snapshot.get('table_properties'):
         raise ValueError(t("Unsupported or missing communication table format"))
     base = TableBytes(bytes.fromhex(tables['address_hex']), bytes.fromhex(tables['association_hex']),
                       bytes.fromhex(group['data_hex']))
@@ -267,7 +268,7 @@ def _apply_memory(app, snapshot, segments, formatter, configuration, values):
     ComObjectTable code segment. Every table keeps its captured allocation; dynamic table management moves the
     association table within the captured address and association blocks."""
     tables = copy.deepcopy(snapshot.get('tables'))
-    if not tables or tables['layout'] != 'memory':
+    if not tables or tables.get('layout') != 'memory':
         raise ValueError(t("Unsupported or missing communication table format"))
     table_segments, segments = copy.deepcopy(snapshot.get('table_segments', [])), copy.deepcopy(segments)
     blocks = table_segments + segments
@@ -418,7 +419,7 @@ def _update_memory_tables(tables, written, pl) -> None:
 def _captured_tables(snapshot):
     tables = copy.deepcopy(snapshot.get('tables'))
     group = copy.deepcopy(snapshot.get('group_object_table'))
-    if (not tables or tables['layout'] not in _ENTRY_WIDTH or not group
+    if (not tables or tables.get('layout') not in _ENTRY_WIDTH or not group
             or len(bytes.fromhex(group['data_hex'])) != 2 * group['count']):
         raise ValueError(t("Unsupported or missing communication table format"))
     return tables, group
@@ -539,6 +540,8 @@ def _link_pairs(links, numbers, active, unknown, previous) -> list[tuple[int, in
             raise ValueError(t("Link requires an active object with a known descriptor"))
         if row[0] not in active and not (row[0] in unknown and tuple(row) in previous):
             raise ValueError(t("Project object activation context required for new links"))
+        if type(row[1]) is not str:
+            raise ValueError(t("Noncanonical group address"))
         address = parse_group_address(row[1])
         if address == 0 or format_group_address(address) != row[1]:
             raise ValueError(t("Noncanonical group address"))

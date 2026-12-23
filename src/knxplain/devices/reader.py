@@ -17,7 +17,7 @@ from knxplain.devices.masks.dummy import reader as dummy
 
 # Standard property identifiers, used by read primitives and their callers.
 PID_OBJECT_TYPE, PID_TABLE_REFERENCE, PID_TABLE, PID_MAX_APDU_LENGTH = 1, 7, 23, 56
-PID_PROGRAM_VERSION, PID_ORDER_INFO, PID_LOAD_STATE_CONTROL = 13, 15, 5
+PID_ORDER_INFO = 15
 READERS = {'system7': system7, 'system_b': system_b, 'system1': system1,
            'system2': system2, 'system300': system300, 'cemi_server': cemi_server, 'dummy': dummy}
 

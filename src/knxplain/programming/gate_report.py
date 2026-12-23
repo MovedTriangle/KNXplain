@@ -36,7 +36,9 @@ def recent_history_snapshots(configuration, device_id, now):
             data = json.loads(path.read_text())
         except (OSError, ValueError):
             continue
-        found.append(data.get('snapshot', data))
+        snapshot = data.get('snapshot', data) if isinstance(data, dict) else None
+        if isinstance(snapshot, dict):
+            found.append(snapshot)
     return found
 
 

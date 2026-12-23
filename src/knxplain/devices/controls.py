@@ -121,7 +121,7 @@ def discover_switches(model: ProjectModel) -> dict[str, SwitchBinding]:
         feedback_address = None
         if feedback:
             feedback_address, feedback_reason = _address(model, feedback, feedback=True)
-            if feedback_address == address:
+            if feedback_address is not None and feedback_address == address:
                 feedback_address = None
                 feedback_reason = t("Switch address and status address are the same; there is no independent feedback.")
         others = (
@@ -282,7 +282,7 @@ class SwitchControls:
     async def read(self, key: str) -> Raw:
         binding = self.require_binding(key)
         if not binding.feedback_address:
-            raise ControlUnavailable(binding.feedback_reason or t("There is no clear status address."))
+            raise ControlUnavailable(binding.feedback_reason)
         bus = self._sync()
         if bus is None:
             raise ControlUnavailable(bus_not_connected())

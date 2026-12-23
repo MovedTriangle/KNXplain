@@ -18,7 +18,7 @@ from knxplain.web.models import ConnectionsCommitRequest, ConnectionsRequest, Li
 def register(app: FastAPI, web: WebContext) -> None:
     @app.post("/api/links/preview")
     def preview_link(request: LinkRequest) -> dict[str, Any]:
-        return plan_to_dict(plan_link(web.draft.model, request.sender, request.receiver, request.name, request.group,
+        return plan_to_dict(plan_link(web.draft.model, request.sender, request.receiver, request.name,
                                      custom_address=request.custom_address, dpt=request.dpt))
 
     @app.post("/api/connections/preview")
@@ -57,7 +57,7 @@ def register(app: FastAPI, web: WebContext) -> None:
                 web.configuration_write_allowed(http_request)
             if web.commissioning.busy or web.commissioning.jobs() or web.programming.busy or web.programming.pending():
                 raise HTTPException(status_code=409, detail=t("Finish the address job first."))
-            plan = plan_link(web.draft.model, request.sender, request.receiver, request.name, request.group,
+            plan = plan_link(web.draft.model, request.sender, request.receiver, request.name,
                              custom_address=request.custom_address, dpt=request.dpt)
             if not plan.ok:
                 raise HTTPException(status_code=422, detail=plan_to_dict(plan))

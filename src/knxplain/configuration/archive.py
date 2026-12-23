@@ -17,6 +17,17 @@ MEMBERS = {"manifest.json", "reading.json", "product.knxprod", "offline-image.js
 FIXED_DATE_TIME = (1980, 1, 1, 0, 0, 0)
 
 
+def _open_zip(raw: bytes, refusal=None) -> zipfile.ZipFile:
+    try:
+        return zipfile.ZipFile(io.BytesIO(raw))
+    except zipfile.BadZipFile as error:
+        raise ValueError(refusal or t("The archive is not a ZIP file.")) from error
+
+
+def _open_product(raw: bytes) -> zipfile.ZipFile:
+    return _open_zip(raw, t("The product file in the archive is not a ZIP file."))
+
+
 def _json(value):
     return (json.dumps(value, ensure_ascii=False, indent=2) + "\n").encode()
 
@@ -38,7 +49,7 @@ def verify_archive(raw: bytes) -> dict:
 
 
 def _verify_archive(raw: bytes) -> dict:
-    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+    with _open_zip(raw) as archive:
         if len(archive.namelist()) != len(MEMBERS) or set(archive.namelist()) != MEMBERS:
             raise ValueError(t("The offline archive has missing or unexpected parts."))
         parts = {name: archive.read(name) for name in MEMBERS}
@@ -51,7 +62,7 @@ def _verify_archive(raw: bytes) -> dict:
     reading = json.loads(parts["reading.json"])
     if reading.get("snapshot", reading) != image["source_snapshot"]:
         raise ValueError(t("The reading and the image hold different raw data."))
-    with zipfile.ZipFile(io.BytesIO(parts["product.knxprod"])) as product:
+    with _open_product(parts["product.knxprod"]) as product:
         app = Application.from_archive(product, image["application"])
         if app is None:
             raise ValueError(t("The product file does not contain the application of the image."))
@@ -78,7 +89,7 @@ PROJECT_MEMBERS={'manifest.json','project-image.json','product.knxprod','project
 def verify_project_archive(raw):
     """A separate archive contract: project evidence never masquerades as a reading."""
     from knxplain.configuration.project_image import verify_project_image
-    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+    with _open_zip(raw) as archive:
         if len(archive.namelist())!=len(PROJECT_MEMBERS) or set(archive.namelist())!=PROJECT_MEMBERS:
             raise ValueError(t("Unexpected project image archive members"))
         if sum(n.file_size for n in archive.infolist()) > 256 * 1024 * 1024:
@@ -100,7 +111,7 @@ def verify_project_archive(raw):
         'load_context': image.get('load_context'),
     }:
         raise ValueError(t("Project image context differs from explicit source values"))
-    with zipfile.ZipFile(io.BytesIO(parts['product.knxprod'])) as product:
+    with _open_product(parts['product.knxprod']) as product:
         app=Application.from_archive(product,image['application'])
     if app is None:raise ValueError(t("Project application absent from product"))
     checks=verify_project_image(app,image,product_sha256=hashes['product.knxprod'])

@@ -108,6 +108,6 @@ rejected by `programming/execution_policy.py` (`HARDWARE_PROVEN_MASKS`: 0705, 07
    For changes to the execution contract, also exercise the relevant
    simulation or programming flow and compare the resulting reading.
 3. Check the [specification evidence](../../specs/knx-specifications/README.md)
-   for the rule and run the [offline verifier and source audit](../../../scripts/README.md).
+   for the rule and run the [programming flows](../development.md#verify-a-change).
    Use the [hardware release gate](../programming/hardware-release-gate.md)
    for requirements beyond local verification.

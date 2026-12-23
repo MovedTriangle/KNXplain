@@ -39,7 +39,7 @@ The contract prevents a backend change from silently breaking the interface.
 | New field in a response | Free. Nothing needs to be adjusted. |
 | Remove, rename, or retype a field, or change a status code or flow | In the same commit: contract, interface, and `API_VERSION` (raise contract and constant together by 1). |
 | New endpoint that the interface uses | New entry in the contract, in the same commit. |
-| New path in the JavaScript without an entry | `tests/web/test_api_contracts.py` turns red. There is no exception list. |
+| New path in the JavaScript without an entry | `tests/web/test_api_contracts.py` turns red if a script calls `Api.request` or `kit.api` with an unknown name. |
 
 `virtual.js` is not part of this. The page talks only to `/api/virtual/*` of the
 separate server.
@@ -59,9 +59,12 @@ separate server.
 1. Add an entry with `app`, `method`, `path`, `status`, `response`, `example`. For
    write calls, also add `request` and `example_request`.
 2. In the JavaScript, use `Api.request("<name>", {params, body})`, never `fetch`.
-3. The test calls the endpoint against the real app (fixture `client` for
-   `project`, `server` for `launcher`). Some endpoints need preparation (reading,
-   preview). For these, add a scenario in `tests/web/test_api_contracts.py`.
+3. The test compares path, status, request model, and example of each entry with
+   the real route. It also calls the endpoint against the real app (fixture `client`
+   for `project`, `launcher` for `launcher`). A `GET` endpoint without preparation
+   needs no further work. For a write call, add a scenario to `TestWrites` in
+   `tests/web/test_api_contracts.py`. If no answer is possible without a bus, add
+   the name to `NO_LIVE_ANSWER`.
 
 ## Release fields
 
@@ -82,7 +85,8 @@ Every mandatory field of the model is in the contract.
 Every contract field exists in the model.
 Only the `e2e` test checks the response shapes (`job_id`, `batch_id` …).
 Anyone who touches these endpoints runs:
-`pytest -q -m e2e tests/web/test_api_contracts.py` (5 tests, simulated bus only).
+`pytest -q -m e2e tests/web/test_api_contracts.py` (3 tests, local device model only).
+The answer of `programming.recover` has no contract test.
 
 ## Behavior of `Api.request`
 
@@ -142,7 +146,7 @@ counts as unknown. The interface treats it as fine.
 
 ## Documents (`documents.get`)
 
-- One endpoint serves four documents (`room-book`, `bill-of-materials`, `terminal-plan`, `address-list`). Every call derives each document from the current project (draft state). Nothing is stored. A project change therefore shows without a further step. `as_of` is the modification time of the project file. `project_version` counts the entries of the project history ("Change n").
+- One endpoint serves seven documents (`room-book`, `function-list`, `button-list`, `terminal-plan`, `address-list`, `bill-of-materials`, `handover`). Every call derives each document from the current project (draft state). Nothing is stored. A project change therefore shows without a further step. `as_of` is the modification time of the project file. `project_version` counts the entries of the project history ("Change n").
 - The tables have `columns` (`key`, `label`) and `rows`. The view shows only columns that are in `columns`. It shows cells as text. The room book has `rooms`. Mandatory fields in the contract are only the shared header fields. `columns`, `rows`, and `rooms` are optional. This way, a new document can join without a contract break.
 - CSV (`format=csv`): File download with byte order mark, semicolon, CRLF, and column headings in the language of KNXplain. The server puts separators, quotation marks, and line breaks in quotation marks. A cell with a leading `=`, `+`, `-`, `@`, or tab (not a pure number) gets an apostrophe against formula injection. The room book is flattened as a table (room, kind, name, details). The view loads the file through a simple link, not through `Api.request`.
 - The terminal plan shows the communication objects of the actuators ("channels"). The project knows no physical terminal labels, so there are none.
@@ -157,7 +161,7 @@ counts as unknown. The interface treats it as fine.
 
 ## Retained configuration drafts
 
-- `PUT /api/devices/{address}/configuration` never replaces a retained draft (`pending_address_proposal` in `configuration.get`: after an address change or for review). The server answers with 422 and a text, also for an empty `parameters`. The draft stays unchanged. You must discard it first on purpose (`configuration-draft.remove`). Before, the protection against `review_required` was only a protection of the view. As of 2026-11-18, `ConfigurationDraft.save` enforces it. This is an exception to stage 1 with the consent of the user. The characterization test is `tests/configuration/test_configuration_save_characterization.py`. The new test is `tests/configuration/test_configuration_retained_draft.py`.
+- `PUT /api/devices/{address}/configuration` never replaces a retained draft (`pending_address_proposal` in `configuration.get`: after an address change or for review). The server answers with 422 and a text, also for an empty `parameters`. The draft stays unchanged. You must discard it first on purpose (`configuration-draft.remove`). Before, the protection against `review_required` was only a protection of the view. As of 2026-11-18, `ConfigurationDraft.save` enforces it. This is an exception to stage 1 with the consent of the user. The tests are in `tests/configuration/test_service.py`.
 
 ## Job list (`jobs.list`, `programming.batch.*`)
 
@@ -186,7 +190,7 @@ The views `#transfer/diff` and `#transfer/send` are removed since stage 2. The r
 
 ## `configuration.get` (`reading_age`) and `configuration.read` (age of the reading)
 
-- `reading_age` is an additional key of the response of `GET /api/devices/{address}/configuration`. All previous keys are unchanged (checked against checksums from the state before the key, `tests/cross_cutting/test_reading_age.py`). `state` has four values. `fresh` means at most 24 hours (the rule of `require_recent_reading`). Exactly 24 hours still count. `stale` means older. `missing` means no reading. `invalid` means a timestamp that is unreadable, without time zone, or in the future.
+- `reading_age` is an additional key of the response of `GET /api/devices/{address}/configuration`. All previous keys are unchanged (the tests are in `tests/projects/test_reading_age.py`). `state` has four values. `fresh` means at most 24 hours (the rule of `require_recent_reading`). Exactly 24 hours still count. `stale` means older. `missing` means no reading. `invalid` means a timestamp that is unreadable, without time zone, or in the future.
 - `transfer_allowed` is true only for `fresh`. `age_hours` (number or `null`) and `captured_at` (text or `null`) are for display. The view shows a new state word in a neutral way ("The age of the reading is not known."). It locks for `transfer_allowed: false`. It also locks for a state that never downloads.
 - The field only informs. The lock stays on the server: `POST .../programming/preview` rejects a real preview on a reading older than 24 hours with 422 and a text. This holds also for a preview that the interface did not lock.
 - `configuration.read` (`POST /api/devices/{address}/configuration/read`) reads the device and saves the reading. It only reads and never writes. Without a bus, or during a running device job, it gives 409 with text. A failed reading gives 422 with text (the previous reading stays). `object_changes` are the notes of the server in the language of KNXplain, one line per note. `draft_outcomes` names the notes about the parameter draft as `{kind, text}`. `kind` is `fulfilled`, `open`, or `dropped`, and `text` is the same line as in `object_changes`. `dropped_plans` are the identifiers of the plans of the change bar that no longer apply.

@@ -53,7 +53,7 @@ DEFAULT_CONCURRENCY = 16
 INSPECT_TIMEOUT_SECONDS = 120
 FIRST_ADDRESS, LAST_ADDRESS = 1, 254  # 255 is the address of our own tunnel
 EMPTY_APPLICATION = (0xFFFF, 0xFF)  # what a device reports when no application is loaded
-_LINE = re.compile(r"^(\d|1[0-5])\.(\d|1[0-5])$")
+_LINE = re.compile(r"(\d|1[0-5])\.(\d|1[0-5])")
 
 
 def _now() -> str:
@@ -73,6 +73,18 @@ def ack_timeout(seconds: float) -> Iterator[None]:
         yield
     finally:
         xknx_management.MANAGEMENT_ACK_TIMEOUT = previous
+
+
+@contextmanager
+def quiet_management() -> Iterator[None]:
+    """Hide the resend notes of xknx while empty addresses are asked. Warnings and errors stay visible."""
+    logger = logging.getLogger("xknx.management")
+    previous = logger.level
+    logger.setLevel(logging.WARNING)
+    try:
+        yield
+    finally:
+        logger.setLevel(previous)
 
 
 async def probe_address(management: Management, address: str) -> bool:
@@ -160,6 +172,9 @@ async def _optional_serial_number(conn, profile, address: str) -> str | None:
     """The serial number only helps to tell devices apart; a device that does not give it is still a found device."""
     try:
         return await asyncio.wait_for(read_serial_number(conn, profile), 20)
+    except (ValueError, TimeoutError) as reason:
+        log.info("No serial number from %s: %s", address, str(reason) or type(reason).__name__)
+        return None
     except Exception:
         log.info("No serial number from %s", address, exc_info=True)
         return None
@@ -232,9 +247,15 @@ def _record_problem(found: Row, err: Exception) -> None:
     found["technical"] = f"{type(err).__name__}: {err}"
 
 
+def project_device_at(model: ProjectModel, address: str) -> str | None:
+    """The real project device at a bus address. A dummy device holds its address on paper only."""
+    device_id = model.device_id_at_address(address)
+    return None if device_id is not None and model.is_dummy(device_id) else device_id
+
+
 def classify(model: ProjectModel, found: Row) -> Row:
     """How a found device relates to the project: new, known, other application or unreadable."""
-    address = model.device_id_at_address(found["address"])
+    address = project_device_at(model, found["address"])
     program = found["program"]
     if not model.has_device(address):
         return {"status": "new", "differences": None}
@@ -285,7 +306,7 @@ class DiscoveryService:
         """Start a search in the background. Must be called inside the running event loop."""
         if self.running:
             raise RuntimeError("A search is already running")  # i18n-ok: technical
-        if not _LINE.match(line):
+        if not _LINE.fullmatch(line):
             raise ValueError(t("Invalid line '{line}'. Expected area.line, for example 1.1.", line=line))
         if not FIRST_ADDRESS <= first <= last <= LAST_ADDRESS:
             raise ValueError(
@@ -303,11 +324,13 @@ class DiscoveryService:
 
     async def _run(self, management: Management, line: str, first: int, last: int) -> None:
         try:
-            with ack_timeout(QUICK_ACK_TIMEOUT):
-                present = await probe_range(
-                    management, line, first, last, on_progress=lambda d, t, a: self._set_progress("search", d, t, a)
-                )
-            present, absent = await self._confirm_known(management, line, first, last, present)
+            with quiet_management():
+                with ack_timeout(QUICK_ACK_TIMEOUT):
+                    present = await probe_range(
+                        management, line, first, last,
+                        on_progress=lambda d, t, a: self._set_progress("search", d, t, a),
+                    )
+                present, absent = await self._confirm_known(management, line, first, last, present)
             devices = await self._inspect(management, present)
             self._result = {
                 "format": "knxplain-discovery",
@@ -334,7 +357,7 @@ class DiscoveryService:
         """Ask project devices that stayed silent once more with the full wait of the specification."""
         silent = [
             a
-            for key in self._model.scannable_devices()
+            for key in self._model.real_devices()
             for a in [self._model.individual_address(key)]
             if a.rsplit(".", 1)[0] == line and first <= int(a.rsplit(".", 1)[1]) <= last and a not in present
         ]
@@ -368,7 +391,7 @@ class DiscoveryService:
         for number, address in enumerate(present):
             self._set_progress("read", number, len(present), address)
             observation = await inspect_device(management, address, index, names, catalog=catalog)
-            observation['device_id'] = self._model.device_id_at_address(address)
+            observation['device_id'] = project_device_at(self._model, address)
             devices.append(observation)
         return devices
 
@@ -393,9 +416,9 @@ class DiscoveryService:
             "devices": devices,
             "not_found": [
                 {
-                    "device_id": self._model.device_id_at_address(a),
+                    "device_id": project_device_at(self._model, a),
                     "address": a,
-                    "name": self._model.device_name(self._model.device_id_at_address(a)),
+                    "name": self._model.device_name(project_device_at(self._model, a)),
                 }
                 for a in result.get("confirmed_absent", [])
                 if a not in known
@@ -417,7 +440,7 @@ class DiscoveryService:
         try:
             data = json.loads(self._path.read_text())
             reject_unsupported_artifact(data, 'knxplain-discovery', 'devices')
-            if data.get('format') != 'knxplain-discovery' or data.get('version') != 2:
+            if not isinstance(data, dict) or data.get('format') != 'knxplain-discovery' or data.get('version') != 2:
                 raise ValueError(t("This search format is not supported."))
             self._result = data
         except UnsupportedArtifact:

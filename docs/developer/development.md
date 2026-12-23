@@ -27,15 +27,8 @@ Open the address printed in the terminal, normally
 ./knxplain.sh
 ```
 
-For reproducible interface work, start the showcase with its own temporary
-project. Open the address printed in the terminal, normally
-`http://127.0.0.1:8472`. This server uses fixture data and runs with the
-bus disabled. It includes a parameter draft and function changes in
-**Jobs**. Stop the server with **Ctrl+C**.
-
-```sh
-.venv/bin/python scripts/verification/serve_showcase.py --no-telegrams
-```
+For interface work without a bus, create a project in the project picker and set
+no gateway. If `KNXPLAIN_GATEWAY` is not set either, the server connects to no bus.
 
 The [launcher settings](web/contracts.md#project-launcher-configuration-and-import)
 document the server environment. Changes to `knxplain.toml` take effect
@@ -47,12 +40,12 @@ Start with tests for the owning package. For example, when changing
 project data or a Jobs view:
 
 ```sh
-.venv/bin/python -m pytest -q tests/projects/test_project_format.py
-node --test tests/js/jobs.test.mjs
+.venv/bin/python -m pytest -q tests/projects/test_format.py
+node --test tests/js/v2-jobs.test.mjs
 ```
 
 Run the Python style check for source changes. The standard test run
-skips both `e2e` and `research`.
+skips the `e2e` tests.
 
 ```sh
 .venv/bin/python -m pycodestyle src
@@ -60,22 +53,15 @@ skips both `e2e` and `research`.
 node --test tests/js/*.test.mjs
 ```
 
-Choose `-m e2e` to run end-to-end tests, or `-m research` for ETS
-research tests. Limit the run to the affected path where possible.
+Choose `-m e2e` to run end-to-end tests. Limit the run to the affected path where possible.
 Run the entire suite with `-m ""` only when explicitly requested.
 
 For documentation and fixture changes, check local Markdown links and
-anchors, run `--help` for changed CLI examples, and use the relevant
-integrity checks:
+anchors, and run `--help` for changed CLI examples.
 
-```sh
-.venv/bin/python -m pytest -q tests/diagnostics/test_specification_audit.py tests/cross_cutting/test_fixture_data.py
-```
-
-Use [stable fixtures](../../tests/fixtures/README.md) and temporary copies
-for tests. For download changes, the
-[offline verifier and source audit](../../scripts/README.md) give
-additional checks. Write their reports to fresh temporary paths.
+Build the data of a test in memory or in `tmp_path`. See the conventions in
+[mutation testing](../../tests/MUTATION.md). For download changes, also
+run the programming flows with `-m e2e tests/programming`.
 
 ## Work with device-facing code
 

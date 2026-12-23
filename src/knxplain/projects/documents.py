@@ -95,7 +95,7 @@ def _rockers(model: ProjectModel, device_ids: list[str], units: dict[str, Row]) 
 
 def _room_entry(model: ProjectModel, raw: Row, room: Row, device_ids: list[str], units: dict[str, Row]) -> Row:
     devices = [{"id": d, "name": raw["devices"][d]["name"], "hardware": raw["devices"][d].get("hardware_name", ""), "address": raw["devices"][d]["individual_address"]}
-               for d in sorted(device_ids, key=lambda d: raw["devices"][d]["name"]) if d in raw["devices"]]
+               for d in sorted((d for d in device_ids if d in raw["devices"]), key=lambda d: raw["devices"][d]["name"])]
     functions = [_function_row(unit) for unit in sorted(raw.get("function_units", {}).values(), key=lambda u: u["name"]) if unit.get("room_id") == room["id"]]
     return {"id": room["id"], "name": room["name"], "path": list(room["path"]), "devices": devices, "functions": functions, "rockers": _rockers(model, device_ids, units)}
 

@@ -15,7 +15,8 @@ from knxplain.web.context import WebContext
 def register(app: FastAPI, web: WebContext) -> None:
     @app.get('/api/jobs')
     def job_list() -> list[dict[str, Any]]:
-        configs = web.configuration.plans()
+        model = web.ctx.model
+        configs = [config for config in web.configuration.plans() if not model.is_dummy(config["device"])]
         plans = web.draft.plans()
         before, after = web.ctx.model.objects, web.draft.model.objects
         changed: dict[str, dict] = {}  # one pass over the objects, not one per device

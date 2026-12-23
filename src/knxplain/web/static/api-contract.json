@@ -159,6 +159,63 @@
       "response": {"object": {"messages": {"array": "string"}, "dropped_plans": {"array": "string"}}},
       "example": {"messages": ["Raum „Büro“ entfernt"], "dropped_plans": []}
     },
+    "dummies.create": {
+      "app": "project", "method": "POST", "path": "/api/dummies", "status": 201,
+      "errors": {"404": ["text"], "409": ["text"], "422": ["text", "list"]},
+      "note": "Makes a dummy device (hardware Dummy, a stand-in for an outside system such as Home Assistant) in the room space_id (optional, null: no room). The name has 1 to 40 characters and is unique among all devices of the project. knxplain picks the lowest free individual address of 0.0.1 to 0.0.255 (information only; a full line is a 422 text). Saved in the project file at once. knxplain never reads, programs or addresses a dummy device and never sends for it. Answers the device (like GET /api/devices/{address}, with its objects).",
+      "request": {"object": {"name": "string", "space_id": "string?"}},
+      "example_request": {"name": "Home Assistant", "space_id": "R-1"},
+      "response": {"object": {"messages": {"array": "string"}, "dropped_plans": {"array": "string"}, "device": {"object": {"id": "string", "address": "string", "name": "string", "hardware": "string", "space_id": "string?", "location": {"array": "string"}, "objects": {"array": {"object": {"id": "string", "number": "number", "text": "string", "dpts": {"array": "string"}, "sends": "boolean", "receives": "boolean", "group_addresses": {"array": "string"}, "flags": {"object": {"read": "boolean", "write": "boolean", "transmit": "boolean"}}, "value_type": "string?", "directions": {"array": "string"}}}}}}}},
+      "example": {"messages": ["Dummy-Gerät „Home Assistant“ angelegt", "0.0.1: dem Raum „Küche“ zugeordnet"], "dropped_plans": [], "device": {"id": "9f3c1d2e5a7b4c8d91e0a6b2c4d8e1f3", "address": "0.0.1", "name": "Home Assistant", "hardware": "Dummy", "space_id": "R-1", "location": ["EG", "Küche"], "objects": []}}
+    },
+    "dummies.update": {
+      "app": "project", "method": "PATCH", "path": "/api/dummies/{device_id}", "status": 200,
+      "params": {"device_id": "9f3c1d2e5a7b4c8d91e0a6b2c4d8e1f3"},
+      "errors": {"404": ["text"], "409": ["text"], "422": ["text", "list"]},
+      "note": "Renames a dummy device (name) and/or moves it to a room (space_id; null: no room). A missing field stays as it is; neither field is a 422 text. A device that is not a dummy device is a 422 text, an unknown device or room a 404 text. Answers the device.",
+      "request": {"object": {"name": "string?", "space_id": "string?"}},
+      "example_request": {"name": "HA"},
+      "response": {"object": {"messages": {"array": "string"}, "dropped_plans": {"array": "string"}, "device": {"object": {"id": "string", "address": "string", "name": "string", "hardware": "string", "space_id": "string?", "location": {"array": "string"}, "objects": {"array": {"object": {"id": "string", "number": "number", "text": "string", "dpts": {"array": "string"}, "sends": "boolean", "receives": "boolean", "group_addresses": {"array": "string"}, "flags": {"object": {"read": "boolean", "write": "boolean", "transmit": "boolean"}}, "value_type": "string?", "directions": {"array": "string"}}}}}}}},
+      "example": {"messages": ["Dummy-Gerät „Home Assistant“ in „HA“ umbenannt"], "dropped_plans": [], "device": {"id": "9f3c1d2e5a7b4c8d91e0a6b2c4d8e1f3", "address": "0.0.1", "name": "HA", "hardware": "Dummy", "space_id": "R-1", "location": ["EG", "Küche"], "objects": []}}
+    },
+    "dummies.delete": {
+      "app": "project", "method": "DELETE", "path": "/api/dummies/{device_id}", "status": 200,
+      "params": {"device_id": "9f3c1d2e5a7b4c8d91e0a6b2c4d8e1f3"},
+      "errors": {"404": ["text"], "409": ["text"], "422": ["text", "list"]},
+      "note": "Removes a dummy device with its objects and links. Group addresses stay. A dummy device whose objects a function uses is a 422 text that names the functions. A device that is not a dummy device is a 422 text.",
+      "request": {"object": {}},
+      "response": {"object": {"messages": {"array": "string"}, "dropped_plans": {"array": "string"}}},
+      "example": {"messages": ["0.0.1: „Home Assistant“ mit 0 Objekten aus dem Projekt entfernt"], "dropped_plans": []}
+    },
+    "dummies.objects.create": {
+      "app": "project", "method": "POST", "path": "/api/dummies/{device_id}/objects", "status": 201,
+      "params": {"device_id": "9f3c1d2e5a7b4c8d91e0a6b2c4d8e1f3"},
+      "errors": {"404": ["text"], "409": ["text"], "422": ["text", "list"]},
+      "note": "Adds an object to a dummy device. value_type is switch, percent, temperature, number, time or scene (datapoint type 1.001, 5.001, 9.001, 14.056, 10.001, 17.001). directions has at least one of receives (write flag), answers (read flag) and sends (transmit flag). The name has 1 to 40 characters and is unique on the device. Answers the object: id is the device id, a slash and a local part (O-1); the paths of the other object routes take the local part only. The object (also the objects of a device answer) names value_type (the key of the datapoint type by its main type, null for another one such as an imported ETS dummy has) and directions (receives, answers, sends, read back from the flags).",
+      "request": {"object": {"name": "string", "value_type": "string", "directions": {"array": "string"}}},
+      "example_request": {"name": "Helligkeit", "value_type": "percent", "directions": ["receives", "sends"]},
+      "response": {"object": {"messages": {"array": "string"}, "dropped_plans": {"array": "string"}, "object": {"object": {"id": "string", "number": "number", "text": "string", "dpts": {"array": "string"}, "sends": "boolean", "receives": "boolean", "group_addresses": {"array": "string"}, "flags": {"object": {"read": "boolean", "write": "boolean", "transmit": "boolean"}}, "value_type": "string?", "directions": {"array": "string"}}}}},
+      "example": {"messages": ["Objekt „Helligkeit“ zu „Home Assistant“ hinzugefügt"], "dropped_plans": [], "object": {"id": "9f3c1d2e5a7b4c8d91e0a6b2c4d8e1f3/O-1", "number": 1, "text": "Helligkeit", "dpts": ["5.001"], "sends": true, "receives": true, "group_addresses": [], "flags": {"read": false, "write": true, "transmit": true}, "value_type": "percent", "directions": ["receives", "sends"]}}
+    },
+    "dummies.objects.update": {
+      "app": "project", "method": "PATCH", "path": "/api/dummies/{device_id}/objects/{object_id}", "status": 200,
+      "params": {"device_id": "9f3c1d2e5a7b4c8d91e0a6b2c4d8e1f3", "object_id": "O-1"},
+      "errors": {"404": ["text"], "409": ["text"], "422": ["text", "list"]},
+      "note": "Changes the name, the value type and/or the directions of an object (object_id is the local part, O-1). A missing field stays as it is; no field is a 422 text. A new value type is a 422 text while a linked group address has another datapoint type (links without a type do not count). Answers the object.",
+      "request": {"object": {"name": "string?", "value_type": "string?", "directions": "any?"}},
+      "example_request": {"name": "Helligkeit neu"},
+      "response": {"object": {"messages": {"array": "string"}, "dropped_plans": {"array": "string"}, "object": {"object": {"id": "string", "number": "number", "text": "string", "dpts": {"array": "string"}, "sends": "boolean", "receives": "boolean", "group_addresses": {"array": "string"}, "flags": {"object": {"read": "boolean", "write": "boolean", "transmit": "boolean"}}, "value_type": "string?", "directions": {"array": "string"}}}}},
+      "example": {"messages": ["Objekt „Helligkeit neu“ von „Home Assistant“ geändert"], "dropped_plans": [], "object": {"id": "9f3c1d2e5a7b4c8d91e0a6b2c4d8e1f3/O-1", "number": 1, "text": "Helligkeit neu", "dpts": ["5.001"], "sends": true, "receives": true, "group_addresses": [], "flags": {"read": false, "write": true, "transmit": true}, "value_type": "percent", "directions": ["receives", "sends"]}}
+    },
+    "dummies.objects.delete": {
+      "app": "project", "method": "DELETE", "path": "/api/dummies/{device_id}/objects/{object_id}", "status": 200,
+      "params": {"device_id": "9f3c1d2e5a7b4c8d91e0a6b2c4d8e1f3", "object_id": "O-1"},
+      "errors": {"404": ["text"], "409": ["text"], "422": ["text", "list"]},
+      "note": "Removes an object of a dummy device and its group links first (the group addresses stay). An object that a function uses is a 422 text that names the functions.",
+      "request": {"object": {}},
+      "response": {"object": {"messages": {"array": "string"}, "dropped_plans": {"array": "string"}}},
+      "example": {"messages": ["Objekt „Helligkeit“ von „Home Assistant“ entfernt"], "dropped_plans": []}
+    },
     "parameters.search": {
       "app": "project", "method": "GET", "path": "/api/devices/{address}/parameters/search", "status": 200,
       "params": {"address": "e853ca55d7c359e0963e1b093bc4ecef"},
@@ -383,7 +440,7 @@
     },
     "objects.list": {
       "app": "project", "method": "GET", "path": "/api/objects", "status": 200,
-      "note": "Read by the function view: the communication objects of the project with the project state including open plans (device name, room path, data point types, direction).",
+      "note": "Read by the function view: the communication objects of the project with the project state including open plans (device name, room path, data point types, direction). An object of a dummy device also carries value_type (string or null) and directions (receives, answers, sends), read back from its data point type and flags.",
       "response": {"array": {"object": {"id": "string", "label": "string", "device_name": "string", "location": {"array": "string"}, "dpts": {"array": "string"}, "sends": "boolean", "receives": "boolean", "links": {"array": {"object": {"address": "string", "name": "string"}}}}}},
       "example": [{"id": "2917dbd20f7b5633ba519ca8077600e1/O-1", "label": "Channel – Switch (Objekt 1)", "device_name": "Aktor", "location": ["EG", "Küche"], "dpts": ["1.001"], "sends": false, "receives": true, "links": [{"address": "1/1/1", "name": "Küche-Licht"}]}]
     },
@@ -969,6 +1026,42 @@
       "request": {"object": {}},
       "response": {"object": {"job_id": "string", "status": "string"}},
       "example": {"job_id": "1921e05d91e04e2d98ae4ea67538a648", "status": "delivery_unknown"}
+    },
+    "new-devices.factory-query": {
+      "app": "project", "method": "POST", "path": "/api/new-devices/factory-query", "status": 200,
+      "errors": {"403": ["text"], "409": ["text"]},
+      "note": "Read-only: query mask, program and serial number at 15.15.255 and collect responders to the serial number read.",
+      "request": {"object": {}},
+      "response": {"object": {"state": "string", "mask": "string?", "program": "object?", "serial_number": "string?", "responders": {"array": "string"}, "reason": "string?"}},
+      "example": {"state": "single", "mask": "0x07b0", "program": {"manufacturer": 131, "number": 41}, "serial_number": "00837b821459", "responders": ["15.15.255"], "reason": null}
+    },
+    "new-devices.programming-mode": {
+      "app": "project", "method": "POST", "path": "/api/new-devices/programming-mode", "status": 200,
+      "errors": {"403": ["text"], "409": ["text"]},
+      "note": "Read-only: detect which device is in programming mode by sending IndividualAddressRead rounds for up to 60 seconds.",
+      "request": {"object": {}},
+      "response": {"object": {"state": "string", "address": "string?", "responders": {"array": "string"}}},
+      "example": {"state": "single", "address": "15.15.255", "responders": ["15.15.255"]}
+    },
+    "new-devices.preview": {
+      "app": "project", "method": "POST", "path": "/api/new-devices/preview", "status": 200,
+      "errors": {"403": ["text"], "409": ["text"], "422": ["text", "list"]},
+      "note": "Review of a new-device address job. Nothing is sent. method: serial (serial_number: 12 lowercase hex characters) or button (detected_address of new-devices.programming-mode). mode: simulation or real; real needs a connected bus (else 409 text). The review_token is valid once and for expires_in_seconds. While an address job is open, the preview is refused with a 409 text.",
+      "request": {"object": {"method": "string", "target_address": "string", "mode": "string?", "serial_number": "string?", "detected_address": "string?"}},
+      "example_request": {"method": "serial", "target_address": "1.1.5", "mode": "simulation", "serial_number": "00837b821459"},
+      "response": {"object": {"review_token": "string", "approval_digest": "string", "mode": "string", "expires_in_seconds": "number", "plan_kind": "string",
+        "plan": {"object": {"method": "string", "current_address": "string", "target_address": "string", "serial_number": "string?", "gateway": "string", "local_address": "string"}},
+        "service": "string", "restart_after_write": "boolean", "address_change": "boolean", "project_effects": {"array": "string"}}},
+      "example": {"review_token": "bc8ef0be00374e14b8e2461f7be020fb", "approval_digest": "776dc22b7278f6888456a79f93ce969c15be4acb70e46d21c787a7e939426f3a", "mode": "simulation", "expires_in_seconds": 300, "plan_kind": "new_device", "plan": {"method": "serial", "current_address": "15.15.255", "target_address": "1.1.5", "serial_number": "00837b821459", "gateway": "127.0.0.1", "local_address": "1.1.240"}, "service": "IndividualAddressSerialWrite", "restart_after_write": false, "address_change": true, "project_effects": ["Das Projekt ändert sich nicht. Übernehmen Sie das Gerät nach der Bussuche."]}
+    },
+    "new-devices.execute": {
+      "app": "project", "method": "POST", "path": "/api/new-devices/execute", "status": 200,
+      "errors": {"403": ["text"], "409": ["text"], "422": ["list"]},
+      "note": "Runs the reviewed new-device job once: checks, write, verification and, on the button path only, the restart. status: verified or verified_programming_mode_open. A job that fails answers 409 text; if the write had started, the job stays in address.capabilities pending_jobs as delivery_unknown and only address.recover clarifies it. Never run it again unchecked.",
+      "request": {"object": {"review_token": "string", "approval_digest": "string", "confirmed": {"const": true}, "accept": {"array": "string"}}},
+      "example_request": {"review_token": "token123", "approval_digest": "abc123def456", "confirmed": true, "accept": []},
+      "response": {"object": {"job_id": "string", "status": "string", "simulated": "boolean", "plan": "object", "verified": "boolean"}},
+      "example": {"job_id": "job123abc", "status": "verified", "simulated": true, "plan": {"method": "serial", "current_address": "15.15.255", "target_address": "1.1.5"}, "verified": true}
     }
   }
 }

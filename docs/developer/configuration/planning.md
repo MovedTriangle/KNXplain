@@ -90,6 +90,6 @@ Request models are in `web/models.py`. Browser payloads are covered by the
 Run the tests for the changed layer in `tests/configuration/` and check
 the HTTP surface in `tests/web/test_api_contracts.py` if necessary. For
 capture and draft reconciliation, start with
-`tests/configuration/test_configuration_reader.py` and
-`tests/configuration/test_reading_flag_reconcile.py`. For archive changes,
-use `tests/configuration/test_configuration_archive.py`.
+`tests/configuration/test_reader.py` and
+`tests/configuration/test_reading_reconcile.py`. For archive changes,
+use `tests/configuration/test_archive.py`.

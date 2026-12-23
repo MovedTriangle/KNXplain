@@ -33,7 +33,7 @@ def _length(kind: str, ctx: dict[str, Any]) -> str | None:
     if kind == "string_too_short" and minimum == 1:
         return t("Please enter a value.")
     if kind == "string_too_short" and isinstance(minimum, int):
-        return t_plural("At least {count} character.", "At least {count} characters.", minimum)
+        return t("At least {count} characters.", count=minimum)  # minimum 1 is answered above
     if kind == "string_too_long" and isinstance(maximum, int):
         return t_plural("At most {count} character.", "At most {count} characters.", maximum)
     if kind == "too_short" and isinstance(minimum, int):

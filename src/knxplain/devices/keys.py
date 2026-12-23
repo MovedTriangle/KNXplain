@@ -2,7 +2,6 @@
 import copy
 import re
 import unicodedata
-import uuid
 
 from knxplain.i18n import t
 
@@ -27,7 +26,6 @@ def with_device_keys(raw):
     result = copy.deepcopy(raw)
     if not isinstance(result, dict) or not isinstance(result.get('devices', {}), dict):
         raise ValueError(t("Invalid device inventory."))
-    seen = set()
     changed = False
     for address, source_device in list(result.get('devices', {}).items()):
         device = copy.deepcopy(source_device)
@@ -37,9 +35,6 @@ def with_device_keys(raw):
         identifier = device.get('device_id')
         if not isinstance(address, str) or not ID.fullmatch(address) or identifier != address:
             raise ValueError(t("Devices must be referenced by permanent identifiers."))
-        if not isinstance(identifier, str) or not ID.fullmatch(identifier) or identifier in seen:
-            raise ValueError(t("Device IDs must be valid and unique in the project."))
-        seen.add(identifier)
         name = device.get('profile_name')
         if name is None:
             name = profile_name(device, identifier)
@@ -48,39 +43,6 @@ def with_device_keys(raw):
         if not isinstance(name, str) or not NAME.fullmatch(name) or not name.endswith('_' + identifier):
             raise ValueError(t("Invalid device profile name or different device ID."))
     return result, changed
-
-
-def identify_import(raw):
-    """Normalize external input once, before it enters the project model."""
-    result = copy.deepcopy(raw)
-    keys = {}
-    for address, device in result['devices'].items():
-        key = uuid.uuid4().hex
-        keys[address] = key
-        device.update(device_id=key, individual_address=address, profile_name=profile_name(device, key))
-    objects = {}
-    object_keys = {}
-    for old_id, obj in result['communication_objects'].items():
-        owner, local = old_id.split('/', 1)
-        key = keys[owner]
-        new_id = key + '/' + local
-        object_keys[old_id] = new_id
-        obj.pop('device_address', None)
-        obj['device_id'] = key
-        objects[new_id] = obj
-    result['communication_objects'] = objects
-    result['devices'] = {keys[address]: device for address, device in result['devices'].items()}
-    for device in result['devices'].values():
-        device['communication_object_ids'] = [object_keys[x] for x in device['communication_object_ids']]
-    for group in result['group_addresses'].values():
-        group['communication_object_ids'] = [object_keys[x] for x in group['communication_object_ids']]
-
-    def spaces(items):
-        for item in items.values():
-            item['devices'] = [keys[x] for x in item['devices']]
-            spaces(item['spaces'])
-    spaces(result.get('locations', {}))
-    return result
 
 
 def require_device_id(value):

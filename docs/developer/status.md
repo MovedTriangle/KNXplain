@@ -32,6 +32,23 @@ readback (10 December 2026). See [ETS download markers](programming/download-mar
 With a table configuration, the unchanged rebuild of `1.1.4` equals the reading except the marker. The scope check
 admits real jobs with table changes on this device. No such job ran on hardware yet.
 
+## Address assignment for factory-new devices
+
+The serial path and the button path for devices at `15.15.255` pass synthetic tests
+and the simulation. See [Factory-new devices](commissioning/serial-address.md#factory-new-devices).
+No hardware run exists yet. Each real run needs its own explicit approval. These checks
+are open:
+
+- One new device: the query at `15.15.255` gives `single`, and the serial path ends `verified`.
+- Two new devices: the query gives `ambiguous`. If the hardware behaves differently, the
+  query rules change.
+- Button path with one device: the job ends `verified`, and the programming LED is off
+  after the restart.
+- Button path with two pressed buttons: the job stops and writes nothing.
+
+A Secure device cannot be refused before the write. A device in another line can get an
+address in the tunnel line. See [Factory-new devices](commissioning/serial-address.md#factory-new-devices).
+
 ## Communication tables per mask
 
 The candidate builder checks links, flags and activation against the
@@ -90,7 +107,7 @@ synthetic device models. None of these assumptions is proven on a device:
   object entries (see System 300).
 - Coupler: `ClearLCFilterTable` sets the whole filter table to 0. The model knows
   only the filter table steps of the mask procedure, no parameters and no
-  `LcSlave`.
+  `LcSlave`. The router object always reports Loaded.
 - System 7 without `0705`: The width of the PID 7 pointer comes from the `Length` of the
   mask resource. If the resource is missing, 4 bytes apply. A real PID 7 evidence on
   `0705` needs a released bus reading.
@@ -198,11 +215,10 @@ The device model relies on these assumptions without hardware evidence:
 
 ## Repeat the offline evidence
 
-Run the [offline verifier](development.md#verify-a-change) against the
-stable fixture archives and synthetic device models. Use a fresh output
-path. The [first result report](../specs/knx-specifications/data/offline-programming-evidence.json)
-records six full cases and three System B partial cases. The verifier
-also runs the [synthetic family cases](../../tests/fixtures/evidence/families/README.md).
+Run the programming flows with the local device model:
+`.venv/bin/python -m pytest -q -m e2e tests/programming`. The [first result report](../specs/knx-specifications/data/offline-programming-evidence.json)
+records six full cases and three System B partial cases. Its input archives
+and the script that made it are removed, so nobody can repeat this report.
 
 ## Reading and data formats
 

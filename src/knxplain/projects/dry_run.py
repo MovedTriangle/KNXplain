@@ -113,9 +113,11 @@ def compute_device_dry_run(
 
 
 async def dry_run(management: Management, base: ProjectModel, effective: ProjectModel, plans: list[Row]) -> list[Row]:
-    """Read every affected device and compute its new tables. Only reads."""
+    """Read every affected device and compute its new tables. Only reads. A dummy device is never read."""
     results = []
     for device, additions in planned_links(effective, plans).items():
+        if base.is_dummy(device):
+            continue
         name = base.device_name(device)
         try:
             async with management.connection(IndividualAddress(base.individual_address(device))) as conn:

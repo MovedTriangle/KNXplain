@@ -3,7 +3,8 @@ from __future__ import annotations
 
 import copy
 import re
-from dataclasses import asdict, dataclass
+from collections.abc import Mapping
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -16,15 +17,32 @@ from knxplain.projects.object_flags import pending_flag_changes
 from knxplain.devices.datapoint_types import specific_dpts
 from knxplain.devices.facts import is_identity_only
 from knxplain.devices.tables import DeviceTables, expected_tables
+from knxplain.products.collection import PLACEHOLDER_HARDWARE
+from knxplain.projects.dummies import describe_dummy_object
 
 Raw = dict[str, Any]
-_PLACEHOLDER_HARDWARE = {"Dummy"}
+TextValues = Mapping[str, "str | None"]
 _ACTUATOR = re.compile(r"actuator|aktor|dimm|rollladen|shutter|jalousie|blind", re.IGNORECASE)
 
 
 def clean_text(text: str) -> str:
     """Remove template placeholders such as {{ChNo}} and trailing colons."""
     return re.sub(r"[:\s]+$", "", re.sub(r"\{\{.*?\}\}", "", text or "")).strip()
+
+
+_TEXT_PARAMETER = re.compile(r"\{\{0(?::([^}]*))?\}\}")
+
+
+def fill_text_parameter(text: str, value: str | None) -> str:
+    """Fill `{{0}}` / `{{0:default}}` as ETS does: the value of the object's text parameter, else the inline default.
+    With neither the placeholder goes together with a trailing ": ". Named placeholders such as {{ChNo}} stay.
+    A trailing ": " without placeholder is the trace of an older import that filled {{0}} with an empty value."""
+    found = _TEXT_PARAMETER.search(text or "")
+    if found is None:
+        return re.sub(r":\s*$", "", text) if text else text
+    replacement = value or found.group(1) or ""
+    filled = _TEXT_PARAMETER.sub(lambda _: replacement, text)
+    return filled if replacement else re.sub(r"[:\s]+$", "", filled)
 
 
 def dpt_label(dpt: Raw | None) -> str | None:
@@ -187,9 +205,14 @@ class ProjectModel:
         """An isolated input for pure project planners; callers cannot mutate this model."""
         return copy.deepcopy(self._raw)
 
-    def scannable_devices(self) -> list[str]:
-        """Permanent IDs of real devices. The placeholder 'Dummy' is not a physical device."""
-        return [ia for ia, d in self._raw["devices"].items() if d["hardware_name"] not in _PLACEHOLDER_HARDWARE]
+    def is_dummy(self, device_id: str) -> bool:
+        """A dummy device has the placeholder hardware 'Dummy'. It is no physical device: knxplain never reads,
+        programs, addresses or answers for it."""
+        return self._raw["devices"].get(device_id, {}).get("hardware_name") in PLACEHOLDER_HARDWARE
+
+    def real_devices(self) -> list[str]:
+        """Permanent IDs of the devices that exist on the bus. Every device action starts from this list."""
+        return [device_id for device_id in self._raw["devices"] if not self.is_dummy(device_id)]
 
     def individual_address(self, device_id: str) -> str:
         return self._raw['devices'][device_id]['individual_address']
@@ -230,9 +253,6 @@ class ProjectModel:
                 options.append({"key": middle_key, "label": f"{main['name']} › {middle['name']} ({middle_key})"})
         return options
 
-    def raw_dpt(self, address: str) -> Raw | None:
-        return self._raw["group_addresses"][address].get("dpt")
-
     @property
     def dpt_mapping(self) -> dict[str, Raw]:
         return {a: ga["dpt"] for a, ga in self._raw["group_addresses"].items() if ga.get("dpt")}
@@ -261,7 +281,7 @@ class ProjectModel:
             "serial_known": isinstance(device.get("knx_serial_number"), str) and bool(device.get("knx_identity")),
         }
 
-    def device_detail(self, address: str) -> Raw | None:
+    def device_detail(self, address: str, text_values: TextValues | None = None) -> Raw | None:
         device = self._raw["devices"].get(address)
         if device is None:
             return None
@@ -272,7 +292,8 @@ class ProjectModel:
             "flag_changes": pending_flag_changes(self._raw, address),
             **({'knx_serial_number': device['knx_serial_number'],
                 'knx_identity': copy.deepcopy(device.get('knx_identity'))} if device.get('knx_serial_number') else {}),
-            "objects": [{**self._object_dict(o), "flags": copy.deepcopy(self._raw["communication_objects"][o.id]["flags"])} for o in objects],
+            "objects": [{**self._object_dict(o, text_values),
+                         "flags": copy.deepcopy(self._raw["communication_objects"][o.id]["flags"])} for o in objects],
         }
 
     def device_configuration_identity(self, address: str) -> Raw:
@@ -282,7 +303,10 @@ class ProjectModel:
                                         for key in self._raw['devices'][address]['communication_object_ids']}}
 
     @staticmethod
-    def _object_dict(obj: ObjectInfo) -> Raw:
+    def _object_dict(obj: ObjectInfo, text_values: TextValues | None = None) -> Raw:
+        """`text_values`: object id -> value of its ETS text parameter. Without one `{{0}}` takes its inline default."""
+        value = (text_values or {}).get(obj.id)
+        obj = replace(obj, text=fill_text_parameter(obj.text, value), function=fill_text_parameter(obj.function, value))
         return {
             "id": obj.id,
             "number": obj.number,
@@ -295,13 +319,16 @@ class ProjectModel:
             "group_addresses": list(obj.group_addresses),
         }
 
-    def object_list(self) -> list[Raw]:
-        return [self._object_entry(o) for o in self.objects.values()]
+    def object_list(self, text_values: TextValues | None = None) -> list[Raw]:
+        return [self._object_entry(o, text_values) for o in self.objects.values()]
 
-    def _object_entry(self, obj: ObjectInfo) -> Raw:
+    def _object_entry(self, obj: ObjectInfo, text_values: TextValues | None = None) -> Raw:
+        flags = self._raw["communication_objects"][obj.id]["flags"]
         return {
-            **self._object_dict(obj),
-            "flags": copy.deepcopy(self._raw["communication_objects"][obj.id]["flags"]),
+            **self._object_dict(obj, text_values),
+            # The editor of dummy devices shows value type and directions; the server alone maps them (dummies.py).
+            **(describe_dummy_object(list(obj.dpts), flags) if self.is_dummy(obj.device) else {}),
+            "flags": copy.deepcopy(flags),
             "device": obj.device,
             "device_name": obj.device_name,
             "device_kind": "actuator" if self.is_actuator(obj.device) else "sensor",

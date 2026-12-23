@@ -4,8 +4,7 @@
 
 Use guided setup to bring an existing KNX installation into KNXplain and
 see its devices by room. Have the IP address of your KNX/IP gateway and
-the `.knxprod` files for your devices ready. You can also
-[try KNXplain offline](../tutorials/first-virtual-review.md).
+the `.knxprod` files for your devices ready.
 
 ## Connect and find your devices
 

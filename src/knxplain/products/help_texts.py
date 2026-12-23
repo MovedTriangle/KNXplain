@@ -65,7 +65,8 @@ def localized_text(app: Application, parameter_id: str, language: str = "de-DE")
 
 def info_texts(app: Application, parameter_id: str) -> list[str]:
     """The info texts of the blocks or channels that show the parameter, in their order, without repeats."""
-    dynamic = next((n for n in app.program.iter() if _local(n.tag) == "Dynamic"), None)
+    # The direct child: ModuleDefs come first in the schema and hold Dynamic parts of their own.
+    dynamic = next((n for n in app.program if _local(n.tag) == "Dynamic"), None)
     if dynamic is None:
         return []
     texts: dict[int, list[str]] = {}

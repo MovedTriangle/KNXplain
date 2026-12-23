@@ -73,8 +73,10 @@ def _walk_program(app, known, relevant=None):
         found=app.object_ref(ref)
         return None if found is None else found.number
 
-    def walk(node, scope, supplied):
-        certain,possible,numbers=set(),set(),set(); values=supplied; owned=False; transform=scope['transform']
+    def walk(node, scope, values):
+        """An Assign changes `values` for everything after it, also after its block (parameter_context.activation);
+        each choose branch and each module instance works on its own copy."""
+        certain,possible,numbers=set(),set(),set(); transform=scope['transform']
         for child in node if node is not None else []:
             if relevant is not None and id(child) not in relevant:
                 continue
@@ -86,24 +88,23 @@ def _walk_program(app, known, relevant=None):
                 ref=transform(child.get('RefId'));certain.add(ref);possible.add(ref)
                 continue
             if name=='Assign':
-                if not owned:values=dict(values);owned=True
                 target=transform(child.get('TargetParamRefRef',''));source=child.get('SourceParamRefRef')
                 value=values.get(transform(source)) if source else child.get('Value')
                 if value is None:values.pop(target,None)
                 else:values[target]=value
                 continue
-            if name in {'choose','Choose'}:
+            if name=='choose':
                 ref=child.get('ParamRefId');key=transform(ref)
-                if key in values:options=[walk(app._select(child,{ref:values[key]}),scope,values)]
+                if key in values:options=[walk(app._select(child,{ref:values[key]}),scope,dict(values))]
                 else:
-                    options=[walk(branch,scope,values) for branch in _children(child,'when')]
+                    options=[walk(branch,scope,dict(values)) for branch in _children(child,'when')]
                     if not any(b.get('default') == 'true' for b in _children(child, 'when')):
                         options.append((set(), set(), set()))
                 a,b,c=(set.intersection(*(v[i] for v in options)) if i!=1 else set.union(*(v[1] for v in options))
                        for i in range(3)) if options else (set(),set(),set())
             elif name=='Module':
                 nested=scope['modules'].get(child.get('Id'))
-                a,b,c=walk(nested['dynamic'],nested,values) if nested else (set(),set(),set())
+                a,b,c=walk(nested['dynamic'],nested,dict(values)) if nested else (set(),set(),set())
             else:
                 a,b,c=walk(child,scope,values)
             certain.update(a);possible.update(b);numbers.update(c)

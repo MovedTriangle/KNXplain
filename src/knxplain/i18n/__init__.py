@@ -88,6 +88,14 @@ def english(text: str) -> str:
     )
 
 
+def message(error: BaseException | str) -> str:
+    """The text of `error`. A t() text keeps its source, where str(error) would lose it. A text stays as it is."""
+    if isinstance(error, str):
+        return error
+    text = error.args[0] if len(error.args) == 1 else None
+    return text if isinstance(text, str) else str(error)
+
+
 def t_plural(one: str, many: str, count: int, **values: object) -> Translated:
     """The form for one or for many, by `count`; `{count}` is filled in too. Same rule for English and German."""
     return t(one if count == 1 else many, count=count, **values)

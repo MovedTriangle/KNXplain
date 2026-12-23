@@ -1,106 +1,228 @@
+"""The editable table image: group address text, links, byte exact serialization and added links."""
+import dataclasses
+
 import pytest
 
-from knxplain.devices.table_image import TableError, TableImage, add_links, format_group_address, parse_group_address, serialize
-from knxplain.devices.masks.system_b.schema import parse_compact_property_image, parse_property_image
-from knxplain.devices.masks.system7.schema import parse_memory_image
-
-# Real bytes of the Schneider button 1.1.6 (mask 0x07B0)
-B_ADDRESSES = bytes.fromhex("0902" "0903" "0904" "1102" "1202" "3201")
-B_ASSOCIATIONS = bytes.fromhex("00010001" "00030004" "00020007" "0005000a" "0004000b" "00060012")
-# Real bytes of the MDT actuator 1.1.2 (mask 0x0705), exactly the used part (count 19 and 18)
-M_ADDRESS = bytes.fromhex("13" "1102" "0800" "0801" "0900" "0901" "0902" "0903" "0904" "0905" "0906" "0907" "0d00" "0d01" "0d02" "0d03" "0d04" "0d05" "0d06" "0d07")
-M_ASSOCIATION = bytes.fromhex("12" "0300" "0b07" "050c" "0d13" "0618" "0e1f" "0724" "0f2b" "0930" "1137" "043c" "0c43" "0854" "105b" "0a60" "1267" "0190" "0292")
+from configuration.conftest import refused
+from downloads.ids import safe_id
+from knxplain.devices.table_image import (FREE_SLOT, TableError, TableImage, add_links, format_group_address,
+                                          is_free_slot, parse_group_address, serialize)
 
 
-def test_group_address_conversion() -> None:
-    assert parse_group_address("1/1/2") == 0x0902
-    assert format_group_address(0x3201) == "6/2/1"
+def image(addresses=(0x0801, 0x0805), associations=((1, 3), (2, 4)), layout='property', own=None):
+    return TableImage(layout, own, tuple(addresses), tuple(associations))
 
 
-@pytest.mark.parametrize("bad", ["32/0/0", "1/8/0", "1/1/256"])
-def test_group_address_out_of_range_is_refused(bad: str) -> None:
-    with pytest.raises(TableError):
-        parse_group_address(bad)
+class TestFreeSlot:
+    def test_the_free_slot_index_is_0xfe(self):
+        assert FREE_SLOT == 0xFE
+
+    @pytest.mark.parametrize('tsap, count, free', [
+        (0xFE, 0, True), (0xFE, 2, True), (0xFE, 0xFD, True),
+        (0xFE, 0xFE, False), (0xFE, 0xFF, False), (0xFE, 300, False),
+        (1, 0, False), (0, 0, False), (0xFD, 0, False), (0xFF, 0, False),
+    ])
+    def test_only_index_0xfe_beyond_the_address_count_is_free(self, tsap, count, free):
+        assert is_free_slot(tsap, count) is free
 
 
-def test_property_image_roundtrip_is_byte_exact() -> None:
-    image = parse_property_image(B_ADDRESSES, B_ASSOCIATIONS)
-    assert image.layout == "property" and image.own_address is None
-    assert serialize(image) == (B_ADDRESSES, B_ASSOCIATIONS)
+class TestParseGroupAddress:
+    @pytest.mark.parametrize('text, raw', [
+        ('0/0/0', 0), ('0/0/1', 1), ('0/1/0', 0x100), ('1/0/0', 0x800), ('1/2/3', 0x0A03),
+        ('0/0/255', 0xFF), ('0/7/0', 0x700), ('31/0/0', 0xF800), ('31/7/255', 0xFFFF),
+    ])
+    def test_main_middle_and_sub_fill_5_3_and_8_bits(self, text, raw):
+        assert parse_group_address(text) == raw
+
+    @pytest.mark.parametrize('text', [
+        '32/0/0', '0/8/0', '0/0/256', '-1/0/0', '0/-1/0', '0/0/-1', '1/2', '1', '', '1/2/3/4', 'a/b/c', '1//2',
+        '1.2.3', '1/2/x',
+    ], ids=safe_id)
+    def test_a_text_that_is_no_group_address_is_refused_with_a_translated_text(self, text):
+        with refused(TableError):
+            parse_group_address(text)
+
+    @pytest.mark.parametrize('text', ['1/2', 'a/b/c', '32/0/0', '0/0/256', '-1/0/0'], ids=safe_id)
+    def test_the_refusal_names_the_text(self, text):
+        with refused(TableError) as caught:
+            parse_group_address(text)
+        assert caught.value.args[0].values == {'address': text}
+
+    @pytest.mark.parametrize('raw', [0, 1, 0xFF, 0x100, 0x800, 0x0A03, 0xF800, 0xFFFF])
+    def test_formatting_and_parsing_are_inverse(self, raw):
+        assert parse_group_address(format_group_address(raw)) == raw
+
+    @pytest.mark.parametrize('raw, text', [(0x0A05, '1/2/5'), (0xFFFF, '31/7/255'), (0x0100, '0/1/0'),
+                                            (0x0001, '0/0/1')])
+    def test_a_raw_address_is_written_as_main_middle_sub(self, raw, text):
+        assert format_group_address(raw) == text
 
 
-def test_memory_image_roundtrip_is_byte_exact() -> None:
-    image = parse_memory_image(M_ADDRESS, M_ASSOCIATION)
-    assert image.layout == "memory" and image.own_address == 0x1102 and len(image.addresses) == 18
-    assert serialize(image) == (M_ADDRESS, M_ASSOCIATION)
+class TestLinks:
+    def test_a_link_pairs_the_object_with_the_address_of_its_index(self):
+        links = image((0x0801, 0x0802), ((1, 5), (2, 6))).links()
+        assert links == frozenset({(5, 0x0801), (6, 0x0802)})
+
+    def test_the_last_index_is_valid(self):
+        assert image((0x0801, 0x0802), ((2, 5),)).links() == frozenset({(5, 0x0802)})
+
+    def test_a_reserved_slot_without_address_links_nothing(self):
+        assert image((0x0801,), ((FREE_SLOT, 9), (1, 5))).links() == frozenset({(5, 0x0801)})
+
+    def test_index_0xfe_is_a_real_index_when_the_table_holds_that_many_addresses(self):
+        full = image(tuple(range(0x800, 0x800 + 0xFE)), ((0xFE, 3),))
+        assert full.links() == frozenset({(3, 0x800 + 0xFD)})
+
+    @pytest.mark.parametrize('index', [0, 3, 0xFD, 0xFF, -1])
+    def test_an_index_outside_the_table_is_refused_with_a_translated_text(self, index):
+        with refused(TableError):
+            image((0x0801, 0x0802), ((index, 5),)).links()
+
+    def test_the_refusal_names_the_index_and_the_size_of_the_table(self):
+        with refused(TableError) as caught:
+            image((0x0801, 0x0802), ((7, 5),)).links()
+        assert caught.value.args[0].values == {'index': 7, 'size': 2}
+
+    def test_without_associations_there_are_no_links(self):
+        assert image((0x0801,), ()).links() == frozenset()
 
 
-def test_compact_property_image_roundtrip_is_byte_exact() -> None:
-    # First elements of the MDT IP module 1.1.20: associations are 1+1 bytes
-    addresses = bytes.fromhex("0100" "0101" "0501" "1003")
-    associations = bytes.fromhex("0301" "0102" "0203" "0404")
-    image = parse_compact_property_image(addresses, associations)
-    assert image.layout == "property_compact" and image.associations == ((3, 1), (1, 2), (2, 3), (4, 4))
-    assert serialize(image) == (addresses, associations)
-    assert (1, parse_group_address("0/5/1")) in image.links()
+class TestSerialize:
+    def test_a_memory_layout_has_a_count_byte_and_the_own_address_first(self):
+        raw = serialize(image((0x0801, 0x0802), ((1, 0), (2, 2)), 'memory', own=0x1105))
+        assert raw == (bytes.fromhex('03' '1105' '0801' '0802'), bytes.fromhex('02' '0100' '0202'))
+
+    def test_the_property_layout_has_2_plus_2_byte_associations(self):
+        raw = serialize(image((0x0801, 0x0802), ((1, 3), (2, 4)), 'property'))
+        assert raw == (bytes.fromhex('0801' '0802'), bytes.fromhex('0001' '0003' '0002' '0004'))
+
+    def test_the_compact_layout_has_1_plus_1_byte_associations(self):
+        raw = serialize(image((0x0801, 0x0802), ((1, 3), (2, 4)), 'property_compact'))
+        assert raw == (bytes.fromhex('0801' '0802'), bytes.fromhex('01' '03' '02' '04'))
+
+    def test_an_empty_memory_image_holds_only_the_own_address(self):
+        assert serialize(image((), (), 'memory', own=0x1105)) == (bytes.fromhex('01' '1105'), bytes.fromhex('00'))
+
+    def test_an_unknown_layout_is_refused_with_a_translated_text_that_names_it(self):
+        with refused(TableError) as caught:
+            serialize(image(layout='tape'))
+        assert caught.value.args[0].values == {'layout': repr('tape')}
+
+    def test_a_memory_image_without_own_address_is_refused(self):
+        with refused(TableError):
+            serialize(image((0x0801,), ((1, 0),), 'memory', own=None))
+
+    def test_255_addresses_and_the_own_address_do_not_fit_the_count_byte(self):
+        with refused(TableError):
+            serialize(image(tuple(range(0x800, 0x800 + 255)), (), 'memory', own=0x1105))
+
+    def test_256_associations_do_not_fit_the_count_byte(self):
+        with refused(TableError):
+            serialize(image((0x0801,), tuple((1, 0) for _ in range(256)), 'memory', own=0x1105))
+
+    def test_a_memory_table_at_the_limit_of_the_count_fields_is_written(self):
+        entries = tuple(range(0x800, 0x800 + 254))
+        pairs = tuple((1, 0) for _ in range(255))
+        address, association = serialize(image(entries, pairs, 'memory', own=0x1105))
+        assert address[0] == 255 and len(address) == 1 + 2 * 255
+        assert association[0] == 255 and len(association) == 1 + 2 * 255
+
+    def test_the_index_and_the_object_number_255_fit_a_memory_table(self):
+        assert serialize(image((0x0801,), ((255, 255),), 'memory', own=0x1105))[1] == bytes([1, 255, 255])
+
+    def test_the_object_number_256_does_not_fit_a_memory_table(self):
+        with refused(TableError):
+            serialize(image((0x0801,), ((1, 256),), 'memory', own=0x1105))
+
+    def test_the_index_256_does_not_fit_a_memory_table(self):
+        with refused(TableError):
+            serialize(image((0x0801,), ((256, 1),), 'memory', own=0x1105))
+
+    @pytest.mark.parametrize('pair', [(256, 1), (1, 256)])
+    def test_a_compact_table_beyond_one_byte_is_refused(self, pair):
+        with refused(TableError):
+            serialize(image((0x0801,), (pair,), 'property_compact'))
+
+    def test_a_compact_table_takes_255_in_both_fields(self):
+        assert serialize(image((0x0801,), ((255, 255),), 'property_compact'))[1] == b'\xff\xff'
+
+    def test_the_property_layout_takes_values_above_255(self):
+        assert serialize(image((0x0801,), ((256, 300),), 'property'))[1] == bytes.fromhex('0100' '012c')
 
 
-def test_compact_layout_rejects_values_that_do_not_fit_one_byte() -> None:
-    image = parse_compact_property_image(bytes.fromhex("0100"), bytes.fromhex("0101"))
-    with pytest.raises(TableError):
-        serialize(add_links(image, [(300, parse_group_address("0/1/0"))]))
+class TestAddLinks:
+    def test_a_new_link_on_a_new_address_renumbers_the_indices(self):
+        result = add_links(image(), [(5, 0x0803)])
+        assert result.addresses == (0x0801, 0x0803, 0x0805)
+        assert result.associations == ((1, 3), (3, 4), (2, 5))
+
+    def test_the_result_keeps_the_links_it_had_and_adds_the_new_ones(self):
+        before = image()
+        result = add_links(before, [(5, 0x0803), (6, 0x0801)])
+        assert result.links() == before.links() | {(5, 0x0803), (6, 0x0801)}
+
+    def test_a_link_that_exists_changes_nothing(self):
+        assert add_links(image(), [(3, 0x0801)]) == image()
+
+    def test_a_pair_given_twice_is_added_once(self):
+        assert add_links(image(), [(5, 0x0803), (5, 0x0803)]).associations == ((1, 3), (3, 4), (2, 5))
+
+    def test_the_same_object_on_another_address_is_a_new_link(self):
+        result = add_links(image(), [(3, 0x0805)])
+        assert result.associations == ((1, 3), (2, 3), (2, 4))
+
+    def test_without_additions_the_image_is_the_same(self):
+        assert add_links(image(), []) == image()
+
+    def test_an_address_that_exists_keeps_its_place_and_is_reused(self):
+        result = add_links(image(), [(7, 0x0805)])
+        assert result.addresses == (0x0801, 0x0805) and result.associations == ((1, 3), (2, 4), (2, 7))
+
+    def test_an_address_without_a_link_stays_in_the_table(self):
+        result = add_links(image((0x0801, 0x0900), ((1, 3),)), [(4, 0x0803)])
+        assert result.addresses == (0x0801, 0x0803, 0x0900)
+        assert result.associations == ((1, 3), (2, 4))
+
+    def test_associations_are_sorted_by_object_number(self):
+        result = add_links(image((0x0801, 0x0802), ((1, 9), (2, 2))), [(5, 0x0801)])
+        assert result.associations == ((2, 2), (1, 5), (1, 9))
+
+    def test_links_of_one_object_keep_their_given_order(self):
+        result = add_links(image((0x0801,), ((1, 3),)), [(3, 0x0805), (3, 0x0803)])
+        assert result.addresses == (0x0801, 0x0803, 0x0805)
+        assert result.associations == ((1, 3), (3, 3), (2, 3))
+
+    def test_existing_links_of_one_object_stay_before_the_new_ones(self):
+        result = add_links(image((0x0805,), ((1, 3),)), [(3, 0x0801)])
+        assert result.associations == ((2, 3), (1, 3))
+
+    def test_a_table_without_addresses_takes_the_first_link(self):
+        assert add_links(image((), ()), [(2, 0x0801)]) == image((0x0801,), ((1, 2),))
+
+    def test_layout_and_own_address_stay(self):
+        result = add_links(image((0x0801,), ((1, 0),), 'memory', own=0x1105), [(1, 0x0802)])
+        assert (result.layout, result.own_address) == ('memory', 0x1105)
+
+    def test_the_addresses_are_a_tuple_and_the_associations_a_tuple_of_pairs(self):
+        result = add_links(image(), iter([(5, 0x0803)]))
+        assert isinstance(result.addresses, tuple) and isinstance(result.associations, tuple)
+        assert all(isinstance(pair, tuple) for pair in result.associations)
+
+    def test_an_association_that_points_outside_the_table_is_refused_with_a_translated_text(self):
+        with refused(TableError):
+            add_links(image((0x0801,), ((5, 3),)), [(1, 0x0802)])
+
+    def test_the_serialized_result_decodes_to_the_same_links(self):
+        from knxplain.devices.table_data import RawTables
+        result = add_links(image((0x0801,), ((1, 3),), 'property'), [(4, 0x0802)])
+        address, association = serialize(result)
+        assert RawTables('property', address, association).image() == result
 
 
-def test_adding_a_link_inserts_the_address_sorted_and_renumbers_the_indices() -> None:
-    image = parse_property_image(B_ADDRESSES, B_ASSOCIATIONS)
-    new = add_links(image, [(13, parse_group_address("1/1/11"))])
-    # 1/1/11 sorts between 1/1/4 and 2/1/2, so the later addresses move one index up
-    assert [format_group_address(a) for a in new.addresses] == ["1/1/2", "1/1/3", "1/1/4", "1/1/11", "2/1/2", "2/2/2", "6/2/1"]
-    assert new.associations == ((1, 1), (3, 4), (2, 7), (6, 10), (5, 11), (4, 13), (7, 18))
-    assert new.links() == image.links() | {(13, parse_group_address("1/1/11"))}
-    addresses, associations = serialize(new)
-    assert addresses == bytes.fromhex("0902" "0903" "0904" "090b" "1102" "1202" "3201")
-    assert associations == bytes.fromhex("00010001" "00030004" "00020007" "0006000a" "0005000b" "0004000d" "00070012")
+class TestTableImage:
+    def test_the_image_cannot_be_changed(self):
+        with pytest.raises(dataclasses.FrozenInstanceError):
+            image().layout = 'memory'
 
-
-def test_memory_layout_keeps_count_bytes_in_step() -> None:
-    image = parse_memory_image(M_ADDRESS, M_ASSOCIATION)
-    new = add_links(image, [(8, parse_group_address("1/1/19"))])
-    addresses, associations = serialize(new)
-    assert addresses[0] == 20 and associations[0] == 19
-    assert new.links() == image.links() | {(8, parse_group_address("1/1/19"))}
-    assert list(new.addresses) == sorted(new.addresses)
-    asaps = [asap for _, asap in new.associations]
-    assert asaps == sorted(asaps)
-
-
-def test_existing_addresses_and_duplicates_are_not_added_twice() -> None:
-    image = parse_property_image(B_ADDRESSES, B_ASSOCIATIONS)
-    same = add_links(image, [(1, parse_group_address("1/1/2"))])
-    assert same == image
-    reuse = add_links(image, [(30, parse_group_address("1/1/2")), (30, parse_group_address("1/1/2"))])
-    assert reuse.addresses == image.addresses and len(reuse.associations) == len(image.associations) + 1
-
-
-def test_new_link_for_an_object_that_already_has_one_goes_after_the_existing_entry() -> None:
-    image = parse_property_image(B_ADDRESSES, B_ASSOCIATIONS)
-    new = add_links(image, [(4, parse_group_address("1/1/2"))])
-    same_object = [(tsap, asap) for tsap, asap in new.associations if asap == 4]
-    assert same_object == [(3, 4), (1, 4)]
-
-
-def test_memory_layout_rejects_values_that_do_not_fit_one_byte() -> None:
-    image = parse_memory_image(M_ADDRESS, M_ASSOCIATION)
-    with pytest.raises(TableError):
-        serialize(add_links(image, [(300, parse_group_address("1/1/19"))]))
-
-
-def test_memory_layout_needs_its_own_address() -> None:
-    with pytest.raises(TableError):
-        serialize(TableImage("memory", None, (), ()))
-
-
-def test_association_to_a_missing_address_is_an_error() -> None:
-    broken = TableImage("property", None, (0x0902,), ((5, 1),))
-    with pytest.raises(TableError):
-        broken.links()
+    def test_the_table_error_is_a_value_error(self):
+        assert issubclass(TableError, ValueError)

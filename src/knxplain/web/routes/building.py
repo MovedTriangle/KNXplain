@@ -13,6 +13,7 @@ from knxplain.projects.focus import focus_graph
 from knxplain.projects.function_groups import create_group, delete_group, group_catalog, update_group
 from knxplain.projects.functions import function_catalog
 from knxplain.projects.matrix import build_matrix
+from knxplain.projects.object_texts import object_text_values
 from knxplain.projects.spaces import add_space, move_space, remove_space, rename_space, space_types
 from knxplain.i18n import t
 from knxplain.web.context import Raw, WebContext
@@ -73,7 +74,8 @@ def register(app: FastAPI, web: WebContext) -> None:
 
     @app.get("/api/objects")
     def objects() -> list[dict[str, Any]]:
-        return web.draft.model.object_list()
+        model = web.draft.model
+        return model.object_list(object_text_values(web.configuration, model))
 
     @app.get("/api/matrix")
     def matrix(space: str | None = None, only_unlinked: bool = False, offset: int = 0, limit: int = 30,
