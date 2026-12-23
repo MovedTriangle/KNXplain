@@ -2,10 +2,13 @@
 import asyncio
 
 from xknx.exceptions import ManagementConnectionError, ManagementConnectionRefused, ManagementConnectionTimeout
+from xknx.management.procedures import dm_restart_r_co
 from xknx.telegram import IndividualAddress, apci
 
+from knxplain.commissioning.new_device_button import read_programming_mode
+from knxplain.commissioning.new_devices import read_new_device_identity
 from knxplain.configuration.reader import ReadOnlyConnection
-from knxplain.devices.identity import read_serial_identity
+from knxplain.devices.identity import read_serial_identity, read_serial_responders
 from knxplain.devices.masks.catalog import MaskCatalog
 from knxplain.devices.masks.router_state import read_router_state
 from knxplain.devices.reader import access_for
@@ -69,6 +72,35 @@ class XknxCouplerAdapter(XknxAddressAdapter):
         self.check_binding()
         return await read_serial_identity(self.xknx.management, address,
             expected_mask=self.plan.mask, expected_program=None)
+
+
+class XknxNewDeviceAdapter(XknxAddressAdapter):
+    """A factory-new device: identified before the write only by the serial read (correction C1)."""
+
+    async def serial_responders(self):
+        self.check_binding()
+        return await read_serial_responders(self.xknx.management, bytes.fromhex(self.plan.serial_number))
+
+    async def identity(self, address):
+        self.check_binding()
+        return await read_new_device_identity(self.xknx.management, address)
+
+    async def programming_mode(self):
+        self.check_binding()
+        return await read_programming_mode(self.xknx.management)
+
+    async def write(self):
+        if self.plan.method != 'button':
+            return await super().write()
+        self.check_binding()
+        await self.xknx.management.broadcast.send(
+            apci.IndividualAddressWrite(address=IndividualAddress(self.plan.target_address)))
+
+    async def restart(self, address):
+        """Basic restart, button path only, after a verified write (user decision 2026-12-11)."""
+        self.check_binding()
+        async with self.xknx.management.connection(IndividualAddress(address)) as connection:
+            await dm_restart_r_co(connection)
 
 
 class XknxGatewayAdapter(XknxCouplerAdapter):

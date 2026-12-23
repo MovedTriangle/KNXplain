@@ -72,6 +72,10 @@ class SimulatedSystemBDevice:
         transition_delay=0,
         stuck_transitions=False,
         memory_verify_mode=False,
+        unloaded=False,
+        manufacturer=0x0064,
+        device_properties=None,
+        free_authorize_level=None,
     ):
         require(
             type(transition_delay) in {int, float} and math.isfinite(transition_delay) and transition_delay >= 0,
@@ -108,14 +112,27 @@ class SimulatedSystemBDevice:
             self.object_indices[r]: b
             for r, b in (bases if bases is not None else {4: 0xFFFC, 3: 0x12000, 1: 0x13000, 2: 0x14000}).items()
         }
-        self.states = {i: 1 for i in range(1, 6)}  # Loaded=1, Loading=2, Unloaded=0
+        require(type(unloaded) is bool and type(manufacturer) is int and 0 <= manufacturer <= 0xFFFF,
+                'Invalid model program state')
+        # A new device: every load state machine Unloaded, the program identity an empty program (number FFFF, FF)
+        self.states = {i: 0 if unloaded else 1 for i in range(1, 6)}  # Loaded=1, Loading=2, Unloaded=0
         self.allocations = {}
         self.memory = {}
+        program = bytes.fromhex('ffffff' if unloaded else '184110')
         self.properties = {
-            (self.object_indices[4], 13, 1): bytes.fromhex('0064184110'),
+            (self.object_indices[4], 13, 1): manufacturer.to_bytes(2, 'big') + program,
             (self.object_indices[5], 13, 1): bytes(5),
         }
         self.properties[0, 56, 1] = b'\x00\x0f'  # Independent standard fixture, not path discovery.
+        # The level A_Authorize with the free key gives (GVS 1.1.5: 0). None: the model knows no A_Authorize.
+        require(free_authorize_level is None or type(free_authorize_level) is int and 0 <= free_authorize_level <= 15,
+                'Invalid free access level')
+        self.free_authorize_level = free_authorize_level
+        # Properties of another product, from its evidence: {(ref, pid): ((pdt, writable, count, access), value)}.
+        for (ref, pid), (description, value) in (device_properties or {}).items():
+            obj = self.object_indices[ref] if ref else 0
+            self.descriptions[obj, pid] = description
+            self.properties[obj, pid, 1] = bytes(value)
         self.connected = False
         self.calls = []
         self.counts = {}
@@ -202,7 +219,9 @@ class SimulatedSystemBDevice:
         if obj not in self.allocations:
             return
         _, memory = self.allocations[obj]
-        if obj in self.table_objects:
+        # A table, or an object whose plan wrote no PID 27: the device makes one record over the whole memory
+        # (GVS 1.1.5, ETS log: 000024000033dc47 for the application program).
+        if obj in self.table_objects or not any(key[:2] == (obj, 27) for key in self.properties):
             self.properties[obj, 27, 1] = len(memory).to_bytes(4, 'big') + b'\0\xff\0\0'
         entries = sorted((key[2], data) for key, data in self.properties.items() if key[:2] == (obj, 27))
         require([start for start, _ in entries] == list(range(1, len(entries) + 1)), 'Invalid model MCB indices')
@@ -234,7 +253,10 @@ class SimulatedSystemBDevice:
         require(self.connected, 'Not connected')
         if service == 'Identity':
             return self.mask_version.to_bytes(2, 'big') + self.properties[self.object_indices[4], 13, 1]
-        if service == 'ObjectType': return self.object_types[r['object_index']].to_bytes(2, 'big')
+        if service == 'Authorize':  # A_Authorize with the free key, only when the model names the level
+            require(self.free_authorize_level is not None, 'Unknown service')
+            self.session_level = self.free_authorize_level
+            return bytes([self.free_authorize_level])
         if service == 'SecurityModeRead':
             require(self.security_mode in {*self._SECURITY_ANSWERS, 'unsupported'}, 'Invalid model security mode')
             if self.security_mode == 'unsupported':
@@ -322,7 +344,6 @@ class SimulatedSystemBDevice:
             if pid == 1: return self.object_types[obj].to_bytes(2, 'big')
             if (obj, pid) == (0, 14): return bytes([self.device_control])
             if pid == 71:
-                if start == 0: return len(self.object_types).to_bytes(2, 'big')
                 return b''.join(self.object_types[j].to_bytes(2, 'big') for j in range(start - 1, start - 1 + count))
             if pid == 5: return bytes([self.states[obj]])
             if pid == 7: return self.allocations.get(obj, (0, b''))[0].to_bytes(4, 'big')

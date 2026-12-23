@@ -12,7 +12,7 @@ import json
 import re
 from pathlib import Path
 
-from knxplain.i18n import t
+from knxplain.i18n import message, t
 
 FORMAT ='knxplain-device-profile'
 FILE_VERSION = 2
@@ -31,6 +31,10 @@ def identity_only_text():
     return t(
         "An identity device has no application, parameters, tables or downloads. It cannot be configured or programmed."
     )
+
+
+def dummy_device_text():
+    return t("A dummy device is no physical device. KNXplain never reads, programs or addresses it.")
 
 
 def corrupt_text():
@@ -143,7 +147,7 @@ def merge_device_state(raw, folder, links):
             if record is not None and record.get('device_id') != identifier:
                 raise ValueError(corrupt_text())
         except ValueError as error:
-            record, problem = None, _problem('corrupt', str(error))
+            record, problem = None, _problem('corrupt', message(error))
         if record is not None:
             device.update(copy.deepcopy(record.get('device', {})))
         elif problem is None:

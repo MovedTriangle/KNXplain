@@ -368,6 +368,9 @@ class ObjectRef:
     object_size: str | None
     priority: str
     default_flags: dict[str, bool]
+    # TextParameterRefId: the parameter whose value fills {{0}} in text and function text, with its product default
+    text_parameter: str | None = None
+    text_parameter_default: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -418,6 +421,7 @@ def _read_object_refs(static: Element | None) -> dict[str, ObjectRef]:
     if table is None:
         table = _child(static, "ComObjects")
     objects = {o.get("Id"): o for o in _children(table, "ComObject")}
+    defaults = _parameter_defaults(static)
     refs = {}
     for ref in _children(_child(static, "ComObjectRefs"), "ComObjectRef"):
         base = objects.get(ref.get("RefId"))
@@ -438,6 +442,8 @@ def _read_object_refs(static: Element | None) -> dict[str, ObjectRef]:
             object_size=get("ObjectSize") or None,
             priority=get("Priority") or DEFAULT_PRIORITY,
             default_flags={name: get(attribute) == "Enabled" for name, attribute in _FLAG_ATTRIBUTES.items()},
+            text_parameter=get("TextParameterRefId") or None,
+            text_parameter_default=defaults.get(get("TextParameterRefId")),
         )
     return refs
 
@@ -612,7 +618,17 @@ class Application:
                     number=None if ref.number is None else ref.number + base,
                     text=_fill(ref.text, named),
                     function_text=_fill(ref.function_text, named),
+                    **self._instance_text_parameter(definition, module_id, ref),
                 )
+
+    def _instance_text_parameter(self, definition: ModuleDef, module_id: str, ref: ObjectRef) -> dict[str, str | None]:
+        """The text parameter of a module object in its instance; a parameter outside the module stays global."""
+        parameter = ref.text_parameter
+        if parameter is None or not parameter.startswith(definition.id + "_"):
+            default = self.defaults.get(parameter) if parameter else None
+            return {"text_parameter": parameter, "text_parameter_default": default}
+        instance = self.instance_id(definition.id, module_id, parameter)
+        return {"text_parameter": instance, "text_parameter_default": ref.text_parameter_default}
 
     def object_ref(self, ref_id: str) -> ObjectRef | None:
         return self._objects.get(ref_id)

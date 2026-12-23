@@ -168,7 +168,7 @@ def _absolute_sources(image: dict) -> list[dict]:
     return image.get("segments", []) + tables
 
 
-def _compile_source_plan(
+def compile_load_plan(
     app: Application,
     image: dict,
     *,
@@ -176,52 +176,46 @@ def _compile_source_plan(
     values: dict | None = None,
     partial_context: dict | None = None,
     observations: dict | None = None,
-    _source_only=False,
 ) -> dict:
-    """Resolve profile merges and bind audited image ranges without bus access."""
+    """Compile current ETS semantics before resource binding: resolve profile merges and bind audited image ranges
+    without bus access."""
     _require(mode in {"full", "par", "grp", "par,grp"}, t("Download variant not supported."))
     static = _child(app.program, "Static")
     procedures = _children(_child(static, "LoadProcedures"), "LoadProcedure")
     style = app.program.get("LoadProcedureStyle", "DefaultProcedure")
-    selector_policy = {} if _source_only else image.get('load_context', {}).get('load_selector_values', {})
+    selector_policy = image.get('load_context', {}).get('load_selector_values', {})
     from knxplain.downloads.policy import validate_selector_policy
     values, selector_states = validate_selector_policy(app, selector_policy, values or {})
     context = product_context(app)
     if partial_context is not None:
         context.update(partial_context)
-    emitter = _Emitter(
-        app, style, mode, values, selector_states, context, _procedure_templates(procedures), _source_only
-    )
-    if not _source_only:
-        from knxplain.downloads.modules import templates as instantiate_modules
-        emitter.module_templates, module_blockers = instantiate_modules(app, image, values)
-        emitter.blockers.extend(module_blockers)
+    emitter = _Emitter(app, style, mode, values, selector_states, context, _procedure_templates(procedures))
+    from knxplain.downloads.modules import templates as instantiate_modules
+    emitter.module_templates, module_blockers = instantiate_modules(app, image, values)
+    emitter.blockers.extend(module_blockers)
     selected = _select_procedure(app, image, style, procedures, mode, emitter.blockers)
     if selected is not None:
         emitter.emit(selected, "product" if style == "ProductProcedure" else "profile")
-    _unused_merges(app, emitter, _source_only)
-    operations, blockers, records = emitter.operations, emitter.blockers, []
-    if not _source_only:
-        from knxplain.downloads.targets import resolve_targets
-        operations = resolve_targets(app, operations)
-        from knxplain.downloads.load_rules import normalize_controls
-        operations,records=normalize_controls(app,image,operations,partial_parameters='par' in mode.split(','))
+    _unused_merges(app, emitter)
+    from knxplain.downloads.targets import resolve_targets
+    operations, blockers = resolve_targets(app, emitter.operations), emitter.blockers
+    from knxplain.downloads.load_rules import normalize_controls
+    operations, records = normalize_controls(app, image, operations, partial_parameters='par' in mode.split(','))
     _check_recipe(operations, blockers)
     # Bind explicit relative transfers to symbolic bases. NEVER emit a captured
     # absolute address for a future relative allocation.
     segments, state_machines = _absolute_sources(image), bool(load_controls(app))
     for pos, op in enumerate(operations):
-        _bind_operation(op, pos, segments, state_machines, blockers, _source_only)
+        _bind_operation(op, pos, segments, state_machines, blockers)
     result = _plan_result(app, style, mode, operations, emitter, selected)
-    if not _source_only:
-        result['recipe_semantics']='ets6.4.8718.0'
-        result['native_execution_preparation']=records
-        if mode == 'full' and emitter.selection:
-            result['conditional_selection'] = emitter.selection
-        if selector_policy:
-            result['load_selector_policy'] = [{'id': k, 'value': v, 'source': 'explicit_download_policy',
-                                               'device_value_reconstructed': False}
-                                              for k, v in sorted(selector_policy.items())]
+    result['recipe_semantics'] = 'ets6.4.8718.0'
+    result['native_execution_preparation'] = records
+    if mode == 'full' and emitter.selection:
+        result['conditional_selection'] = emitter.selection
+    if selector_policy:
+        result['load_selector_policy'] = [{'id': k, 'value': v, 'source': 'explicit_download_policy',
+                                           'device_value_reconstructed': False}
+                                          for k, v in sorted(selector_policy.items())]
     if mode != 'full':
         _partial_result(app, result, mode, emitter, context, observations)
     return result
@@ -256,9 +250,9 @@ class _Emitter:
     """Unrolls a load procedure like ETS: merges insert product and module templates, choose keeps only the branch of a
     known selector value, AppliesTo and TransformAuto select the controls of the download mode."""
 
-    def __init__(self, app, style, mode, values, selector_states, context, templates, source_only):
+    def __init__(self, app, style, mode, values, selector_states, context, templates):
         self.app, self.style, self.mode, self.values, self.selector_states = app, style, mode, values, selector_states
-        self.context, self.templates, self.source_only = context, templates, source_only
+        self.context, self.templates = context, templates
         self.module_templates, self.operations, self.blockers, self.merges, self.selection = {}, [], [], [], []
         self.visited = 0
 
@@ -310,8 +304,6 @@ class _Emitter:
         _require(len(branches) <= 1, t("Ambiguous selection branch of the load procedure."))
         if branches:
             self.emit(branches[0], source, stack, depth + 1)
-        elif self.source_only:
-            self.blockers.append({"code":"load_selector_without_matching_branch", "id":key})
         else:
             # ETS removes the choose and inserts only matching/default
             # items. A known value with no matching branch inserts none.
@@ -364,7 +356,7 @@ class _Emitter:
         return True
 
 
-def _unused_merges(app, emitter: _Emitter, source_only: bool) -> None:
+def _unused_merges(app, emitter: _Emitter) -> None:
     """Product merges no profile step inserted: another mode's merge in a partial plan, else a blocker."""
     used = {m["id"] for m in emitter.merges if m["inserted"]}
     if emitter.style == "MergedProcedure":
@@ -381,12 +373,6 @@ def _unused_merges(app, emitter: _Emitter, source_only: bool) -> None:
                 emitter.skip('LdCtrlMerge', {'MergeId': key}, 'product', 'other_profile_mode')
                 continue
             emitter.blockers.append({"code":"unreferenced_product_merge", "id":key})
-    if source_only and any(
-        _local_name(e.tag) == "LoadProcedures"
-        for d in _children(_child(app.program, "ModuleDefs"), "ModuleDef")
-        for e in d.iter()
-    ):
-        emitter.blockers.append({"code":"module_load_procedures_not_compiled"})
     for key in emitter.module_templates.keys() - {m['id'] for m in emitter.merges}:
         emitter.blockers.append({'code':'unreferenced_product_merge', 'id':key})
 
@@ -404,7 +390,7 @@ def _check_recipe(operations, blockers) -> None:
             blockers.append({'code':'load_control_handlers_not_compiled','operation':op['operation']})
 
 
-def _bind_operation(op, pos, segments, state_machines, blockers, source_only) -> None:
+def _bind_operation(op, pos, segments, state_machines, blockers) -> None:
     """Index, load event, property request and memory image bindings of one operation."""
     op["index"] = pos
     name, attrs = op["operation"], op["attributes"]
@@ -424,10 +410,6 @@ def _bind_operation(op, pos, segments, state_machines, blockers, source_only) ->
         and "inline_data_hex" not in op
     ):
         _memory_bindings(op, pos, segments, blockers)
-    if source_only and name == "LdCtrlAbsSegment" and attrs.get("MemType") == "3":
-        # Allocation itself is not a memory write. The implicit ETS image
-        # transfer phase must be resolved separately, not invented here.
-        blockers.append({"code":"implicit_segment_transfer_not_compiled", "index":pos})
 
 
 def _property_request(op, pos, blockers) -> None:
@@ -498,9 +480,7 @@ def _plan_result(app, style, mode, operations, emitter: _Emitter, selected) -> d
             "master_data_sha256":app.master_data_sha256, "operations":operations, "merges":emitter.merges,
             "instruction_graph_complete":selected is not None and not any(b["code"] in {
                 "unsupported_load_control", "unknown_load_selector", "product_controls_without_merge_style",
-                "load_selector_without_matching_branch", "load_control_handlers_not_compiled",
-                "unreferenced_product_merge", "module_load_procedures_not_compiled",
-                "module_load_context_missing",
+                "load_control_handlers_not_compiled", "unreferenced_product_merge", "module_load_context_missing",
                 "product_partial_procedure_not_defined", "partial_auto_transform_unsupported",
                 "partial_object_type_unresolved", "partial_ap2_context_unknown"} for b in blockers),
             "blockers":blockers, "executable":False, "written":False}
@@ -523,9 +503,3 @@ def _partial_result(app, result, mode, emitter: _Emitter, context, observations)
             emitter.blockers.append({'code': 'partial_preliminaries_failed'})
     except (TypeError, ValueError):
         emitter.blockers.append({'code': 'partial_expected_identity_unresolved'})
-
-
-def compile_load_plan(app,image,*,mode='full',values=None,partial_context=None,observations=None):
-    """Compile current ETS semantics before resource binding, in one pipeline."""
-    return _compile_source_plan(app,image,mode=mode,values=values,
-        partial_context=partial_context,observations=observations)

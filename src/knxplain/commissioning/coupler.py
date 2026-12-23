@@ -9,7 +9,6 @@ from __future__ import annotations
 import asyncio
 from dataclasses import asdict, dataclass
 import hashlib
-import ipaddress
 import json
 
 from xknx.cemi import CEMIFrame, CEMIMessageCode, CEMIMPropInfo, CEMIMPropWriteRequest
@@ -18,7 +17,7 @@ from xknx.profile.const import ResourceObjectType
 from xknx.telegram import IndividualAddress, apci
 
 from knxplain.commissioning.project_update import HOUSE_EXCLUSIONS
-from knxplain.commissioning.serial import AddressJob
+from knxplain.commissioning.serial import AddressJob, WriteNotSent, gateway_address
 from knxplain.devices.facts import is_identity_only
 from knxplain.devices.identity import serial_hex
 from knxplain.devices.keys import require_device_id
@@ -127,7 +126,7 @@ class CouplerAddressPlan:
             raise ValueError(address_unchanged_text())
         if self.serial_number != _serial(self.serial_number):
             raise ValueError(t("The serial number must be in canonical form as twelve hex characters."))
-        ipaddress.IPv4Address(self.gateway)
+        gateway_address(self.gateway)
         if self.path not in PATHS or not set(self.acceptance_required) <= set(ACCEPTANCE):
             raise ValueError(t("Unknown path or unknown acceptance in the coupler job."))
         for old, new in self.tunnel_targets:
@@ -228,9 +227,9 @@ def _check_target(project, device_id, row, serial, target):
     if any(isinstance(d.get('knx_serial_number'), str) and _serial(d['knx_serial_number']) == serial for d in others):
         raise ValueError(t("The serial number is assigned more than once in the project."))
     area, line, _ = target.split('.')
+    # A device at area.line.0 already took the target above, so only devices of the line remain here.
     if not _is_rollback(row, serial, target) and not any(
         str(d.get('individual_address')).startswith(f'{area}.{line}.')
-        and not str(d['individual_address']).endswith('.0')
         and isinstance(d.get('knx_serial_number'), str)
         for d in others
     ):
@@ -659,7 +658,14 @@ class GatewaySelfJob(AddressJob):
             entry = {'step': step, 'confirmed': None}
             self.report['writes'].append(entry)
             self.save()
-            entry.update(_jsonable(await self.adapter.write_step(step)))
+            try:
+                result = await self.adapter.write_step(step)
+            except WriteNotSent:
+                # The guard held this step back before sending; only earlier steps can have reached the gateway.
+                self.report['writes'].pop()
+                self.report['write_attempted'] = bool(self.report['writes'])
+                raise
+            entry.update(_jsonable(result))
             self.save()
             if entry['confirmed'] is not True:
                 raise ValueError(t("The confirmation for {step} was not positive ({detail}); nothing more was written.",

@@ -60,12 +60,10 @@ function guarded(button, action) {
   return button;
 }
 
-// Without an open project the server shows this page at "/" too. From there "/#rooms" changes only the hash and loads nothing,
-// so the page must reload to get the project app.
+// The root leads to the default interface of the open project. Without an open project the server shows this page at "/"
+// too, so the page must load again to get the project app.
 function goToProject() {
-  const target = "/#rooms";
-  if (location.pathname !== "/") return location.assign(target);
-  history.replaceState(null, "", target);
+  if (location.pathname !== "/" || location.hash) return location.assign("/");
   location.reload();
 }
 

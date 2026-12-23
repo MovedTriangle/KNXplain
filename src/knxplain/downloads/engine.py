@@ -88,13 +88,31 @@ def last_written(requests):
 # Properties the workflow reads and interprets itself: object type, load state, table reference, program id, MCB
 INTERPRETED_PIDS = frozenset({1, 5, 7, 13, 27})
 
+# restore: the device holds a program (Loaded). first_programming: a new device, every load state machine Unloaded.
+OPERATING_CASES = frozenset({'restore', 'first_programming'})
+
+
+def _require_simulation_only(adapter, *contexts):
+    """In this phase a first programming runs only on the in-memory simulator, never on a real or archive context."""
+    from knxplain.simulation.adapter.simulator import SimulatorAdapter
+    if type(adapter) is not SimulatorAdapter or any(c is not None for c in contexts):
+        # i18n-ok: a caller bug, no interface path builds this
+        raise RuntimeError('First programming runs only on the in-memory simulator in this phase')  # i18n-ok
+
 
 class DownloadWorkflow:
     def __init__(self, image, adapter: DownloadAdapter, timeout, *, contract=None,
                  capacity=None, memory_verify_mode=False, wait_policy=None,
-                 virtual_context=None, partial_context=None, archive_context=None):
+                 virtual_context=None, partial_context=None, archive_context=None, operating_case='restore'):
         require(type(timeout) in {int, float} and math.isfinite(timeout) and timeout > 0, 'Invalid timeout')
         require(type(memory_verify_mode) is bool, 'Invalid memory Verify Mode')
+        require(operating_case in OPERATING_CASES, 'Unknown operating case')
+        self.first_programming = operating_case == 'first_programming'
+        if self.first_programming:
+            _require_simulation_only(adapter, virtual_context, partial_context, archive_context)
+        # First programming: the identities come from the plan in preflight; the initial states are checked once.
+        self.target_identity, self.identity_write, self.initial_states_checked = None, None, False
+        self.unload_only = frozenset()  # set in preflight, first programming only
         self.virtual_context = virtual_context
         self.partial_context = partial_context
         self.archive_context = archive_context
@@ -103,7 +121,7 @@ class DownloadWorkflow:
         self.explicit_reconnects = set()
         self.error_maps = []
         self.partial_baseline, self.partial_identities = {}, {}
-        self.identity = snapshot_identity(image['source_snapshot'])
+        self.identity = None if self.first_programming else snapshot_identity(image['source_snapshot'])
         self.contract = copy.deepcopy(contract)
         self.wait_policy = wait_policy if wait_policy is not None else WaitPolicy()
         require(type(self.wait_policy) is WaitPolicy, 'Invalid wait policy')
@@ -294,7 +312,15 @@ class DownloadWorkflow:
         """The device describes the property like the mask contract. A different datatype code of the same element
         width is accepted and recorded only for a property the plan writes as image bytes (LdCtrlWriteProp) and the
         workflow never interprets. Example (A5 Step 3): Resources 4.3.3 and mask 07B0 give PID_MAX_RETRY_COUNT as
-        PDT_GENERIC_01, Busch-Jaeger 1.1.11 describes it as PDT_UNSIGNED_CHAR. PDT_CONTROL never counts."""
+        PDT_GENERIC_01, Busch-Jaeger 1.1.11 describes it as PDT_UNSIGNED_CHAR. PDT_CONTROL never counts.
+        A runtime entry (first programming, read-only comparison the mask does not list) takes the device's datatype
+        when the element width matches."""
+        if expected.get('runtime'):
+            require(self.first_programming and desc.width == expected['width'] and desc.pdt != 0,
+                    'Runtime described property conflicts with the plan')
+            self.report.setdefault('runtime_descriptions', []).append(
+                {'object_index': obj, 'property_id': pid, 'device_pdt': desc.pdt, 'width': desc.width})
+            return
         if desc.pdt == expected['pdt'] and desc.width == expected['width']:
             return
         written_bytes = pid not in INTERPRETED_PIDS and any(
@@ -344,6 +370,8 @@ class DownloadWorkflow:
                     r['count'],
                     write=authorize_writes and op['operation'] == 'LdCtrlWriteProp',
                 )
+        if self.first_programming:
+            return await self._first_programming_states(mapping)
         for ref,obj in mapping.items():
             if ref not in self.contract['lsms']:continue
             # An absent AP2 is evaluated separately by partial preliminaries;
@@ -361,6 +389,30 @@ class DownloadWorkflow:
             if observed and (self.observe_second_program or state != b'\x01'):
                 self.report.setdefault('state_observations', []).append(
                     {'object_index': obj, 'object_type': 4, 'state_hex': state.hex(), 'required_loaded': False})
+
+    async def _first_programming_states(self, mapping):
+        """A new device is Unloaded before the first load event; at a later connection it must be Loaded."""
+        initial = not self.initial_states_checked
+        for ref, obj in mapping.items():
+            if ref not in self.contract['lsms']:
+                continue
+            state = await self.prop(obj, 5)
+            require(state == (b'\x00' if initial or ref in self.unload_only else b'\x01'),
+                    'Unexpected initial load state' if initial else 'Unexpected load state')
+        self.initial_states_checked = True
+
+    def _first_programming_identities(self):
+        """Identity before: the empty program (number FFFF, version FF) of the manufacturer. After: the PID 13
+        the plan writes to the application program. The mask is that of the product (image mask_version)."""
+        from knxplain.downloads.property_transfers import data_bytes
+        writes = [op for op in self.image['bound_load_plan']['operations'] if op['operation'] == 'LdCtrlWriteProp'
+                  and op['property_request']['property_id'] == 13
+                  and self.contract['types'].get(op['property_request']['object_index']) == 3]
+        require(len(writes) == 1, 'First programming needs exactly one program identity write')
+        program, mask = data_bytes(writes[0]), self.image.get('mask_version')
+        require(len(program) == 5 and type(mask) is int and 0 <= mask <= 0xFFFF, 'Invalid first programming identity')
+        self.identity = mask.to_bytes(2, 'big') + program[:2] + b'\xff\xff\xff'
+        self.target_identity, self.identity_write = mask.to_bytes(2, 'big') + program, writes[0]['index']
 
     async def verify_security_mode(self):
         """ETS VerifySecurityModeAsync (LoadDeviceTask.cs:29752, 29839) for secure-capable products: the plain
@@ -562,7 +614,10 @@ class DownloadWorkflow:
     def _select_execution(self, partial):
         """The bound plan of this execution: fixture restore, archive, partial, or the virtual device's own mode."""
         i, p = self.image, self.image['bound_load_plan']
-        if self.virtual_context is None and not partial and self.archive_context is None:
+        if self.first_programming:
+            self._first_programming_identities()
+            self.report.update(simulation_only=True, hardware_verified=False, operating_case='first_programming')
+        elif self.virtual_context is None and not partial and self.archive_context is None:
             self._require_fixture_restore()
         elif self.virtual_context is not None:
             from knxplain.simulation.virtual_device import VirtualExecution
@@ -608,6 +663,8 @@ class DownloadWorkflow:
             'LdCtrlLoadImageRelMem',
             'LdCtrlMapError',
         }
+        if self.first_programming:
+            allowed.add('LdCtrlCompareProp')  # the product checks the program version of the device (GVS: PID 66)
         if partial:
             allowed.add('LdCtrlCompareProp')
             self.report.update(simulation_only=self.archive_context is None or self.report['simulation_only'],
@@ -627,9 +684,12 @@ class DownloadWorkflow:
         self.capacity.memory_chunk_size('MemoryWrite')
         wire.bounded(bytes(9), self.capacity.response_limit)  # Description response.
         operations = p['operations']
-        from knxplain.downloads.sessions import validate_sections
+        from knxplain.downloads.sessions import unload_only_lsms, validate_sections
+        # A first programming may leave an LSM unloaded that the plan only unloads (ETS on the GVS 1.1.5).
+        self.unload_only = unload_only_lsms(operations) if self.first_programming else frozenset()
         self.explicit_reconnects = validate_sections(
-            operations, self.archive_context.coupled_lsms if self.archive_context is not None else None)
+            operations, self.archive_context.coupled_lsms if self.archive_context is not None else None,
+            self.unload_only)
         from knxplain.downloads.runtime_image import preflight_dependencies
         preflight_dependencies(operations)
         for transfer in p.get('absolute_transfers', []):
@@ -639,10 +699,10 @@ class DownloadWorkflow:
                     and transfer['address'] + len(raw) <= 65536, 'Invalid absolute transfer extent')
             write_mask(transfer, len(raw))
         from knxplain.downloads.sessions import LOCAL
+        # validate_sections refused a plan without LdCtrlRestart, which is not LOCAL: the list is never empty.
         connected_operations=[o for o in operations if o['operation'] not in LOCAL]
         require(
-            connected_operations
-            and connected_operations[0]['operation'] == 'LdCtrlConnect'
+            connected_operations[0]['operation'] == 'LdCtrlConnect'
             and (
                 connected_operations[-1]['operation'] == 'LdCtrlRestart'
                 or self.archive_context is not None
@@ -908,7 +968,8 @@ class DownloadWorkflow:
         for ref,obj in self.objects.items():
             if ref not in self.contract['lsms']:continue
             expected = (bytes([self.report['partial_preliminaries']['ap2_state']])
-                        if self.partial_context is not None and self.contract['types'][ref] == 4 else b'\x01')
+                        if self.partial_context is not None and self.contract['types'][ref] == 4
+                        else b'\x00' if ref in self.unload_only else b'\x01')
             if self.archive_context is not None:
                 require(await self.archive_context.state(self, obj) == expected, 'System7 final state mismatch')
             else:await self.prop(obj, 5, expected=expected)
@@ -1169,6 +1230,8 @@ class DownloadWorkflow:
     async def _ld_write_prop(self, op, attrs):
         from knxplain.downloads.property_transfers import write_property
         await write_property(self, op)
+        if self.first_programming and self.index == self.identity_write:
+            self.identity = self.target_identity  # from here on the device reports the written program
 
     async def _ld_compare_prop(self, op, attrs):
         r = dict(op['property_request'])

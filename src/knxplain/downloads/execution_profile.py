@@ -22,6 +22,8 @@ def _offline_filter(app) -> bool:
 def execution_model(app):
     model = management_model(app)
     mask = app.mask_version
+    if type(mask) is not int:
+        raise ValueError(t("Invalid mask version of the application."))
     if model not in MODELS:
         raise ValueError(
             t("No executor for management model {model}, mask 0x{mask}.", model=repr(model), mask=f"{mask:04X}")

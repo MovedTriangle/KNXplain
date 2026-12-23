@@ -110,6 +110,10 @@ class BusMonitor:
         from knxplain.commissioning.adapter.xknx import XknxCouplerAdapter
         return XknxCouplerAdapter(self._xknx, plan)
 
+    def new_device_adapter(self, plan):
+        from knxplain.commissioning.adapter.xknx import XknxNewDeviceAdapter
+        return XknxNewDeviceAdapter(self._xknx, plan)
+
     async def coupler_inputs(self, address, mask, serial):
         from knxplain.commissioning.adapter.xknx import read_coupler_inputs
         return await read_coupler_inputs(self, address, mask, serial)

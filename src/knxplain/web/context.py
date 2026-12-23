@@ -17,6 +17,7 @@ from knxplain.commissioning.service import AddressCommissioning, recover_local_f
 from knxplain.configuration.service import ConfigurationDraft
 from knxplain.devices.controls import SwitchControls
 from knxplain.devices.discovery import DiscoveryService
+from knxplain.devices.facts import dummy_device_text
 from knxplain.devices.scan import ScanService
 from knxplain.programming.service import Programming
 from knxplain.projects.context import ProjectContext
@@ -274,6 +275,12 @@ class WebContext:
         stack, self.link["stack"], self.state["bus"] = self.link["stack"], None, None
         if stack is not None:
             await stack.aclose()
+
+    def refuse_dummy(self, *device_ids: str) -> None:
+        """A dummy device is no physical device: no read, no programming, no address job. Answers before the bus is
+        asked."""
+        if any(self.ctx.model.is_dummy(device_id) for device_id in device_ids):
+            raise HTTPException(status_code=422, detail=dummy_device_text())
 
     def configuration_call(self, operation: Callable[[], Raw]) -> Raw:
         if self.commissioning.busy or self.programming.busy:

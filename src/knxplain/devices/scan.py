@@ -127,8 +127,9 @@ class ScanService:
         """Start a background scan. Must be called inside the running event loop."""
         if self.running:
             raise ScanBusy
-        wanted = devices or self._model.scannable_devices()
-        unknown = [d for d in wanted if d not in set(self._model.scannable_devices())]
+        real = self._model.real_devices()
+        wanted = devices or real
+        unknown = [d for d in wanted if d not in set(real)]
         if unknown:
             raise ValueError(t("Unknown devices: {devices}", devices=", ".join(unknown)))
         self._progress = {"done": 0, "total": len(wanted), "current": None}
@@ -153,7 +154,7 @@ class ScanService:
             self._save()
 
     def snapshot(self) -> Row:
-        order = {address: i for i, address in enumerate(self._model.scannable_devices())}
+        order = {address: i for i, address in enumerate(self._model.real_devices())}
         rows = sorted(self._rows.values(), key=lambda r: order.get(r["device_id"], len(order)))
         return {
             "state": "running" if self.running else "idle",

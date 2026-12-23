@@ -38,6 +38,8 @@ class SimulatorAdapter:
     def __init__(self, device):
         require(isinstance(device, SimulatedSystemBDevice), 'Only the in-memory simulator is supported')
         self.device = device
+        # Like the real System B adapter: the workflow asks for the free-key level once per connection.
+        self.free_authorize = device.free_authorize_level is not None
 
     async def exchange(self, request):
         model_request = {**request, 'service': 'RestartModel'} if request['service'] == 'Restart' else request

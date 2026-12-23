@@ -6,14 +6,18 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+from dataclasses import asdict
 from typing import Any
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 
-from knxplain.devices.acquisition import adoption_for_report, AdoptionError, DeviceReport, read_device_report
+from knxplain.devices.acquisition import adoption_for_report, adoption_from_choice, DeviceReport, read_device_report
 from knxplain.devices.controls import ControlNotFound, ControlUnavailable
+from knxplain.devices.factory import candidates_for, check_same_device, is_factory_new, read_factory_identity
+from knxplain.products.candidates import preselected
+from knxplain.products.database import product_files
 from knxplain.devices.datapoint_catalog import catalog_with_codec_support, datapoint_source_path
 from knxplain.devices.scan import failure_reason, failure_text, ScanBusy
 from knxplain.projects.dry_run import dry_run
@@ -28,7 +32,9 @@ from knxplain.transport.test_send import (
 )
 from knxplain.i18n import t, t_plural
 from knxplain.web.context import Raw, WebContext, bus_busy_text
-from knxplain.web.models import AdoptRequest, BusTestSendRequest, DiscoveryRequest, ScanRequest, SwitchRequest
+from knxplain.web.models import (
+    AdoptRequest, BusTestSendRequest, DiscoveryRequest, ProductChoice, ScanRequest, SwitchRequest,
+)
 
 log = logging.getLogger("knxplain")
 
@@ -186,7 +192,7 @@ def register(app: FastAPI, web: WebContext) -> None:
         bus = await web.ensure_bus()
         if bus is None:
             raise HTTPException(status_code=409, detail=t("The bus is not connected."))
-        if web.discovery.running or web.bus_lock.locked():
+        if not web.scan.running and web.bus_busy():  # a running scan has its own text below
             raise HTTPException(status_code=409, detail=bus_busy_text())
         try:
             web.scan.start(bus.management, request.devices if request else None)
@@ -215,15 +221,36 @@ def register(app: FastAPI, web: WebContext) -> None:
             raise HTTPException(status_code=422, detail=str(invalid)) from invalid
         return {**web.discovery.snapshot(), **bus_flags()}
 
-    @app.post("/api/discovery/adopt")
-    async def adopt(request: AdoptRequest) -> dict[str, Any]:
-        """Read one device over the bus and take it over into the project. Reads the device, changes only the project
-        file."""
+    def check_observation_id(observation_id: str) -> None:
         from knxplain.devices.keys import require_device_id
         try:
-            require_device_id(request.observation_id)
+            require_device_id(observation_id)
         except ValueError as error:
             raise HTTPException(status_code=422, detail=str(error)) from error
+
+    def known_observation(observation_id: str) -> Raw:
+        check_observation_id(observation_id)
+        try:
+            return web.discovery.observation(observation_id)
+        except KeyError as error:
+            raise HTTPException(status_code=404, detail=str(error.args[0])) from error  # str(KeyError) adds quotes
+
+    def factory_observation(observation_id: str) -> Raw:
+        observation = known_observation(observation_id)
+        if not is_factory_new(observation):
+            raise HTTPException(status_code=409, detail=t("This device has an application. Adopt it without a choice."))
+        return observation
+
+    @app.get("/api/discovery/{observation_id}/products")
+    async def factory_products(observation_id: str) -> dict[str, Any]:
+        """The products a device without a loaded application can get: manufacturer of its serial number and its mask.
+        Only reads the product files."""
+        observation = factory_observation(observation_id)
+        found = await asyncio.to_thread(candidates_for, observation, product_files(web.products or []))
+        chosen = preselected(found, observation.get("order_info") or "")
+        return {"candidates": [asdict(c) for c in found], "preselected": asdict(chosen) if chosen else None}
+
+    async def adoption_bus() -> Any:
         if not web.ctx.editable:
             raise HTTPException(status_code=409, detail=t("This project is read-only."))
         bus = await web.ensure_bus()
@@ -231,15 +258,56 @@ def register(app: FastAPI, web: WebContext) -> None:
             raise HTTPException(status_code=409, detail=t("The bus is not connected."))
         if web.bus_busy():
             raise HTTPException(status_code=409, detail=bus_busy_text())
-        try:
-            observation = web.discovery.observation(request.observation_id)
-            address = observation['address']
-        except KeyError as error:
-            raise HTTPException(status_code=404, detail=str(error)) from error
+        return bus
+
+    async def adopt_factory(bus, observation: Raw, choice: ProductChoice) -> dict[str, Any]:
+        """Take over a factory-new device with the chosen product. Reads mask and serial number again, changes only the
+        project file."""
+        files = product_files(web.products or [])
+        found = await asyncio.to_thread(candidates_for, observation, files)
+        if not any((c.file, c.application_id, c.order_number) == (choice.file, choice.application_id,
+                                                                    choice.order_number) for c in found):
+            raise HTTPException(status_code=422, detail=t("The chosen product does not fit this device."))
+        path = next(p for p in files if p.name == choice.file)
+        address = observation["address"]
+        async with web.bus_lock:
+            try:
+                mask, serial = await read_factory_identity(bus.management, address)
+                check_same_device(observation, mask, serial)
+            except ValueError as invalid:
+                raise HTTPException(status_code=422, detail=str(invalid)) from invalid
+            except Exception as err:
+                raise HTTPException(status_code=422, detail=failure_text(failure_reason(err))) from err
+            async with web.edit_lock_off_loop():
+                try:
+                    new_raw, messages = await asyncio.to_thread(
+                        adoption_from_choice, web.ctx.store.data, address, mask=mask,
+                        order_info=observation.get("order_info") or "", path=path,
+                        application_id=choice.application_id, order_number=choice.order_number,
+                        device_id=observation.get("device_id"))
+                except ValueError as invalid:
+                    raise HTTPException(status_code=422, detail=str(invalid)) from invalid
+                result = web.change("adopt_device", messages, new_raw, settings_update(new_raw, web.ctx.store.settings))
+        device_id = web.ctx.model.device_id_at_address(address)
+        return {**result, "device": web.ctx.model.device_detail(device_id)}
+
+    @app.post("/api/discovery/adopt")
+    async def adopt(request: AdoptRequest) -> dict[str, Any]:
+        """Read one device over the bus and take it over into the project. Reads the device, changes only the project
+        file. A device without a loaded application needs the chosen `product`."""
+        check_observation_id(request.observation_id)
+        bus = await adoption_bus()  # read-only project and missing bus come before the lookup, as before
+        observation = known_observation(request.observation_id)
+        if request.product is not None:
+            if not is_factory_new(observation):
+                raise HTTPException(
+                    status_code=409, detail=t("This device has an application. Adopt it without a choice.")
+                )
+            return await adopt_factory(bus, observation, request.product)
+        address = observation['address']
         async with web.bus_lock:
             try:
                 from knxplain.devices.masks.catalog import MaskCatalog
-                from knxplain.products.database import product_files
                 catalog = await asyncio.to_thread(MaskCatalog.from_products, product_files(web.products or []))
                 report = await read_device_report(bus.management, address, catalog=catalog)
             except Exception as err:
@@ -249,7 +317,7 @@ def register(app: FastAPI, web: WebContext) -> None:
                     new_raw, messages = adoption_for_report(
                         web.ctx.store.data, address, report, web.products or [], device_id=observation.get('device_id')
                     )
-                except AdoptionError as invalid:
+                except ValueError as invalid:  # AdoptionError, or an address held by another device (a dummy device)
                     raise HTTPException(status_code=422, detail=str(invalid)) from invalid
                 result = web.change("adopt_device", messages, new_raw, settings_update(new_raw, web.ctx.store.settings))
         device_id = web.ctx.model.device_id_at_address(address)
